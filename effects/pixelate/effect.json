@@ -1,0 +1,12 @@
+{
+  "name": "Pixelate",
+  "category": "Stylize",
+  "description": "Blocky mosaic.",
+  "icon": "icon.svg",
+  "toolbar": true,
+  "order": 30,
+  "params": [
+    {"id": "size", "label": "Block size (px)", "type": "int", "min": 1, "max": 200, "default": 16, "step": 1},
+    {"id": "smooth", "label": "Average colors", "type": "bool", "default": 1}
+  ]
+}
