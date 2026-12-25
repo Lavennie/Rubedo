@@ -1,6 +1,6 @@
 # LiveImageMaker
 
-Turns a still image into a video using animated effects.
+Turns a still image into a video using animated effects. Works on still images and videos.
 
 ## Run
 Needs 64-bit Python 3.10 or newer (python.org).
@@ -11,27 +11,45 @@ Needs 64-bit Python 3.10 or newer (python.org).
 The app itself does not connect to the internet.
 
 ## Use
-1. Open an image (Ctrl+O, or drag it onto the preview).
-2. Click an effect in the toolbar. Effects apply top to bottom in the list on the left.
-3. Change properties on the right. To animate one, move the playhead, press the diamond button,
-   move the playhead again and change the value.
-4. In the curve editor: double-click adds a key, drag moves it, right-click picks
-   Smooth / Linear / Hold / Free curves. Delete removes the selected key.
-5. Press B to paint where the effect applies. Right mouse erases. `[` `]` or Ctrl+wheel: radius.
-6. Loop: tick "Repeat" under Timing and loop. The first section of the curves then repeats.
-7. Export video (Ctrl+E): MP4, WebM, MOV, AVI, GIF or PNG sequence.
+1. Open an image, video or project (Ctrl+O, or drop it on the preview).
+2. Add effects from the toolbar. They apply top to bottom. Drag to reorder, F2 to rename.
+3. Change properties on the right: slider, number box, or **drag the name** left/right
+   (Shift: fine, Ctrl: fast). Press the diamond to add a keyframe.
+4. Export with Ctrl+E (MP4, WebM, MOV, AVI, GIF, PNG sequence).
 
-| Key | Action |
-|---|---|
-| Space | Play / pause |
-| , and . | Previous / next frame |
-| Ctrl+Z / Ctrl+Y | Undo / redo |
-| Wheel, middle drag, Ctrl+0 | Zoom, pan, fit |
+### Selecting several things
+- **Effects:** Ctrl/Shift+click in the list. Shared properties, timing, loops and mask painting
+  then apply to all of them.
+- **Properties:** Ctrl/Shift+click their names (panel or timeline). Dragging one name moves all of
+  them, and their curves are shown together.
+- **Keyframes:** drag a box, or Ctrl+click. Move, delete and change curve type together.
 
-The preview is limited to 960 px for speed; export uses the full size.
+### Curves
+Double-click adds a key. Right-click a key to set **both sides, left side or right side** to
+Smooth, Linear, Hold or Free. Free sides have handles; hold Alt while dragging to move both.
 
-For a seamless loop with a moving ripple, use a whole number of waves per loop
-(speed x loop length), or turn on ping-pong.
+### Ranges and loops
+- **Active (on)** row: when the effect runs. It can have several ranges. Drag a bar or its edges;
+  right-click for repeat, ping-pong, add and delete.
+- Each property (and the mask) can have its own **loop ranges**: right-click its row, or use
+  "Loop for selected properties" on the right. A loop range repeats the part of the curve that
+  begins at the range's start.
+
+### Mask
+Press B and paint. Right mouse erases, `[` `]` or Ctrl+wheel change the radius.
+To animate: press M (mask keyframe), move the playhead, and paint the new shape. Painting at a new
+time creates a keyframe. Each keyframe either **shifts** into the next shape (blobs move, turn,
+scale, split and merge) or **teleports** (switches instantly; shown as a square). Set this in the
+Mask panel or by right-clicking the keyframe.
+
+### Video input
+Length and frame rate follow the video. Export can keep its sound. The preview is silent.
+Projects link to the video file rather than copying it.
+
+### Shortcuts
+Every command and its key are in `hotkeys.json` and shown beside the command in the menus.
+Edit the file, then press Shift+F5. Use `""` for no key, or a list for several keys.
+Missing entries or a missing file use the defaults. Mouse actions cannot be remapped.
 
 ## Add an effect
 Create `effects/my_effect/` with two files, then press F5 in the app.
@@ -60,7 +78,7 @@ Effect files are ordinary Python code that runs with your permissions, so only a
 ```python
 def apply(image, p, ctx):
     # image: RGB uint8 numpy array. p: parameter values at this moment.
-    # ctx.time: seconds (loops). ctx.scale: multiply pixel sizes by this.
+    # ctx.time: seconds since the active range began (loops). ctx.scale: multiply pixel sizes by this.
     # ctx.integrate("speed"): use for speeds that may be animated.
     return (image * (1 - p["amount"]) + (255 - image) * p["amount"]).astype("uint8")
 ```

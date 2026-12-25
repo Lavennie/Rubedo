@@ -1,105 +1,32 @@
-"""Layer list and property editor."""
+"""Right-hand panel: video settings, properties, timing/loops and mask."""
+import numpy as np
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QSlider,
-                               QDoubleSpinBox, QCheckBox, QComboBox, QPushButton, QToolButton,
-                               QListWidget, QListWidgetItem, QScrollArea, QGroupBox, QFormLayout)
+                               QCheckBox, QComboBox, QPushButton, QToolButton, QScrollArea,
+                               QGroupBox, QFormLayout)
 
-
-class LayerPanel(QWidget):
-    def __init__(self, doc):
-        super().__init__()
-        self.doc = doc
-        box = QVBoxLayout(self)
-        box.addWidget(QLabel("Effects (applied top to bottom)"))
-        self.list = QListWidget()
-        box.addWidget(self.list)
-        row = QHBoxLayout()
-        self.buttons = []
-        for text, tip, fn in (("Up", "Apply earlier", lambda: self.move(-1)),
-                              ("Down", "Apply later", lambda: self.move(1)),
-                              ("Copy", "Duplicate this effect", self.duplicate),
-                              ("Remove", "Remove this effect", self.remove)):
-            b = QPushButton(text)
-            b.setToolTip(tip)
-            b.clicked.connect(fn)
-            row.addWidget(b)
-            self.buttons.append(b)
-        box.addLayout(row)
-        self.list.currentRowChanged.connect(self.on_row)
-        self.list.itemChanged.connect(self.on_item)
-        doc.structure.connect(self.rebuild)
-        self.rebuild()
-
-    def rebuild(self):
-        with QSignalBlocker(self.list):
-            self.list.clear()
-            for layer in self.doc.project.layers:
-                name = layer.name if layer.effect_id in self.doc.effects else f"{layer.name} (missing)"
-                item = QListWidgetItem(name)
-                item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
-                item.setCheckState(Qt.Checked if layer.enabled else Qt.Unchecked)
-                self.list.addItem(item)
-            self.list.setCurrentRow(self.doc.layer_index)
-        for b in self.buttons:
-            b.setEnabled(self.doc.layer is not None)
-
-    def on_row(self, row):
-        if row >= 0 and row != self.doc.layer_index:
-            self.doc.select(row)
-
-    def on_item(self, item):
-        layer = self.doc.project.layers[self.list.row(item)]
-        layer.enabled = item.checkState() == Qt.Checked
-        self.doc.changed.emit()
-        self.doc.commit()
-
-    def move(self, d):
-        i, ls = self.doc.layer_index, self.doc.project.layers
-        if 0 <= i + d < len(ls):
-            ls[i], ls[i + d] = ls[i + d], ls[i]
-            self.doc.select(i + d)
-            self.doc.commit()
-
-    def duplicate(self):
-        from ..model import Layer
-        src = self.doc.layer
-        if src:
-            import json
-            copy = Layer.from_dict(json.loads(json.dumps(src.to_dict())), src.mask)
-            self.doc.project.layers.insert(self.doc.layer_index + 1, copy)
-            self.doc.select(self.doc.layer_index + 1)
-            self.doc.commit()
-
-    def remove(self):
-        if self.doc.layer:
-            del self.doc.project.layers[self.doc.layer_index]
-            self.doc.select(self.doc.layer_index)
-            self.doc.commit()
-
-
-def spin(lo, hi, value, step, decimals=2, suffix=""):
-    s = QDoubleSpinBox()
-    s.setDecimals(decimals)
-    s.setRange(lo, hi)
-    s.setSingleStep(step)
-    s.setValue(value)
-    s.setSuffix(suffix)
-    s.setKeyboardTracking(False)
-    return s
+from ..curves import add_range, set_range
+from . import keyops
+from .document import MASK
+from .widgets import ScrubLabel, spin, scrub_for
 
 
 class ParamRow:
-    """Slider + number box + keyframe button for one property."""
+    """Draggable name, slider, number box and keyframe button for one property."""
     TICKS = 1000
 
     def __init__(self, doc, param, grid, row):
         self.doc, self.param = doc, param
-        label = QLabel(param.label)
+        self.label = ScrubLabel(param.label)
+        self.label.clicked.connect(lambda mods: doc.select_param(
+            param.id, bool(mods & Qt.ShiftModifier), bool(mods & Qt.ControlModifier)))
+        self.label.started.connect(self.drag_start)
+        self.label.moved.connect(self.drag)
+        self.label.finished.connect(doc.end_interaction)
         self.key = QToolButton()
-        self.key.setText("◇")
         self.key.setToolTip("Add / remove a keyframe at the playhead")
         self.key.clicked.connect(self.toggle_key)
-        grid.addWidget(label, row, 0, 1, 2)
+        grid.addWidget(self.label, row, 0, 1, 2)
         grid.addWidget(self.key, row, 2)
         self.slider = None
         if param.type == "bool":
@@ -116,39 +43,62 @@ class ParamRow:
             self.slider = QSlider(Qt.Horizontal)
             self.slider.setRange(0, self.TICKS)
             self.slider.valueChanged.connect(self.slid)
-            self.slider.sliderReleased.connect(doc.commit)
+            self.slider.sliderPressed.connect(lambda: setattr(doc, "interacting", True))
+            self.slider.sliderReleased.connect(doc.end_interaction)
         if self.slider:
             grid.addWidget(self.slider, row + 1, 0)
             grid.addWidget(self.editor, row + 1, 1, 1, 2)
         else:
             grid.addWidget(self.editor, row + 1, 0, 1, 3)
 
+    def targets(self):
+        return self.doc.pairs([self.param])
+
     def slid(self, tick):
         p = self.param
         self.edit(p.min + (p.max - p.min) * tick / self.TICKS)
 
     def edit(self, value):
-        self.doc.param_id = self.param.id
-        self.doc.set_value(self.param, value)
-        if not (self.slider and self.slider.isSliderDown()):
-            self.doc.commit(("value", self.doc.layer_index, self.param.id))
+        """Sets this property on every selected effect."""
+        self.doc.select_param(self.param.id)
+        for layer, param in self.targets():
+            self.doc.set_value(layer, param, value)
+        self.doc.changed.emit()
+        self.doc.commit(("value", tuple(self.doc.selected), self.param.id))
+
+    def drag_start(self):
+        doc = self.doc
+        if self.param.id not in [p.id for p in doc.params()]:
+            doc.select_param(self.param.id)
+        self.start = [(l, p, l.value(p, doc.time)) for l, p in doc.pairs()
+                      if p.type in ("float", "int")]
+        doc.interacting = True
+
+    def drag(self, dx):
+        """Moves every selected property by the same share of its range."""
+        for layer, param, v0 in self.start:
+            self.doc.set_value(layer, param, v0 + dx / 300 * (param.max - param.min))
+        self.doc.changed.emit()
 
     def toggle_key(self):
         doc = self.doc
-        doc.param_id = self.param.id
-        track = doc.layer.track(self.param)
-        k = track.key_at(doc.key_time, 0.5 / doc.project.fps)
-        if k:
-            track.remove(k)
+        if self.param.id not in [p.id for p in doc.params()]:
+            doc.select_param(self.param.id)
+        here = [(l, p, l.track(p).key_at(doc.key_time(l, p.id), doc.tol)) for l, p in doc.pairs()]
+        clicked = [k for l, p, k in here if p.id == self.param.id]
+        if all(clicked):
+            doc.keys = [(l, p.id, k) for l, p, k in here if k]
+            keyops.delete(doc)
         else:
-            mode = "hold" if self.param.type in ("bool", "choice") else None
-            track.set_key(doc.key_time, doc.layer.value(self.param, doc.time), mode)
-        doc.changed.emit()
-        doc.commit()
+            keyops.add_at_playhead(doc)
 
     def refresh(self):
         doc = self.doc
-        v = doc.layer.value(self.param, doc.time)
+        targets = self.targets()
+        if not targets:
+            return
+        values = [l.value(p, doc.time) for l, p in targets]
+        v = doc.layer.value(doc.effect.param(self.param.id), doc.time)
         with QSignalBlocker(self.editor):
             if self.param.type == "bool":
                 self.editor.setChecked(bool(v))
@@ -158,20 +108,118 @@ class ParamRow:
                 self.editor.setValue(v)
         if self.slider and not self.slider.isSliderDown():
             with QSignalBlocker(self.slider):
-                span = self.param.max - self.param.min
-                self.slider.setValue(round((v - self.param.min) / span * self.TICKS) if span else 0)
-        track = doc.layer.track(self.param)
-        here = track.key_at(doc.key_time, 0.5 / doc.project.fps)
-        self.key.setText("◆" if here else "◇")
-        self.key.setStyleSheet("color: #ffc43d;" if track.animated else "")
+                width = self.param.max - self.param.min
+                self.slider.setValue(round((v - self.param.min) / width * self.TICKS) if width else 0)
+        mixed = max(values) - min(values) > 1e-6
+        self.label.setText(self.param.label + ("  (mixed)" if mixed else ""))
+        chosen = self.param.id in [p.id for p in doc.params()]
+        self.label.setStyleSheet("font-weight: bold; color: #7fb0ff;" if chosen else "")
+        keys = [l.track(p).key_at(doc.key_time(l, p.id), doc.tol) for l, p in targets]
+        self.key.setText("◆" if all(keys) else "◇")
+        animated = any(l.track(p).animated for l, p in targets)
+        self.key.setStyleSheet("color: #ffc43d;" if animated else "")
+
+
+class RangeEditor(QGroupBox):
+    """Edits a list of ranges, on all selected targets at once."""
+
+    def __init__(self, title, doc, lists, loop_only, keep_one=False):
+        super().__init__(title)
+        self.doc, self.lists, self.loop_only, self.keep_one = doc, lists, loop_only, keep_one
+        form = QFormLayout(self)
+        top = QHBoxLayout()
+        self.combo = QComboBox()
+        self.add = QPushButton("Add")
+        self.delete = QPushButton("Delete")
+        self.add.setToolTip("Adds a range in free space. With the playhead inside a range, "
+                            "splits that range there.")
+        top.addWidget(self.combo, 1)
+        top.addWidget(self.add)
+        top.addWidget(self.delete)
+        form.addRow(top)
+        self.start = spin(0, 3600, 0, 0.1, 2, " s")
+        self.end = spin(0, 3600, 0, 0.1, 2, " s")
+        self.loop = QCheckBox("Repeat")
+        self.period = spin(0.05, 3600, 1, 0.1, 2, " s")
+        self.ping = QCheckBox("Ping-pong (back and forth)")
+        form.addRow(scrub_for("Start", self.start, doc, 0.02), self.start)
+        form.addRow(scrub_for("End", self.end, doc, 0.02), self.end)
+        if not loop_only:
+            form.addRow(self.loop)
+        form.addRow(scrub_for("Loop every", self.period, doc, 0.02), self.period)
+        form.addRow(self.ping)
+        self.combo.currentIndexChanged.connect(lambda _: self.refresh())
+        self.add.clicked.connect(self.add_new)
+        self.delete.clicked.connect(self.remove)
+        for widget, attr in ((self.start, "start"), (self.end, "end"), (self.period, "period")):
+            widget.valueChanged.connect(lambda v, attr=attr: self.apply(attr, v))
+        self.loop.toggled.connect(lambda v: self.apply("loop", v))
+        self.ping.toggled.connect(lambda v: self.apply("pingpong", v))
+
+    def refresh(self):
+        lists = self.lists()
+        # show the main target's ranges, or another selected one's if it has none
+        primary = (lists[0] or max(lists, key=len)) if lists else []
+        with QSignalBlocker(self.combo):
+            index = max(0, self.combo.currentIndex())
+            if self.combo.count() != len(primary):
+                self.combo.clear()
+                self.combo.addItems([f"Range {i + 1} of {len(primary)}" for i in range(len(primary))])
+            self.combo.setCurrentIndex(min(index, len(primary) - 1))
+        r = primary[self.combo.currentIndex()] if primary else None
+        for widget, attr in ((self.start, "start"), (self.end, "end"), (self.period, "period")):
+            widget.setEnabled(r is not None)
+            with QSignalBlocker(widget):
+                widget.setValue(getattr(r, attr) if r else 0)
+        for widget, attr in ((self.loop, "loop"), (self.ping, "pingpong")):
+            widget.setEnabled(r is not None)
+            with QSignalBlocker(widget):
+                widget.setChecked(bool(r) and getattr(r, attr))
+        looping = bool(r) and r.loop
+        self.period.setEnabled(looping)
+        self.ping.setEnabled(looping)
+        self.delete.setEnabled(bool(r) and not (self.keep_one and len(primary) <= 1))
+
+    def add_new(self):
+        options = {"loop": True} if self.loop_only else {}
+        length = max(1.0, self.doc.project.duration / 4)
+        lists = self.lists()
+        added = [add_range(r, self.doc.time, self.doc.project.duration, length, **options)
+                 for r in lists]
+        if added and added[0]:
+            self.refresh()
+            self.combo.setCurrentIndex(next(i for i, r in enumerate(lists[0]) if r is added[0]))
+        self.done(("range-add",))
+
+    def remove(self):
+        index = self.combo.currentIndex()
+        for ranges in self.lists():
+            if 0 <= index < len(ranges) and not (self.keep_one and len(ranges) <= 1):
+                del ranges[index]
+        self.done(None)
+
+    def apply(self, attr, value):
+        index = self.combo.currentIndex()
+        for ranges in self.lists():
+            if not 0 <= index < len(ranges):
+                continue
+            if attr in ("start", "end"):
+                set_range(ranges, ranges[index], **{attr: value})
+            else:
+                setattr(ranges[index], attr, value)
+        self.done(("range", attr, index))
+
+    def done(self, merge):
+        self.doc.changed.emit()
+        self.doc.commit(merge)
 
 
 class PropertyPanel(QScrollArea):
     def __init__(self, doc, canvas):
         super().__init__()
         self.doc, self.canvas = doc, canvas
-        self.rows = []
-        self.times = None
+        self.rows, self.editors, self.video = [], [], None
+        self.paint = None
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         doc.structure.connect(self.rebuild)
@@ -180,46 +228,56 @@ class PropertyPanel(QScrollArea):
         canvas.brush_changed.connect(self.sync_brush)
         self.rebuild()
 
-    def refresh(self):
-        for r in self.rows:
-            r.refresh()
-        if self.times:      # video length can change the effect's end
-            for widget, attr in zip(self.times, ("start", "end")):
-                with QSignalBlocker(widget):
-                    widget.setValue(getattr(self.doc.layer, attr))
-
     def rebuild(self):
-        self.rows = []
-        self.times = None
+        self.doc.end_interaction()
+        self.rows, self.editors, self.video = [], [], None
+        self.paint = None
         body = QWidget()
         box = QVBoxLayout(body)
         self.setWidget(body)
         doc = self.doc
-        if doc.project.image is not None:
-            self._project_group(box)
+        if doc.project.source is not None:
+            self._video_group(box)
         if doc.layer:
-            if doc.effect:
+            if len(doc.selected) > 1:
+                note = QLabel(f"{len(doc.selected)} effects selected. Changes apply to all of them.")
+                note.setWordWrap(True)
+                box.addWidget(note)
+            if doc.common_params():
                 self._property_group(box)
-                self._timing_group(box)
+                self._loop_groups(box)
                 self._mask_group(box)
             else:
-                box.addWidget(QLabel(f"The effect folder '{doc.layer.effect_id}' was not found."))
+                box.addWidget(QLabel("An effect folder is missing."))
         box.addStretch()
+        self.refresh()
 
-    def _project_group(self, box):
+    def refresh(self):
+        for r in self.rows:
+            r.refresh()
+        for e in self.editors:
+            e.refresh()
+        if self.video:
+            for widget, attr in zip(self.video, ("duration", "fps")):
+                with QSignalBlocker(widget):
+                    widget.setValue(getattr(self.doc.project, attr))
+        if self.paint:
+            keys = self.doc.layer.mask_keys
+            self.transition.setEnabled(bool(keys))
+            self.mask_info.setText(f"Animated: {len(keys)} keyframe(s)" if keys else "Not animated")
+            k = self.current_mask_key()
+            with QSignalBlocker(self.transition):
+                self.transition.setCurrentIndex(1 if k and k.transition == "teleport" else 0)
+
+    def _video_group(self, box):
         doc = self.doc
-        form = QFormLayout()
         group = QGroupBox("Video")
-        group.setLayout(form)
-        duration = spin(0.1, 600, doc.project.duration, 0.5, 2, " s")
+        form = QFormLayout(group)
+        duration = spin(0.1, 3600, doc.project.duration, 0.5, 2, " s")
         fps = spin(1, 120, doc.project.fps, 1, 0, " fps")
 
         def set_duration(v):
-            old = doc.project.duration
-            for layer in doc.project.layers:
-                if layer.end >= old - 1e-6:     # ran to the end: keep doing so
-                    layer.end = v
-            doc.project.duration = v
+            doc.project.set_duration(v)
             doc.set_time(min(doc.time, v))
             doc.changed.emit()
             doc.commit("duration")
@@ -232,95 +290,112 @@ class PropertyPanel(QScrollArea):
 
         duration.valueChanged.connect(set_duration)
         fps.valueChanged.connect(set_fps)
-        form.addRow("Length", duration)
-        form.addRow("Frame rate", fps)
+        form.addRow(scrub_for("Length", duration, doc, 0.05), duration)
+        form.addRow(scrub_for("Frame rate", fps, doc, 0.2), fps)
+        self.video = (duration, fps)
         box.addWidget(group)
 
     def _property_group(self, box):
-        group = QGroupBox(self.doc.effect.name)
-        group.setToolTip(self.doc.effect.description)
+        doc = self.doc
+        names = {l.effect_id for l in doc.layers}
+        group = QGroupBox(doc.effect.name if len(names) == 1 else "Common properties")
+        group.setToolTip("Click a name to select it; Ctrl/Shift+click selects several.")
         grid = QGridLayout(group)
-        for i, param in enumerate(self.doc.effect.params):
-            self.rows.append(ParamRow(self.doc, param, grid, i * 2))
-        self.refresh()
+        for i, param in enumerate(doc.common_params()):
+            self.rows.append(ParamRow(doc, param, grid, i * 2))
         box.addWidget(group)
 
-    def _timing_group(self, box):
-        doc, layer = self.doc, self.doc.layer
-        group = QGroupBox("Timing and loop")
-        form = QFormLayout(group)
-        start = spin(0, 600, layer.start, 0.1, 2, " s")
-        end = spin(0, 600, layer.end, 0.1, 2, " s")
-        loop = QCheckBox("Repeat")
-        loop.setChecked(layer.loop)
-        period = spin(0.05, 600, layer.period, 0.1, 2, " s")
-        ping = QCheckBox("Ping-pong (back and forth)")
-        ping.setChecked(layer.pingpong)
-        period.setEnabled(layer.loop)
-        ping.setEnabled(layer.loop)
+    def _loop_groups(self, box):
+        doc = self.doc
 
-        def apply(attr, value):
-            if attr == "start":
-                value = min(value, layer.end)
-            if attr == "end":
-                value = max(value, layer.start)
-            setattr(layer, attr, value)
-            period.setEnabled(layer.loop)
-            ping.setEnabled(layer.loop)
-            for widget, v in ((start, layer.start), (end, layer.end)):
-                with QSignalBlocker(widget):
-                    widget.setValue(v)
-            doc.changed.emit()
-            doc.commit(("timing", attr))
+        def primary_first():
+            return sorted(doc.layers, key=lambda l: l is not doc.layer)
 
-        start.valueChanged.connect(lambda v: apply("start", v))
-        end.valueChanged.connect(lambda v: apply("end", v))
-        loop.toggled.connect(lambda v: apply("loop", v))
-        period.valueChanged.connect(lambda v: apply("period", v))
-        ping.toggled.connect(lambda v: apply("pingpong", v))
-        self.times = (start, end)
-        form.addRow("Start", start)
-        form.addRow("End", end)
-        form.addRow(loop)
-        form.addRow("Loop every", period)
-        form.addRow(ping)
-        box.addWidget(group)
+        def property_loops():
+            pairs = sorted(doc.pairs(), key=lambda c: (c[0] is not doc.layer, c[1].id != doc.param.id))
+            return [l.track(p).loops for l, p in pairs]
+
+        for editor in (RangeEditor("Effect timing and loop", doc,
+                                   lambda: [l.ranges for l in primary_first()], False, True),
+                       RangeEditor("Loop for selected properties", doc, property_loops, True)):
+            self.editors.append(editor)
+            box.addWidget(editor)
 
     def _mask_group(self, box):
-        c = self.canvas
+        c, doc = self.canvas, self.doc
         group = QGroupBox("Mask (where it applies)")
         form = QFormLayout(group)
-        self.paint = QPushButton("Paint mask (B)")
+        self.paint = QPushButton("Paint mask")
         self.paint.setCheckable(True)
         self.paint.setChecked(c.painting)
         self.paint.toggled.connect(self.set_painting)
         form.addRow(self.paint)
-        erase = QCheckBox("Eraser (or use right mouse button)")
-        erase.setChecked(c.erase)
-        erase.toggled.connect(lambda v: setattr(c, "erase", v))
+        self.erase = QCheckBox("Eraser (or use right mouse button)")
+        self.erase.setChecked(c.erase)
+        self.erase.toggled.connect(lambda v: setattr(c, "erase", v))
         show = QCheckBox("Show mask in red")
         show.setChecked(c.show_mask)
         show.toggled.connect(lambda v: (setattr(c, "show_mask", v), c.refresh()))
         self.size = spin(2, 1000, c.radius, 5, 0, " px")
         self.size.valueChanged.connect(lambda v: (setattr(c, "radius", v), c.update()))
-        self.soft = QSlider(Qt.Horizontal)
-        self.soft.setRange(0, 100)
-        self.soft.setValue(round(c.softness * 100))
-        self.soft.valueChanged.connect(lambda v: (setattr(c, "softness", v / 100), c.update()))
-        form.addRow(erase)
+        soft = QSlider(Qt.Horizontal)
+        soft.setRange(0, 100)
+        soft.setValue(round(c.softness * 100))
+        soft.valueChanged.connect(lambda v: (setattr(c, "softness", v / 100), c.update()))
+        form.addRow(self.erase)
         form.addRow(show)
-        form.addRow("Radius", self.size)
-        form.addRow("Softness", self.soft)
+        form.addRow(scrub_for("Radius", self.size, doc, 1), self.size)
+        form.addRow(scrub_for("Softness", soft, doc, 0.5), soft)
         row = QHBoxLayout()
-        for text, fn in (("Everywhere", lambda m, shape: None),
-                         ("Clear", lambda m, shape: _np().zeros(shape, "float32")),
-                         ("Invert", lambda m, shape: _np().zeros(shape, "float32") if m is None
-                          else 1 - m)):
+        for text, kind in (("Everywhere", "full"), ("Clear", "clear"), ("Invert", "invert")):
             b = QPushButton(text)
-            b.clicked.connect(lambda _=False, fn=fn: self.set_mask(fn))
+            b.clicked.connect(lambda _=False, kind=kind: self.set_mask(kind))
             row.addWidget(b)
         form.addRow(row)
+        add = QPushButton("Add mask keyframe at playhead")
+        add.clicked.connect(self.add_mask_key)
+        self.mask_info = QLabel()
+        self.transition = QComboBox()
+        self.transition.addItems(["Shift into next shape", "Teleport to next shape"])
+        self.transition.currentIndexChanged.connect(self.set_transition)
+        form.addRow(add)
+        form.addRow(self.mask_info)
+        form.addRow("Change", self.transition)
         box.addWidget(group)
+        loops = RangeEditor("Loop for mask animation", doc,
+                            lambda: [l.mask_loops for l in
+                                     sorted(doc.layers, key=lambda l: l is not doc.layer)], True)
+        self.editors.append(loops)
+        box.addWidget(loops)
+
+    def current_mask_key(self, layer=None):
+        """The mask keyframe at or before the playhead."""
+        layer = layer or self.doc.layer
+        t = layer.mask_time(self.doc.time)
+        before = [k for k in layer.mask_keys if k.t <= t + self.doc.tol]
+        return before[-1] if before else (layer.mask_keys[0] if layer.mask_keys else None)
+
+    def set_transition(self, index):
+        for layer in self.doc.layers:
+            k = self.current_mask_key(layer)
+            if k:
+                k.transition = "teleport" if index else "shift"
+        self.doc.changed.emit()
+        self.doc.commit()
+
+    def add_mask_key(self):
+        doc = self.doc
+        w, h = doc.project.size
+        new = []
+        for layer in doc.layers:
+            mask = layer.mask_at(doc.time)
+            if mask is None:
+                mask = np.full((h, w), 255, np.uint8)
+            new.append((layer, MASK, layer.set_mask_key(doc.key_time(layer, MASK), mask, doc.tol)))
+        if new:
+            doc.keys = new
+            doc.changed.emit()
+            doc.commit()
 
     def set_painting(self, on):
         self.canvas.painting = on
@@ -331,21 +406,28 @@ class PropertyPanel(QScrollArea):
             QTimer.singleShot(0, self.show_mask_group)
 
     def show_mask_group(self):
-        if self.doc.effect:
+        if self.paint:
             self.ensureWidgetVisible(self.paint.parentWidget(), 0, 0)
 
-    def set_mask(self, fn):
-        layer = self.doc.layer
-        layer.mask = fn(layer.mask, self.doc.project.image.shape[:2])
-        self.doc.changed.emit()
-        self.doc.commit()
+    def set_mask(self, kind):
+        doc = self.doc
+        w, h = doc.project.size
+        for layer in doc.layers:
+            old = layer.mask_at(doc.time)
+            if kind == "full":
+                new = np.full((h, w), 255, np.uint8) if layer.mask_keys else None
+            elif kind == "clear" or old is None:
+                new = np.zeros((h, w), np.uint8)
+            else:
+                new = 255 - old
+            if layer.mask_keys:
+                layer.set_mask_key(doc.key_time(layer, MASK), new, doc.tol)
+            else:
+                layer.mask = new
+        doc.changed.emit()
+        doc.commit()
 
     def sync_brush(self):
-        if self.doc.effect:
+        if self.paint:
             with QSignalBlocker(self.size):
                 self.size.setValue(self.canvas.radius)
-
-
-def _np():
-    import numpy
-    return numpy

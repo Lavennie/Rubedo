@@ -1,10 +1,12 @@
 """Preview with zoom, pan and mask painting."""
+import cv2
 import numpy as np
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal
 from PySide6.QtGui import QImage, QPainter, QPen, QColor
 from PySide6.QtWidgets import QWidget
 
 from ..model import stamp_stroke
+from .document import MASK
 
 PREVIEW_MAX = 960
 
@@ -26,25 +28,27 @@ class Canvas(QWidget):
         self.doc, self.renderer = doc, renderer
         self.painting = False       # paint tool active
         self.erase = False
-        self.radius = 60.0          # in full image pixels
+        self.radius = 60.0          # in full size pixels
         self.softness = 0.5
         self.show_mask = True
         self.zoom = 1.0
         self.pan = QPointF()
         self._image = None
+        self._dirty = True
         self._stroke = None
         self._pan_from = None
         self._mouse = None
         self._error = ""
         self.setMouseTracking(True)
         self.setAcceptDrops(True)
+        self.setFocusPolicy(Qt.ClickFocus)
         self.setMinimumSize(320, 240)
         doc.changed.connect(self.refresh)
         doc.structure.connect(self.refresh)
         doc.time_changed.connect(self.refresh)
 
     def preview_size(self):
-        h, w = self.doc.project.image.shape[:2]
+        w, h = self.doc.project.size
         s = min(1.0, PREVIEW_MAX / max(w, h))
         return max(1, round(w * s)), max(1, round(h * s))
 
@@ -57,7 +61,7 @@ class Canvas(QWidget):
         self.update()
 
     def target_rect(self):
-        h, w = self.doc.project.image.shape[:2]
+        w, h = self.doc.project.size
         s = min((self.width() - 20) / w, (self.height() - 20) / h) * self.zoom
         r = QRectF(0, 0, w * s, h * s)
         r.moveCenter(QPointF(self.width() / 2, self.height() / 2) + self.pan)
@@ -65,18 +69,18 @@ class Canvas(QWidget):
 
     def to_image(self, pos):
         r = self.target_rect()
-        s = self.doc.project.image.shape[1] / r.width()
+        s = self.doc.project.size[0] / r.width()
         return ((pos.x() - r.left()) * s - 0.5, (pos.y() - r.top()) * s - 0.5)
 
     def _render(self):
-        live = (self._stroke["layer"], self._stroke["mask"]) if self._stroke else None
-        frame = self.renderer.render(self.doc.project, self.doc.time, self.preview_size(), live)
+        live = self._stroke["masks"] if self._stroke else None
+        size = self.preview_size()
+        frame = self.renderer.render(self.doc.project, self.doc.time, size, live)
         layer = self.doc.layer
         if self.painting and self.show_mask and layer:
-            mask = live[1] if live else layer.mask
+            mask = live[layer] if live and layer in live else layer.mask_at(self.doc.time)
             if mask is not None:
-                import cv2
-                m = cv2.resize(mask, self.preview_size(), interpolation=cv2.INTER_AREA)[..., None] * 0.5
+                m = cv2.resize(mask, size, interpolation=cv2.INTER_AREA)[..., None] * (0.5 / 255)
                 frame = (frame * (1 - m) + np.float32([255, 40, 90]) * m).astype(np.uint8)
         self._image = to_qimage(frame)
         msg = "; ".join(f"{k}: {v}" for k, v in self.renderer.errors.items())
@@ -87,18 +91,17 @@ class Canvas(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         p.fillRect(self.rect(), QColor(24, 25, 28))
-        if self.doc.project.image is None:
+        if self.doc.project.source is None:
             p.setPen(QColor(170, 170, 180))
-            p.drawText(self.rect(), Qt.AlignCenter,
-                       "Drop an image here, or press Ctrl+O to open one")
+            p.drawText(self.rect(), Qt.AlignCenter, "Drop an image or video here, or open one")
             return
-        if getattr(self, "_dirty", True) or self._image is None:
+        if self._dirty or self._image is None:
             self._dirty = False
             self._render()
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         p.drawImage(self.target_rect(), self._image)
         if self.painting and self.doc.layer and self._mouse is not None:
-            r = self.radius * self.target_rect().width() / self.doc.project.image.shape[1]
+            r = self.radius * self.target_rect().width() / self.doc.project.size[0]
             p.setRenderHint(QPainter.Antialiasing)
             for color, width in ((QColor(0, 0, 0, 180), 3), (QColor(255, 255, 255), 1)):
                 p.setPen(QPen(color, width))
@@ -107,15 +110,16 @@ class Canvas(QWidget):
                     p.setPen(QPen(color, width, Qt.DotLine))
                     p.drawEllipse(self._mouse, r * (1 - self.softness), r * (1 - self.softness))
 
-    # -- painting ----------------------------------------------------------
+    # -- painting (on every selected effect) ----------------------------------
     def begin_stroke(self, point, erase):
-        layer = self.doc.layer
-        h, w = self.doc.project.image.shape[:2]
-        if layer.mask is not None:
-            base = layer.mask
-        else:  # first stroke: painting starts empty, erasing starts full
-            base = np.full((h, w), 1.0 if erase else 0.0, np.float32)
-        self._stroke = {"layer": layer, "base": base, "mask": base.copy(), "erase": erase,
+        w, h = self.doc.project.size
+        bases, masks = {}, {}
+        for layer in self.doc.layers:
+            base = layer.mask_at(self.doc.time)
+            if base is None:   # first stroke: painting starts empty, erasing starts full
+                base = np.full((h, w), 255 if erase else 0, np.uint8)
+            bases[layer], masks[layer] = base, base.copy()
+        self._stroke = {"bases": bases, "masks": masks, "erase": erase,
                         "buf": np.zeros((h, w), np.float32), "last": point}
         self.extend_stroke(point)
 
@@ -127,8 +131,11 @@ class Canvas(QWidget):
         r = self.radius + 2
         box = (slice(max(0, int(y0 - r)), max(0, int(y1 + r) + 1)),
                slice(max(0, int(x0 - r)), max(0, int(x1 + r) + 1)))
-        base, buf = s["base"][box], s["buf"][box]
-        s["mask"][box] = base * (1 - buf) if s["erase"] else np.maximum(base, buf)
+        buf = s["buf"][box]
+        for layer, mask in s["masks"].items():
+            base = s["bases"][layer][box]
+            mask[box] = (base * (1 - buf) + 0.5).astype(np.uint8) if s["erase"] else \
+                np.maximum(base, (buf * 255 + 0.5).astype(np.uint8))
         s["last"] = point
         self.refresh()
 
@@ -136,13 +143,18 @@ class Canvas(QWidget):
         if not self._stroke:
             return
         s, self._stroke = self._stroke, None
-        if s["layer"] in self.doc.project.layers:
-            s["layer"].mask = s["mask"]
-            self.doc.commit()
+        for layer, mask in s["masks"].items():
+            if layer not in self.doc.project.layers:
+                continue
+            if layer.mask_keys:    # animated: this edits (or adds) the key at the playhead
+                layer.set_mask_key(self.doc.key_time(layer, MASK), mask, self.doc.tol)
+            else:
+                layer.mask = mask
+        self.doc.commit()
         self.doc.changed.emit()
 
     def mousePressEvent(self, e):
-        if self.doc.project.image is None:
+        if self.doc.project.source is None:
             return
         if e.button() == Qt.MiddleButton:
             self._pan_from = e.position() - self.pan
@@ -170,7 +182,7 @@ class Canvas(QWidget):
         self.update()
 
     def wheelEvent(self, e):
-        if self.doc.project.image is None:
+        if self.doc.project.source is None:
             return
         factor = 1.0015 ** e.angleDelta().y()
         if e.modifiers() & Qt.ControlModifier and self.painting:

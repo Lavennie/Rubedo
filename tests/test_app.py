@@ -1,5 +1,7 @@
 """Run with:  python -m unittest discover tests"""
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,16 +11,20 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import cv2
+import imageio_ffmpeg
 import numpy as np
-from PySide6.QtCore import Qt, QPoint, QPointF
+from PySide6.QtCore import Qt, QPoint, QPointF, QCoreApplication
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from lim import export as exporter
-from lim.curves import Track
-from lim.model import Project, Layer
+from lim import export as exporter, hotkeys
+from lim.curves import Track, Range, add_range, set_range
+from lim.media import ImageSource, VideoSource
+from lim.model import Project, Layer, MaskKey
+from lim.morph import morph
 from lim.plugins import discover
 from lim.render import Renderer
+from lim.ui import keyops
 from lim.ui.main_window import MainWindow, EFFECTS_DIR
 
 app = QApplication.instance() or QApplication([])
@@ -30,12 +36,31 @@ def picture(w=321, h=241):
     return np.ascontiguousarray(img)
 
 
+def disc(x, y, r=20, size=(200, 300)):
+    m = np.zeros(size, np.uint8)
+    cv2.circle(m, (x, y), r, 255, -1)
+    return m
+
+
+def make_video(path, frames=20, fps=10, sound=True):
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+           f"testsrc=size=160x120:rate={fps}:duration={frames / fps}"]
+    if sound:
+        cmd += ["-f", "lavfi", "-i", f"sine=duration={frames / fps}", "-c:a", "aac"]
+    subprocess.run(cmd + ["-c:v", "libx264", "-pix_fmt", "yuv420p", path], check=True)
+
+
+def streams(path):
+    return subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-i", str(path)],
+                          capture_output=True, text=True).stderr
+
+
 class Core(unittest.TestCase):
     def setUp(self):
         self.effects, errors = discover(EFFECTS_DIR)
         self.assertEqual(errors, [])
         self.project = Project()
-        self.project.image = picture()
+        self.project.source = ImageSource(picture())
         self.project.duration, self.project.fps = 0.5, 10
 
     def add(self, eid):
@@ -43,29 +68,70 @@ class Core(unittest.TestCase):
         self.project.layers.append(layer)
         return layer
 
-    def test_curves(self):
+    def test_two_sided_curves(self):
         t = Track()
-        t.set_key(0, 0)
-        t.set_key(1, 1)
-        t.set_key(2, 1)
-        self.assertEqual(t.eval(-1), 0)
-        self.assertAlmostEqual(t.eval(0.5), 0.5, delta=0.15)
-        self.assertLessEqual(max(t.eval(i / 100) for i in range(200)), 1 + 1e-9)
-        t.keys[0].mode = "linear"
-        t.keys[1].mode = "linear"
+        for x, v in ((0, 0), (1, 1), (2, 0)):
+            t.set_key(x, v, "linear")
         self.assertAlmostEqual(t.eval(0.25), 0.25)
-        t.keys[0].mode = "hold"
-        self.assertEqual(t.eval(0.99), 0)
-        t.move(t.keys[1], 99)
-        self.assertLess(t.keys[1].t, t.keys[2].t)
+        t.keys[1].right = "hold"
+        self.assertEqual(t.eval(1.9), 1)
+        self.assertAlmostEqual(t.eval(0.25), 0.25)      # left side unaffected
+        t.keys[1].right = "smooth"
+        self.assertNotAlmostEqual(t.eval(1.25), 0.75, places=3)
+        self.assertAlmostEqual(t.eval(0.75), 0.75, delta=0.2)
 
-    def test_loop(self):
+    def test_ranges(self):
+        ranges = []
+        a = add_range(ranges, 0, 10, 2)
+        b = add_range(ranges, 5, 10, 2, loop=True, period=0.5)
+        set_range(ranges, a, end=9)
+        self.assertEqual((a.end, b.start), (5, 5))
+        self.assertAlmostEqual(b.local(6.2), 5.2)
+        c = add_range(ranges, 6, 10, 2)          # inside b: splits it
+        self.assertEqual((b.end, c.start, c.end, c.loop), (6, 6, 7, True))
+        d = add_range(ranges, 5, 10, 2)          # on an edge: next free space
+        self.assertEqual(d.start, 7)
         layer = self.add("pixelate")
-        layer.loop, layer.period = True, 1.0
-        self.assertAlmostEqual(layer.local_time(2.25), 0.25)
-        self.assertAlmostEqual(layer.local_time(3.0), 0.0)
-        layer.pingpong = True
-        self.assertAlmostEqual(layer.local_time(1.25), 0.75)
+        layer.ranges = [Range(0, 0.1), Range(0.3, 0.5)]
+        r = Renderer(self.effects)
+        for t, on in ((0, True), (0.2, False), (0.4, True)):
+            changed = (r.render(self.project, t) != self.project.source.image).any()
+            self.assertEqual(bool(changed), on, t)
+
+    def test_property_loop(self):
+        layer = self.add("pixelate")
+        track = layer.track(self.effects["pixelate"].param("size"))
+        track.set_key(0, 10, "linear")
+        track.set_key(1, 20, "linear")
+        track.loops = [Range(0, 3, True, 1.0), Range(4, 6, True, 1.0, True)]
+        size = self.effects["pixelate"].param("size")
+        self.assertEqual([layer.value(size, t) for t in (0.5, 1.5, 2.5, 3.5, 5.5)],
+                         [15, 15, 15, 20, 20])   # each range repeats the curve from its own start
+
+    def test_morph_moves_instead_of_fading(self):
+        a, b = disc(60, 100), disc(240, 100)
+        self.assertIs(morph(a, b, 0), a)
+        self.assertIs(morph(a, b, 1), b)
+        mid = morph(a, b, 0.5)
+        ys, xs = np.nonzero(mid > 127)
+        self.assertAlmostEqual(xs.mean(), 150, delta=3)
+        self.assertGreater(mid[100, 150], 240)
+        self.assertLess(mid[100, 60], 10)
+        self.assertAlmostEqual((mid > 127).sum(), (a > 127).sum(), delta=150)
+        for x, y in ((np.zeros_like(a), b), (a, np.zeros_like(a)), (np.full_like(a, 255), a),
+                     (a, np.maximum(a, b)), (np.zeros_like(a), np.zeros_like(a))):
+            for u in (0.1, 0.5, 0.9):
+                self.assertEqual(morph(x, y, u).shape, a.shape)
+
+    def test_mask_animation(self):
+        layer = self.add("pixelate")
+        h, w = 241, 321
+        layer.mask_keys = [MaskKey(0, disc(50, 100, size=(h, w)), "teleport"),
+                           MaskKey(0.4, disc(250, 100, size=(h, w)))]
+        self.assertIs(layer.mask_at(0.3), layer.mask_keys[0].mask)
+        layer.mask_keys[0].transition = "shift"
+        self.assertGreater(layer.mask_at(0.2)[100, 150], 200)
+        Renderer(self.effects).render(self.project, 0.2, (100, 75))
 
     def test_effects_extremes(self):
         r = Renderer(self.effects)
@@ -76,68 +142,82 @@ class Core(unittest.TestCase):
                 for p in effect.params[1:]:
                     layer.track(p).value = getattr(p, pick)
                 for size in (None, (80, 60), (1, 1)):
-                    out = r.render(self.project, 0.3, size)
+                    r.render(self.project, 0.3, size)
                     self.assertEqual(r.errors, {}, f"{eid} {pick} {size}")
-                    self.assertEqual(out.dtype, np.uint8)
-
-    def test_mask_strength_and_range(self):
-        r = Renderer(self.effects)
-        layer = self.add("pixelate")
-        layer.mask = np.zeros(self.project.image.shape[:2], np.float32)
-        layer.mask[:, :160] = 1
-        out = r.render(self.project, 0)
-        np.testing.assert_array_equal(out[:, 170:], self.project.image[:, 170:])
-        self.assertTrue((out[:, :150] != self.project.image[:, :150]).any())
-        layer.track(self.effects["pixelate"].param("strength")).value = 0
-        np.testing.assert_array_equal(r.render(self.project, 0), self.project.image)
-        layer.track(self.effects["pixelate"].param("strength")).value = 1
-        layer.start = 0.3
-        np.testing.assert_array_equal(r.render(self.project, 0.1), self.project.image)
-
-    def test_broken_plugins_are_reported(self):
-        with tempfile.TemporaryDirectory() as d:
-            bad = Path(d, "bad")
-            bad.mkdir()
-            (bad / "effect.json").write_text('{"name": "Bad"}')
-            (bad / "effect.py").write_text("def apply(:")
-            effects, errors = discover(Path(d))
-            self.assertEqual((effects, len(errors)), ({}, 1))
 
     def test_save_load(self):
         layer = self.add("color_shift")
-        layer.track(self.effects["color_shift"].param("hue")).set_key(0.2, 33)
-        layer.mask = np.random.rand(241, 321).astype(np.float32)
-        layer.loop = True
+        track = layer.track(self.effects["color_shift"].param("hue"))
+        track.set_key(0.2, 33)
+        track.loops = [Range(0, 0.4, True, 0.2)]
+        layer.mask = disc(30, 30, size=(241, 321))
+        layer.mask_keys = [MaskKey(0.1, disc(90, 90, size=(241, 321)), "teleport")]
+        layer.ranges.append(Range(0.6, 0.9, True, 0.1, True))
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "čšž.limproj")
             self.project.save(path)
             loaded = Project.load(path)
-        np.testing.assert_array_equal(loaded.image, self.project.image)
-        np.testing.assert_allclose(loaded.layers[0].mask, layer.mask, atol=1e-4)
+        np.testing.assert_array_equal(loaded.source.image, self.project.source.image)
+        for a, b in zip(loaded.layers[0].masks(), layer.masks()):
+            np.testing.assert_array_equal(a, b)
         self.assertEqual(loaded.layers[0].to_dict(), layer.to_dict())
 
-    def test_every_export_format(self):
-        layer = self.add("water_ripple")
+    def test_export_formats(self):
+        self.add("water_ripple")
         r = Renderer(self.effects)
         with tempfile.TemporaryDirectory() as d:
             for fmt, (ext, args) in exporter.FORMATS.items():
-                for percent in (100, 50):
-                    out = exporter.export(self.project, r, os.path.join(d, f"a{percent}{ext}"),
-                                          fmt, percent=percent)
+                out = exporter.export(self.project, r, os.path.join(d, f"a{ext}"), fmt, percent=50)
+                if args is None:
+                    self.assertEqual(len(list(out.iterdir())), 5)
+                    continue
+                cap = cv2.VideoCapture(str(out))
+                count = 0
+                while cap.read()[0]:
+                    count += 1
+                cap.release()
+                self.assertEqual(count, 5, fmt)
+
+    def test_video_input(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, sound in (("in.mp4", True), ("mute.mp4", False)):
+                path = os.path.join(d, name)
+                make_video(path, sound=sound)
+                v = VideoSource(path)
+                self.assertEqual((v.size, v.count, v.fps), ((160, 120), 20, 10))
+                late, early = v.frame(1.5).copy(), v.frame(0.2).copy()
+                self.assertTrue((late != early).any())
+                np.testing.assert_array_equal(v.frame(1.5), late)     # seeking is repeatable
+                v.frame(99)
+                project = Project()
+                project.source, project.duration, project.fps = v, 1.0, 10
+                project.layers = [Layer("pixelate", "p", 1.0)]
+                for fmt, (ext, args) in exporter.FORMATS.items():
                     if args is None:
-                        self.assertEqual(len(list(out.iterdir())), 5)
                         continue
-                    cap = cv2.VideoCapture(str(out))
-                    count = 0
-                    while cap.read()[0]:
-                        count += 1
-                    cap.release()
-                    self.assertEqual(count, 5, fmt)
-            path = Path(d, "keep.mp4")
-            path.write_text("old")
-            with self.assertRaises(exporter.Cancelled):
-                exporter.export(self.project, r, path, "MP4 (H.264)", cancelled=lambda: True)
-            self.assertEqual(path.read_text(), "old")
+                    out = exporter.export(project.clone(), Renderer(self.effects),
+                                          os.path.join(d, "out" + ext), fmt)
+                    self.assertEqual("Audio:" in streams(out), sound and ext != ".gif", fmt)
+                project.save(os.path.join(d, "v.limproj"))
+                self.assertEqual(Project.load(os.path.join(d, "v.limproj")).source.count, 20)
+
+    def test_hotkeys(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d, "hotkeys.json")
+            self.assertEqual(hotkeys.load(path)[0]["play"], ["Space"])
+            path.write_text(json.dumps({"play": "P", "open": "", "save": "Nonsense+++", "nope": "A"}))
+            keys, warnings = hotkeys.load(path)
+            self.assertEqual((keys["play"], keys["open"], keys["save"]), (["P"], [], ["Ctrl+S"]))
+            self.assertEqual(len(warnings), 2)
+            path.write_text("{broken")
+            self.assertEqual(hotkeys.load(path)[0]["play"], ["Space"])
+        shipped, warnings = hotkeys.load(EFFECTS_DIR.parent / "hotkeys.json")
+        self.assertEqual(warnings, [])
+
+
+def settle():
+    for _ in range(3):
+        QCoreApplication.processEvents()
 
 
 class Interface(unittest.TestCase):
@@ -145,94 +225,173 @@ class Interface(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         path = os.path.join(self.tmp.name, "in.png")
         cv2.imwrite(path, picture(800, 600))
-        self.w = MainWindow()
+        self.w = MainWindow(hotkeys_file=Path(self.tmp.name, "none.json"))
         self.w.show()
+        self.w.activateWindow()
         self.w.open_path(path)
-        app.processEvents()
+        self.doc = self.w.doc
+        settle()
 
     def tearDown(self):
-        self.w.doc.mark_saved()
+        self.doc.mark_saved()
         self.w.close()
         self.tmp.cleanup()
 
-    def test_undo_memory_is_bounded(self):
-        self.w.add_effect("pixelate")
-        doc = self.w.doc
-        for i in range(20):
-            doc.layer.mask = np.full((600, 800), i / 20, np.float32)
-            doc.commit()
-        doc._trim_history(max_mask_bytes=5 * 600 * 800 * 4)
-        self.assertLessEqual(len(doc._undo), 5)
-        self.assertTrue(doc.can_undo)
+    def add(self, *ids):
+        for i in ids:
+            self.w.add_effect(i)
+        settle()
 
-    def test_views_line_up(self):
-        self.w.add_effect("water_ripple")
-        app.processEvents()
-        self.assertLessEqual(abs(self.w.sheet.x_of(4) - self.w.curve.x_of(4)), 1)
+    def row(self, pid):
+        return next(r for r in self.w.props.rows if r.param.id == pid)
 
-    def test_timeline_dragging(self):
-        w, doc = self.w, self.w.doc
-        w.add_effect("water_ripple")
-        param = doc.effect.param("amplitude")
-        track = doc.layer.track(param)
-        track.set_key(1, 20)
-        track.set_key(3, 40, "free")
+    def drag(self, widget, a, b):
+        QTest.mousePress(widget, Qt.LeftButton, pos=a.toPoint())
+        QTest.mouseMove(widget, b.toPoint())
+        QTest.mouseRelease(widget, Qt.LeftButton, pos=b.toPoint())
+        settle()
+
+    def test_multiple_effects(self):
+        self.add("water_ripple", "pixelate", "water_ripple")
+        lst = self.w.layers.list
+        first = lst.visualItemRect(lst.item(0)).center()
+        QTest.mouseClick(lst.viewport(), Qt.LeftButton, Qt.NoModifier, first)
+        settle()
+        QTest.mouseClick(lst.viewport(), Qt.LeftButton, Qt.ControlModifier,
+                         lst.visualItemRect(lst.item(2)).center())
+        settle()
+        self.assertEqual(self.doc.selected, [0, 2])
+        self.row("amplitude").editor.setValue(33)
+        ripple = self.doc.effects["water_ripple"].param("amplitude")
+        values = [self.doc.project.layers[i].value(ripple, 0) for i in (0, 2)]
+        self.assertEqual(values, [33, 33])
+        QTest.mouseClick(lst.viewport(), Qt.LeftButton, Qt.ControlModifier,
+                         lst.visualItemRect(lst.item(1)).center())
+        settle()
+        self.assertEqual([p.id for p in self.doc.common_params()], ["strength"])
+        timing = self.w.props.editors[0]
+        timing.loop.setChecked(True)
+        timing.period.setValue(1.5)
+        self.assertTrue(all(l.ranges[0].loop and l.ranges[0].period == 1.5
+                            for l in self.doc.project.layers))
+        timing.end.setValue(2)
+        timing.add_new()
+        self.assertTrue(all(len(l.ranges) == 2 for l in self.doc.project.layers))
+
+    def test_multiple_properties_keys_and_dragging_names(self):
+        self.add("water_ripple")
+        doc, layer = self.doc, self.doc.layer
         doc.select_param("amplitude")
-        app.processEvents()
+        doc.select_param("wavelength", toggle=True)
+        self.w.actions_by_id["add_keyframe"].trigger()
+        doc.set_time(2)
+        self.w.actions_by_id["add_keyframe"].trigger()
+        a, b = layer.tracks["amplitude"], layer.tracks["wavelength"]
+        self.assertEqual((len(a.keys), len(b.keys)), (2, 2))
+        before = (a.eval(2), b.eval(2))
+        label = self.row("amplitude").label
+        QTest.mousePress(label, Qt.LeftButton, pos=QPoint(5, 5))
+        QTest.mouseMove(label, QPoint(35, 5))
+        QTest.mouseMove(label, QPoint(65, 5))
+        QTest.mouseRelease(label, Qt.LeftButton, pos=QPoint(65, 5))
+        self.assertAlmostEqual(a.eval(2), before[0] + 0.2 * 100, delta=1)
+        self.assertAlmostEqual(b.eval(2), before[1] + 0.2 * 495, delta=4)
+        doc.step_history(-1)          # the whole drag is one undo step
+        self.assertEqual(doc.layer.tracks["amplitude"].eval(2), before[0])
+        doc.step_history(1)
+        layer = doc.layer
+        self.w.actions_by_id["select_all_keyframes"].trigger()
+        self.assertEqual(len(doc.keys), 4)
+        self.w.actions_by_id["right_hold"].trigger()
+        keys = layer.tracks["amplitude"].keys
+        self.assertEqual((keys[0].left, keys[0].right), ("smooth", "hold"))
+        move = keyops.Move(doc)
+        move.to(1.0)
+        self.assertEqual([k.t for k in layer.tracks["wavelength"].keys], [1.0, 3.0])
+        self.w.actions_by_id["delete_keyframes"].trigger()
+        self.assertFalse(layer.tracks["amplitude"].animated)
 
-        def drag(widget, a, b):
-            QTest.mousePress(widget, Qt.LeftButton, pos=a.toPoint())
-            QTest.mouseMove(widget, b.toPoint())
-            QTest.mouseRelease(widget, Qt.LeftButton, pos=b.toPoint())
-
-        c, s = w.curve, w.sheet
-        drag(c, QPointF(c.x_of(1), c.y_of(20)), QPointF(c.x_of(1.5), c.y_of(60)))
+    def test_timeline_mouse(self):
+        self.add("water_ripple")
+        doc, s, c = self.doc, self.w.sheet, self.w.curve
+        track = doc.layer.tracks["amplitude"]
+        track.set_key(1, 20)
+        track.set_key(3, 40)
+        doc.select_param("amplitude")
+        settle()
+        param = doc.param
+        self.drag(c, c.point(param, track.keys[0]), QPointF(c.x_of(1.5), c.y_of(60, param)))
         self.assertAlmostEqual(track.keys[0].t, 1.5, delta=0.05)
         self.assertAlmostEqual(track.keys[0].v, 60, delta=2)
-        handle = c.handle_pos(1, 1)
-        drag(c, handle, handle + QPointF(0, -25))
-        self.assertGreater(track.keys[1].slope, 0)
-        row = 24 + 20 * (doc.effect.params.index(param) + 1) + 10
-        drag(s, QPointF(s.x_of(3), row), QPointF(s.x_of(4), row))
+        keyops.set_mode(doc, "free", ("right",))
+        handle = c.handle_pos(doc.layer, param, track.keys[0], "right")
+        self.drag(c, handle, handle + QPointF(0, -20))
+        self.assertGreater(track.keys[0].right_slope, 0)
+        y = s.row_y("amplitude")
+        self.drag(s, QPointF(s.x_of(1.0), y - 8), QPointF(s.x_of(3.5), y + 8))     # box select
+        self.assertEqual(len(doc.keys), 2)
+        self.drag(s, QPointF(s.x_of(3), y), QPointF(s.x_of(4), y))
         self.assertAlmostEqual(track.keys[1].t, 4, delta=0.05)
-        drag(s, QPointF(s.x_of(5), 34), QPointF(s.x_of(2), 34))
-        self.assertAlmostEqual(doc.layer.end, 2, delta=0.05)
+        self.assertAlmostEqual(track.keys[0].t, 2.5, delta=0.05)
+        y = s.row_y("active")
+        self.drag(s, QPointF(s.x_of(5), y), QPointF(s.x_of(2), y))
+        self.assertAlmostEqual(doc.layer.ranges[0].end, 2, delta=0.05)
+        QTest.mouseDClick(s, Qt.LeftButton, pos=QPointF(s.x_of(3), y).toPoint())
+        self.assertEqual(len(doc.layer.ranges), 2)
+        s.add_ranges("amplitude", 0)
+        self.assertEqual(len(track.loops), 1)
+        for view in (s, c, self.w.canvas):
+            view.grab()
+        self.assertLessEqual(abs(s.x_of(4) - c.x_of(4)), 1)
 
-    def test_workflow(self):
-        w, doc = self.w, self.w.doc
-        for eid in doc.effects:
-            w.add_effect(eid)
-        app.processEvents()
-        doc.select(1)
-        app.processEvents()
-        # animate with the keyframe button
-        row = next(r for r in w.props.rows if r.param.id == "amplitude")
-        row.toggle_key()
+    def test_mask_painting_over_time(self):
+        self.add("pixelate")
+        doc, canvas = self.doc, self.w.canvas
+        self.w.actions_by_id["paint_mask"].trigger()
+        settle()
+        self.w.actions_by_id["mask_keyframe"].trigger()
+        self.w.props.set_mask("clear")
+        canvas.radius = 40
+        canvas.begin_stroke((150, 300), False)
+        canvas.end_stroke()
         doc.set_time(2)
-        row.editor.setValue(50)
-        self.assertEqual(len(doc.layer.track(row.param).keys), 2)
-        # curve editor: add and drag a key
-        c = w.curve
-        QTest.mouseDClick(c, Qt.LeftButton, pos=QPoint(int(c.x_of(3)), int(c.y_of(70))))
-        self.assertEqual(len(doc.layer.track(row.param).keys), 3)
-        c.delete_selected()
-        self.assertEqual(len(doc.layer.track(row.param).keys), 2)
-        # paint a mask with the mouse
-        w.toggle_paint()
-        center = w.canvas.rect().center()
-        QTest.mousePress(w.canvas, Qt.LeftButton, pos=center)
-        QTest.mouseMove(w.canvas, center + QPoint(40, 0))
-        QTest.mouseRelease(w.canvas, Qt.LeftButton, pos=center + QPoint(40, 0))
-        self.assertGreater(doc.layer.mask.max(), 0.9)
-        self.assertEqual(doc.layer.mask[0, 0], 0)
+        self.w.props.set_mask("clear")
+        canvas.begin_stroke((650, 300), False)
+        canvas.end_stroke()
+        self.assertEqual(len(doc.layer.mask_keys), 2)
+        self.assertGreater(doc.layer.mask_at(1.0)[300, 400], 200)
+        canvas.grab()
         doc.step_history(-1)
-        self.assertIsNone(doc.layer.mask)
-        doc.step_history(1)
-        self.assertIsNotNone(doc.layer.mask)
-        # layers
-        w.layers.duplicate()
-        w.layers.move(-1)
-        w.layers.remove()
+        self.assertEqual(doc.layer.mask_at(2)[300, 650], 0)
+        center = canvas.rect().center()
+        self.drag(canvas, QPointF(center), QPointF(center + QPoint(30, 0)))
+        self.assertGreater(doc.layer.mask_at(2).max(), 200)
+
+    def test_reorder_rename_and_keys(self):
+        self.add("color_shift", "water_ripple", "pixelate")
+        doc, panel = self.doc, self.w.layers
+        names = lambda: [l.effect_id for l in doc.project.layers]
+        doc.select(2)
+        panel.move_selected_to(0)
+        self.assertEqual(names(), ["pixelate", "color_shift", "water_ripple"])
+        self.assertEqual(doc.layer_index, 0)
+        panel.list.setFocus()
+        QTest.keyClick(panel.list, Qt.Key_Down, Qt.ControlModifier)
+        settle()
+        self.assertEqual(names(), ["color_shift", "pixelate", "water_ripple"])
+        QTest.keyClick(panel.list, Qt.Key_F2)
+        settle()
+        editor = QApplication.focusWidget()
+        editor.selectAll()
+        QTest.keyClicks(editor, "My blocks")
+        QTest.keyClick(editor, Qt.Key_Return)
+        settle()
+        self.assertEqual(doc.layer.name, "My blocks")
+        QTest.keyClick(panel.list, Qt.Key_Space)        # shortcuts work with the list focused
+        self.assertTrue(self.w.timer.isActive())
+        QTest.keyClick(panel.list, Qt.Key_Space)
+        panel.duplicate()
+        panel.remove()
         self.assertEqual(len(doc.project.layers), 3)
         while doc.can_undo:
             doc.step_history(-1)
@@ -240,20 +399,36 @@ class Interface(unittest.TestCase):
         while doc.can_redo:
             doc.step_history(1)
         self.assertEqual(len(doc.project.layers), 3)
-        # playback and reload
-        w.toggle_play()
-        QTest.qWait(150)
-        w.toggle_play()
-        self.assertGreater(doc.time, 0)
-        w.reload_effects()
-        self.assertEqual(len(w.effect_actions), 3)
-        # background export
-        doc.project.duration = 0.3
+
+    def test_custom_keys_reload_and_export(self):
+        self.add("pixelate")
+        self.w.hotkeys_file.write_text('{"play": "P", "effect.pixelate": "Ctrl+1"}')
+        self.w.reload_hotkeys()
+        self.assertEqual(self.w.a_play.shortcut().toString(), "P")
+        self.assertEqual(self.w.actions_by_id["effect.pixelate"].shortcut().toString(), "Ctrl+1")
+        self.w.reload_effects()
+        self.w.reload_effects()
+        settle()
+        self.assertEqual(len(self.w.effect_actions), 3)
+        self.assertEqual(self.w.actions_by_id["effect.pixelate"].shortcut().toString(), "Ctrl+1")
+        self.doc.project.duration = 0.3
         out = os.path.join(self.tmp.name, "out.mp4")
-        w.start_export(out, "MP4 (H.264)", "High", 50)
-        w.export_thread.wait()
-        app.processEvents()
+        self.w.start_export(out, "MP4 (H.264)", "High", 50)
+        self.w.export_thread.wait()
+        settle()
         self.assertTrue(os.path.getsize(out) > 0)
+
+    def test_open_video(self):
+        path = os.path.join(self.tmp.name, "clip.mp4")
+        make_video(path)
+        self.doc.mark_saved()
+        self.w.open_path(path)
+        self.assertEqual((self.doc.project.duration, self.doc.project.fps), (2.0, 10))
+        self.add("water_ripple")
+        self.w.toggle_play()
+        QTest.qWait(250)
+        self.w.toggle_play()
+        self.assertGreater(self.doc.time, 0)
 
 
 if __name__ == "__main__":

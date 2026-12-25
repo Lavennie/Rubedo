@@ -1,27 +1,105 @@
-"""Animatable values: a static value, or keyframes joined by curves."""
+"""Animatable values: keyframes with separate left/right curve types, and loop ranges."""
 import bisect
 from dataclasses import dataclass, asdict
 
 MODES = ("smooth", "linear", "hold", "free")
 EPS = 1e-4
+MIN_LEN = 0.01
+
+
+@dataclass
+class Range:
+    start: float
+    end: float
+    loop: bool = False
+    period: float = 1.0
+    pingpong: bool = False
+
+    def contains(self, t):
+        return self.start - 1e-6 <= t <= self.end + 1e-6
+
+    def local(self, t):
+        """Folds t back into the first period when looping."""
+        if not self.loop or self.period <= 0 or not self.contains(t):
+            return t
+        d = max(0.0, t - self.start)
+        n = int(d / self.period + 1e-6)
+        r = max(0.0, d - n * self.period)
+        if self.pingpong and n % 2:
+            r = self.period - r
+        return self.start + r
+
+
+def find_range(ranges, t):
+    """The range holding t; where two touch, the later one wins."""
+    return next((r for r in reversed(ranges) if r.contains(t)), None)
+
+
+def add_range(ranges, t, duration, length=None, **options):
+    """Splits the range around t, else adds one in free space. Returns it, or None."""
+    inside = find_range(ranges, t)
+    if inside and t - inside.start >= MIN_LEN and inside.end - t >= MIN_LEN:
+        new = Range(t, inside.end, inside.loop, inside.period, inside.pingpong)
+        inside.end = t
+        bisect.insort(ranges, new, key=lambda r: r.start)
+        return new
+    gaps, x = [], 0.0
+    for r in ranges:
+        if r.start - x >= MIN_LEN * 2:
+            gaps.append((x, r.start))
+        x = max(x, r.end)
+    if duration - x >= MIN_LEN * 2:
+        gaps.append((x, duration))
+    if not gaps:
+        return None
+    lo, hi = next((g for g in gaps if g[1] > t), gaps[-1])
+    start = max(lo, min(t, hi - MIN_LEN * 2))
+    end = hi if length is None else min(hi, start + length)
+    new = Range(start, end, **options)
+    bisect.insort(ranges, new, key=lambda r: r.start)
+    return new
+
+
+def set_range(ranges, r, start=None, end=None):
+    """Moves the edges of r without overlapping its neighbours."""
+    i = next(n for n, other in enumerate(ranges) if other is r)
+    lo = ranges[i - 1].end if i else 0.0
+    hi = ranges[i + 1].start if i + 1 < len(ranges) else float("inf")
+    if start is not None:
+        r.start = max(lo, min(start, r.end - MIN_LEN))
+    if end is not None:
+        r.end = min(hi, max(end, r.start + MIN_LEN))
 
 
 @dataclass
 class Key:
     t: float
     v: float
-    mode: str = "smooth"   # shape of the curve around this key
-    slope: float = 0.0     # value per second, used by "free"
+    left: str = "smooth"
+    right: str = "smooth"
+    left_slope: float = 0.0     # value per second, used by "free"
+    right_slope: float = 0.0
+
+
+def key_from_dict(d):
+    if "mode" in d:   # projects saved by the first version
+        return Key(d["t"], d["v"], d["mode"], d["mode"], d["slope"], d["slope"])
+    return Key(**d)
 
 
 class Track:
-    def __init__(self, value=0.0, keys=None):
+    def __init__(self, value=0.0, keys=None, loops=None):
         self.value = value
         self.keys = sorted(keys or [], key=lambda k: k.t)
+        self.loops = loops or []
 
     @property
     def animated(self):
         return bool(self.keys)
+
+    def local(self, t):
+        r = find_range(self.loops, t)
+        return r.local(t) if r else t
 
     def key_at(self, t, tol=EPS):
         best = min(self.keys, key=lambda k: abs(k.t - t), default=None)
@@ -32,32 +110,27 @@ class Track:
         if k:
             k.v = v
             if mode:
-                k.mode = mode
+                k.left = k.right = mode
             return k
-        k = Key(t, v, mode or "smooth")
+        k = Key(t, v, mode or "smooth", mode or "smooth")
         bisect.insort(self.keys, k, key=lambda x: x.t)
         return k
 
     def remove(self, key):
-        self.keys.remove(key)
+        self.keys = [k for k in self.keys if k is not key]
         if not self.keys:
             self.value = key.v  # keep what the user was seeing
 
-    def move(self, key, t, v=None):
-        """Move a key without letting it cross or merge with a neighbour."""
-        i = self.keys.index(key)
-        lo = self.keys[i - 1].t + 0.001 if i > 0 else 0.0
-        hi = self.keys[i + 1].t - 0.001 if i + 1 < len(self.keys) else float("inf")
-        key.t = max(lo, min(hi, t))
-        if v is not None:
-            key.v = v
-
-    def slope(self, i):
+    def slope(self, i, side):
         keys = self.keys
         k = keys[i]
-        if k.mode == "free":
-            return k.slope
-        if i == 0 or i == len(keys) - 1:
+        mode = getattr(k, side)
+        if mode == "free":
+            return getattr(k, side + "_slope")
+        j = i - 1 if side == "left" else i + 1
+        if mode == "linear" and 0 <= j < len(keys):
+            return (keys[j].v - k.v) / (keys[j].t - k.t)
+        if mode != "smooth" or i == 0 or i == len(keys) - 1:
             return 0.0
         a, b = keys[i - 1], keys[i + 1]
         if (k.v - a.v) * (b.v - k.v) <= 0:   # peak or plateau: no overshoot
@@ -65,6 +138,7 @@ class Track:
         return (b.v - a.v) / (b.t - a.t)
 
     def eval(self, t):
+        """Value of the curve at curve time t (loops are applied by local())."""
         keys = self.keys
         if not keys:
             return self.value
@@ -74,20 +148,20 @@ class Track:
             return keys[-1].v
         i = bisect.bisect_right(keys, t, key=lambda k: k.t) - 1
         a, b = keys[i], keys[i + 1]
-        if a.mode == "hold":
+        if a.right == "hold" or b.left == "hold":
             return a.v
         h = b.t - a.t
         u = (t - a.t) / h
-        line = (b.v - a.v) / h
-        m0 = line if a.mode == "linear" else self.slope(i)
-        m1 = line if b.mode in ("linear", "hold") else self.slope(i + 1)
+        m0, m1 = self.slope(i, "right"), self.slope(i + 1, "left")
         u2, u3 = u * u, u * u * u
         return ((2 * u3 - 3 * u2 + 1) * a.v + (u3 - 2 * u2 + u) * h * m0
                 + (-2 * u3 + 3 * u2) * b.v + (u3 - u2) * h * m1)
 
     def to_dict(self):
-        return {"value": self.value, "keys": [asdict(k) for k in self.keys]}
+        return {"value": self.value, "keys": [asdict(k) for k in self.keys],
+                "loops": [asdict(r) for r in self.loops]}
 
     @classmethod
     def from_dict(cls, d):
-        return cls(d["value"], [Key(**k) for k in d["keys"]])
+        return cls(d["value"], [key_from_dict(k) for k in d["keys"]],
+                   [Range(**r) for r in d.get("loops", [])])

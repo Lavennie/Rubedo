@@ -1,40 +1,30 @@
 """Main window: menus, toolbar, playback, files and export."""
 from pathlib import Path
 
-import numpy as np
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl
-from PySide6.QtGui import QAction, QKeySequence, QIcon, QImageReader, QImage, QPainter, QDesktopServices, QPalette, QColor
+from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices,
+                           QPalette, QColor)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
-                               QProgressDialog)
+                               QProgressDialog, QCheckBox)
 
 from .. import export as exporter
+from .. import hotkeys
+from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
 from ..render import Renderer
+from . import keyops
 from .canvas import Canvas
+from .curve_editor import CurveEditor
 from .document import Document
-from .panels import LayerPanel, PropertyPanel
-from .timeline import DopeSheet, CurveEditor
+from .layer_list import LayerPanel
+from .panels import PropertyPanel
+from .timeline import DopeSheet
 
-EFFECTS_DIR = Path(__file__).resolve().parents[2] / "effects"
-IMAGE_TYPES = "Images (*.png *.jpg *.jpeg *.bmp *.webp *.tif *.tiff)"
-
-
-def read_image(path):
-    """Loads any common image as RGB, honouring camera rotation. Transparency becomes black."""
-    reader = QImageReader(str(path))
-    reader.setAutoTransform(True)
-    image = reader.read()
-    if image.isNull():
-        raise ValueError(reader.errorString())
-    flat = QImage(image.size(), QImage.Format_RGB888)
-    flat.fill(Qt.black)
-    painter = QPainter(flat)
-    painter.drawImage(0, 0, image)
-    painter.end()
-    data = np.frombuffer(flat.constBits(), np.uint8).reshape(flat.height(), flat.bytesPerLine())
-    return data[:, :flat.width() * 3].reshape(flat.height(), flat.width(), 3).copy()
+ROOT = Path(__file__).resolve().parents[2]
+EFFECTS_DIR = ROOT / "effects"
+HOTKEYS_FILE = ROOT / "hotkeys.json"
 
 
 class ExportThread(QThread):
@@ -42,19 +32,18 @@ class ExportThread(QThread):
     done = Signal(str)
     failed = Signal(str)
 
-    def __init__(self, project, effects, args):
+    def __init__(self, project, effects, args, audio=True):
         super().__init__()
         # a private copy, so editing can never change a running export
-        self.project = Project()
-        self.project.image = project.image
-        self.project.restore(project.snapshot())
-        self.renderer, self.args = Renderer(effects), args
+        self.project = project.clone()
+        self.renderer, self.args, self.audio = Renderer(effects), args, audio
         self.stop = False
 
     def run(self):
         try:
             out = exporter.export(self.project, self.renderer, *self.args,
-                                  progress=self.progress.emit, cancelled=lambda: self.stop)
+                                  progress=self.progress.emit, cancelled=lambda: self.stop,
+                                  audio=self.audio)
             self.done.emit(str(out))
         except exporter.Cancelled:
             self.done.emit("")
@@ -63,9 +52,10 @@ class ExportThread(QThread):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, effects_dir=EFFECTS_DIR):
+    def __init__(self, effects_dir=EFFECTS_DIR, hotkeys_file=HOTKEYS_FILE):
         super().__init__()
-        self.effects_dir = Path(effects_dir)
+        self.effects_dir, self.hotkeys_file = Path(effects_dir), Path(hotkeys_file)
+        self.keys, key_warnings = hotkeys.load(self.hotkeys_file)
         effects, errors = discover(self.effects_dir)
         self.doc = Document(effects)
         self.renderer = Renderer(effects)
@@ -79,7 +69,7 @@ class MainWindow(QMainWindow):
         for w in (self.layers, self.canvas, self.props):
             top.addWidget(w)
         top.setStretchFactor(1, 1)
-        top.setSizes([230, 700, 330])
+        top.setSizes([240, 690, 340])
         scroll = QScrollArea()
         scroll.setFrameShape(QScrollArea.NoFrame)
         scroll.setWidget(self.sheet)
@@ -89,13 +79,15 @@ class MainWindow(QMainWindow):
         bottom = QSplitter(Qt.Vertical)
         bottom.addWidget(scroll)
         bottom.addWidget(self.curve)
-        bottom.setSizes([200, 150])
+        bottom.setSizes([220, 160])
         main = QSplitter(Qt.Vertical)
         main.addWidget(top)
         main.addWidget(bottom)
         main.setStretchFactor(0, 1)
-        main.setSizes([520, 330])
+        main.setSizes([500, 380])
         self.setCentralWidget(main)
+        for view in (self.sheet, self.curve):
+            view.setFocusPolicy(Qt.ClickFocus)
 
         self.timer = QTimer(self, interval=15)
         self.timer.timeout.connect(self.tick)
@@ -103,8 +95,11 @@ class MainWindow(QMainWindow):
         self.play_from = 0.0
         self.export_thread = None
 
+        self.actions_by_id = {}
         self._build_actions()
         self._build_effect_menu()
+        self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
+        self.layers.menu_actions = self.actions_by_id
         self.canvas.file_dropped.connect(self.open_path)
         self.canvas.paint_toggled.connect(self.update_state)
         self.canvas.errors_changed.connect(
@@ -112,59 +107,86 @@ class MainWindow(QMainWindow):
         self.doc.history_changed.connect(self.update_state)
         self.doc.structure.connect(self.update_state)
         self.update_state()
-        self.resize(1280, 880)
+        self.resize(1360, 920)
         if errors:
             QTimer.singleShot(0, lambda: self.show_plugin_errors(errors))
+        if key_warnings:
+            QTimer.singleShot(0, lambda: self.show_key_warnings(key_warnings))
 
-    # -- menus -------------------------------------------------------------
-    def action(self, menu, text, fn, shortcut=None, toolbar=False):
+    # -- menus and shortcuts ---------------------------------------------------
+    def action(self, menu, action_id, text, fn, toolbar=False):
         a = QAction(text, self)
-        if shortcut:
-            a.setShortcut(QKeySequence(shortcut))
+        a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
         a.triggered.connect(lambda _=False: fn())
         menu.addAction(a)
         if toolbar:
             self.toolbar.addAction(a)
+        self.actions_by_id[action_id] = a
         return a
 
     def _build_actions(self):
+        doc, act = self.doc, self.action
         self.toolbar = self.addToolBar("Main")
         self.toolbar.setMovable(False)
         self.toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        f = self.menuBar().addMenu("&File")
-        self.action(f, "Open image / project…", self.open_dialog, "Ctrl+O", True)
-        self.a_save = self.action(f, "Save project", self.save, "Ctrl+S", True)
-        self.a_save_as = self.action(f, "Save project as…", lambda: self.save(True), "Ctrl+Shift+S")
-        self.a_export = self.action(f, "Export video…", self.export_dialog, "Ctrl+E", True)
+        bar = self.menuBar()
+        f = bar.addMenu("&File")
+        act(f, "open", "Open image / video / project…", self.open_dialog, True)
+        act(f, "save", "Save project", self.save, True)
+        act(f, "save_as", "Save project as…", lambda: self.save(True))
+        act(f, "export", "Export video…", self.export_dialog, True)
         f.addSeparator()
-        self.action(f, "Quit", self.close, "Ctrl+Q")
+        act(f, "quit", "Quit", self.close)
         self.toolbar.addSeparator()
-        e = self.menuBar().addMenu("&Edit")
-        self.a_undo = self.action(e, "Undo", lambda: self.doc.step_history(-1), "Ctrl+Z", True)
-        self.a_redo = self.action(e, "Redo", lambda: self.doc.step_history(1), "Ctrl+Y", True)
-        self.a_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
-        self.action(e, "Delete selected keyframe", self.curve.delete_selected, "Delete")
-        self.a_paint = self.action(e, "Paint mask", self.toggle_paint, "B", True)
+        e = bar.addMenu("&Edit")
+        act(e, "undo", "Undo", lambda: doc.step_history(-1), True)
+        act(e, "redo", "Redo", lambda: doc.step_history(1), True)
+
+        k = bar.addMenu("&Keyframes")
+        act(k, "add_keyframe", "Add keyframe for selected properties",
+            lambda: keyops.add_at_playhead(doc))
+        act(k, "delete_keyframes", "Delete selected keyframes", lambda: keyops.delete(doc))
+        act(k, "select_all_keyframes", "Select all keyframes", self.select_all_keys)
+        act(k, "previous_keyframe", "Previous keyframe", lambda: keyops.jump(doc, -1))
+        act(k, "next_keyframe", "Next keyframe", lambda: keyops.jump(doc, 1))
+        k.addSeparator()
+        for prefix, title, sides in (("both", "Curve: both sides", ("left", "right")),
+                                     ("left", "Curve: left side", ("left",)),
+                                     ("right", "Curve: right side", ("right",))):
+            sub = k.addMenu(title)
+            for mode, name in (("smooth", "Smooth"), ("linear", "Linear"),
+                               ("hold", "Hold (step)"), ("free", "Free (drag handles)")):
+                act(sub, f"{prefix}_{mode}", name,
+                    lambda mode=mode, sides=sides: keyops.set_mode(doc, mode, sides))
+
+        m = bar.addMenu("&Mask")
+        self.a_paint = act(m, "paint_mask", "Paint mask", self.toggle_paint, True)
         self.a_paint.setCheckable(True)
-        self.action(e, "Smaller brush", lambda: self.brush(1 / 1.2), "[")
-        self.action(e, "Larger brush", lambda: self.brush(1.2), "]")
-        v = self.menuBar().addMenu("&View")
-        self.action(v, "Fit image", self.canvas.fit, "Ctrl+0")
+        act(m, "eraser", "Eraser on/off", self.toggle_eraser)
+        act(m, "smaller_brush", "Smaller brush", lambda: self.brush(1 / 1.2))
+        act(m, "larger_brush", "Larger brush", lambda: self.brush(1.2))
+        act(m, "mask_keyframe", "Add mask keyframe", self.add_mask_key)
+
+        v = bar.addMenu("&View")
+        act(v, "fit_view", "Fit picture", self.canvas.fit)
         self.toolbar.addSeparator()
-        p = self.menuBar().addMenu("&Playback")
-        self.a_play = self.action(p, "Play", self.toggle_play, "Space", True)
-        self.action(p, "Previous frame", lambda: self.step_frame(-1), ",")
-        self.action(p, "Next frame", lambda: self.step_frame(1), ".")
-        self.action(p, "Go to start", lambda: self.doc.set_time(0), "Home")
+        p = bar.addMenu("&Playback")
+        self.a_play = act(p, "play", "Play", self.toggle_play, True)
+        act(p, "previous_frame", "Previous frame", lambda: self.step_frame(-1))
+        act(p, "next_frame", "Next frame", lambda: self.step_frame(1))
+        act(p, "go_to_start", "Go to start", lambda: doc.set_time(0))
+        act(p, "go_to_end", "Go to end", lambda: doc.set_time(doc.project.duration))
         self.toolbar.addSeparator()
 
     def _build_effect_menu(self):
         menu = self.menuBar().addMenu("E&ffects")
+        self.effect_menu = menu
         categories, self.effect_actions = {}, []
         for effect in self.doc.effects.values():
             sub = categories.get(effect.category) or categories.setdefault(
                 effect.category, menu.addMenu(effect.category))
-            a = self.action(sub, effect.name, lambda e=effect: self.add_effect(e.id))
+            a = self.action(sub, f"effect.{effect.id}", effect.name,
+                            lambda e=effect: self.add_effect(e.id))
             a.setToolTip(effect.description or effect.name)
             if effect.icon:
                 if Path(effect.icon).is_file():
@@ -175,20 +197,63 @@ class MainWindow(QMainWindow):
                 self.toolbar.addAction(a)
             self.effect_actions.append(a)
         menu.addSeparator()
-        self.action(menu, "Open effects folder", lambda: QDesktopServices.openUrl(
-            QUrl.fromLocalFile(str(self.effects_dir))))
-        self.action(menu, "Reload effects", self.reload_effects, "F5")
-        self.effect_menu = menu
+        old = getattr(self, "layer_actions", [])
+        if old:
+            for a in old:
+                menu.addAction(a)
+        else:
+            self.layer_actions = [
+                self.action(menu, "rename_effect", "Rename", self.layers.rename),
+                self.action(menu, "duplicate_effect", "Duplicate", self.layers.duplicate),
+                self.action(menu, "remove_effect", "Remove", self.layers.remove),
+                self.action(menu, "move_effect_up", "Move up", lambda: self.layers.move(-1)),
+                self.action(menu, "move_effect_down", "Move down", lambda: self.layers.move(1))]
+        menu.addSeparator()
+        for action_id, text, fn in (
+                ("open_effects_folder", "Open effects folder", self.open_effects_folder),
+                ("reload_effects", "Reload effects", self.reload_effects),
+                ("open_hotkeys_file", "Edit shortcut file", self.open_hotkeys_file),
+                ("reload_hotkeys", "Reload shortcuts", self.reload_hotkeys)):
+            existing = self.actions_by_id.get(action_id)
+            if existing:
+                menu.addAction(existing)
+            else:
+                self.action(menu, action_id, text, fn)
+
+    def open_effects_folder(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.effects_dir)))
+
+    def open_hotkeys_file(self):
+        if not self.hotkeys_file.exists():
+            import json
+            self.hotkeys_file.write_text(json.dumps(hotkeys.DEFAULTS, indent=2), encoding="utf-8")
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.hotkeys_file)))
+
+    def reload_hotkeys(self):
+        self.keys, warnings = hotkeys.load(self.hotkeys_file)
+        for action_id, a in self.actions_by_id.items():
+            a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
+        if warnings:
+            self.show_key_warnings(warnings)
+        else:
+            self.statusBar().showMessage("Shortcuts reloaded", 3000)
+
+    def show_key_warnings(self, warnings):
+        QMessageBox.warning(self, "Shortcut file", "\n".join(warnings))
 
     def reload_effects(self):
         effects, errors = discover(self.effects_dir)
-        for a in list(self.toolbar.actions()):
-            if a in self.effect_actions:
-                self.toolbar.removeAction(a)
+        for a in self.effect_actions:
+            self.toolbar.removeAction(a)
+            self.actions_by_id = {k: v for k, v in self.actions_by_id.items() if v is not a}
+            a.setShortcuts([])
+            a.deleteLater()
         self.menuBar().removeAction(self.effect_menu.menuAction())
         self.doc.effects = self.renderer.effects = effects
         self._build_effect_menu()
-        self.doc.select(self.doc.layer_index)
+        self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
+        self.layers.menu_actions = self.actions_by_id
+        self.doc.select(self.doc.layer_index, self.doc.selected)
         self.update_state()
         if errors:
             self.show_plugin_errors(errors)
@@ -199,31 +264,49 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(self, "Some effects could not be loaded", "\n".join(errors))
 
     def update_state(self):
-        has = self.doc.project.image is not None
-        for a in (self.a_save, self.a_save_as, self.a_export, self.a_play, *self.effect_actions):
+        has = self.doc.project.source is not None
+        for a in (*(self.actions_by_id[i] for i in ("save", "save_as", "export", "play")),
+                  *self.effect_actions):
             a.setEnabled(has)
         self.a_paint.setEnabled(self.doc.effect is not None)
         self.a_paint.setChecked(self.canvas.painting)
-        self.a_undo.setEnabled(self.doc.can_undo)
-        self.a_redo.setEnabled(self.doc.can_redo)
+        self.actions_by_id["undo"].setEnabled(self.doc.can_undo)
+        self.actions_by_id["redo"].setEnabled(self.doc.can_redo)
         name = Path(self.doc.path).name if self.doc.path else "Untitled"
         self.setWindowTitle(f"{name}{' *' if self.doc.dirty else ''} - LiveImageMaker")
 
     # -- actions -----------------------------------------------------------
     def add_effect(self, effect_id):
         doc = self.doc
+        if doc.project.source is None:
+            return
         effect = doc.effects[effect_id]
         count = sum(l.effect_id == effect_id for l in doc.project.layers)
         name = f"{effect.name} {count + 1}" if count else effect.name
-        doc.project.layers.append(Layer(effect_id, name, doc.project.duration))
-        doc.param_id = "strength"
+        layer = Layer(effect_id, name, doc.project.duration)
+        for param in effect.params:
+            layer.track(param)
+        doc.project.layers.append(layer)
+        doc.param_ids, doc.keys = ["strength"], []
         doc.select(len(doc.project.layers) - 1)
         doc.commit()
 
+    def select_all_keys(self):
+        self.doc.keys = keyops.all_keys(self.doc)
+        self.doc.changed.emit()
+
+    def add_mask_key(self):
+        if self.props.paint:
+            self.props.add_mask_key()
+
     def toggle_paint(self):
-        if self.doc.effect:
+        if self.props.paint:
             self.props.paint.setChecked(not self.canvas.painting)
         self.update_state()
+
+    def toggle_eraser(self):
+        if self.props.paint:
+            self.props.erase.toggle()
 
     def brush(self, factor):
         self.canvas.radius = max(2.0, min(1000.0, self.canvas.radius * factor))
@@ -233,7 +316,7 @@ class MainWindow(QMainWindow):
     def toggle_play(self):
         if self.timer.isActive():
             self.stop()
-        elif self.doc.project.image is not None:
+        elif self.doc.project.source is not None:
             if self.doc.time >= self.doc.project.duration - 1 / self.doc.project.fps:
                 self.doc.set_time(0)
             self.play_from = self.doc.time
@@ -263,10 +346,15 @@ class MainWindow(QMainWindow):
         return r == QMessageBox.Discard
 
     def open_dialog(self):
+        media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT)
         path, _ = QFileDialog.getOpenFileName(
-            self, "Open", "", f"Images and projects (*.limproj *.png *.jpg *.jpeg *.bmp *.webp *.tif *.tiff)")
+            self, "Open", "", f"Images, videos and projects (*.limproj {media});;All files (*)")
         if path:
             self.open_path(path)
+
+    def locate_video(self, missing):
+        QMessageBox.information(self, "Video moved", f"Please locate the video:\n{missing}")
+        return QFileDialog.getOpenFileName(self, "Locate video", "", "All files (*)")[0]
 
     def open_path(self, path):
         if not self.confirm_discard():
@@ -274,10 +362,13 @@ class MainWindow(QMainWindow):
         self.stop()
         try:
             if path.lower().endswith(".limproj"):
-                project, saved_path = Project.load(path), path
+                project, saved_path = Project.load(path, self.locate_video), path
             else:
                 project, saved_path = Project(), None
-                project.image = read_image(path)
+                project.source = open_source(path)
+                if project.source.path:      # a video sets the length and frame rate
+                    project.duration = project.source.duration
+                    project.fps = max(1, min(120, round(project.source.fps)))
         except Exception as e:
             QMessageBox.critical(self, "Could not open", f"{path}\n\n{e}")
             return
@@ -289,7 +380,7 @@ class MainWindow(QMainWindow):
         doc.time_changed.emit()
 
     def save(self, ask=False):
-        if self.doc.project.image is None:
+        if self.doc.project.source is None:
             return False
         path = self.doc.path
         if ask or not path:
@@ -309,7 +400,7 @@ class MainWindow(QMainWindow):
         return True
 
     def export_dialog(self):
-        if self.doc.project.image is None:
+        if self.doc.project.source is None:
             return
         self.stop()
         dialog = QDialog(self)
@@ -329,6 +420,12 @@ class MainWindow(QMainWindow):
         form.addRow("Format", fmt)
         form.addRow("Quality", quality)
         form.addRow("Size", size)
+        sound = QCheckBox("Keep the video's sound")
+        sound.setChecked(True)
+        if self.doc.project.source.path:
+            fmt.currentTextChanged.connect(
+                lambda t: sound.setEnabled(exporter.FORMATS[t][0] in exporter.AUDIO))
+            form.addRow(sound)
         form.addRow(buttons)
         if dialog.exec() != QDialog.Accepted:
             return
@@ -342,10 +439,16 @@ class MainWindow(QMainWindow):
         if ext == ".png" and folder.is_dir() and any(folder.iterdir()):
             QMessageBox.warning(self, "Folder not empty", f"Choose another name:\n{folder}")
             return
-        self.start_export(path, fmt.currentText(), quality.currentText(), size.currentData())
+        self.start_export(path, fmt.currentText(), quality.currentText(), size.currentData(),
+                          sound.isChecked())
 
-    def start_export(self, path, fmt, quality, percent):
-        thread = ExportThread(self.doc.project, self.doc.effects, (path, fmt, quality, percent))
+    def start_export(self, path, fmt, quality, percent, audio=True):
+        try:
+            thread = ExportThread(self.doc.project, self.doc.effects,
+                                  (path, fmt, quality, percent), audio)
+        except Exception as e:
+            QMessageBox.critical(self, "Export failed", str(e))
+            return
         bar = QProgressDialog("Rendering…", "Cancel", 0, exporter.frame_count(self.doc.project), self)
         bar.setWindowModality(Qt.ApplicationModal)
         bar.setMinimumDuration(0)

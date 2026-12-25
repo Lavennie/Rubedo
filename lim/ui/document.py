@@ -3,10 +3,12 @@ from PySide6.QtCore import QObject, Signal, QElapsedTimer
 
 from ..model import Project
 
+MASK = "mask"      # property id used for mask keyframes in selections
+
 
 class Document(QObject):
-    changed = Signal()        # values changed: repaint
-    structure = Signal()      # layers or selection changed: rebuild panels
+    changed = Signal()        # values or property/key selection changed: repaint
+    structure = Signal()      # layers or layer selection changed: rebuild panels
     time_changed = Signal()
     history_changed = Signal()
 
@@ -16,60 +18,122 @@ class Document(QObject):
         self.project = Project()
         self.path = None
         self.time = 0.0
-        self.layer_index = -1
-        self.param_id = "strength"
+        self.layer_index = -1          # primary layer
+        self.selected = []             # indices of all selected layers
+        self.param_ids = ["strength"]  # selected properties, last one is primary
+        self.keys = []                 # selected keyframes: (layer, property id, key)
+        self.interacting = False       # True while dragging: undo is recorded on release
         self._clock = QElapsedTimer()
         self._clock.start()
         self.reset_history()
 
+    # -- selection ---------------------------------------------------------
     @property
     def layer(self):
         ls = self.project.layers
         return ls[self.layer_index] if 0 <= self.layer_index < len(ls) else None
 
     @property
+    def layers(self):
+        return [self.project.layers[i] for i in self.selected]
+
+    @property
     def effect(self):
         return self.effects.get(self.layer.effect_id) if self.layer else None
 
-    @property
-    def param(self):
-        e = self.effect
-        return (e.param(self.param_id) or e.params[0]) if e else None
+    def common_params(self):
+        """Properties every selected layer has, described by the primary layer's effect."""
+        if not self.effect:
+            return []
+        others = [self.effects.get(l.effect_id) for l in self.layers]
+        if None in others:
+            return []
+
+        def same(p, q):
+            return q is not None and (p.type, p.options) == (q.type, q.options)
+
+        return [p for p in self.effect.params if all(same(p, e.param(p.id)) for e in others)]
+
+    def params(self):
+        """Selected properties (at least one while a layer is selected)."""
+        common = self.common_params()
+        chosen = [p for p in common if p.id in self.param_ids]
+        return chosen or common[:1]
 
     @property
-    def key_time(self):
-        """Where an edit at the playhead lands (inside the loop section if looping)."""
-        t = self.layer.local_time(self.time) if self.layer else self.time
+    def param(self):
+        chosen = self.params()
+        last = self.param_ids[-1] if self.param_ids else None
+        return next((p for p in chosen if p.id == last), chosen[0] if chosen else None)
+
+    def pairs(self, params=None):
+        """(layer, that layer's own Param) for every selected layer and property."""
+        out = []
+        for p in (self.params() if params is None else params):
+            for layer in self.layers:
+                e = self.effects.get(layer.effect_id)
+                if e and e.param(p.id):
+                    out.append((layer, e.param(p.id)))
+        return out
+
+    def select(self, index, selected=None):
+        n = len(self.project.layers)
+        index = max(-1, min(index, n - 1))
+        chosen = sorted({i for i in (selected or []) if 0 <= i < n} | ({index} if index >= 0 else set()))
+        self.layer_index, self.selected = index, chosen
+        self.keys = [s for s in self.keys if s[0] in self.layers]
+        self.structure.emit()
+
+    def select_param(self, pid, extend=False, toggle=False):
+        common = [p.id for p in self.common_params()]
+        current = [p.id for p in self.params()]
+        if extend and current:           # shift: everything in between
+            a, b = common.index(current[-1]), common.index(pid)
+            span = common[min(a, b):max(a, b) + 1]
+            self.param_ids = [i for i in current if i not in span] + [i for i in span if i != pid] + [pid]
+        elif toggle:
+            if pid in current and len(current) > 1:
+                current.remove(pid)
+                self.param_ids = current
+            else:
+                self.param_ids = [i for i in current if i != pid] + [pid]
+        elif pid in current:
+            self.param_ids = [i for i in current if i != pid] + [pid]
+        else:
+            self.param_ids = [pid]
+        self.changed.emit()
+
+    # -- time and values ---------------------------------------------------
+    @property
+    def tol(self):
+        return 0.5 / self.project.fps
+
+    def snap(self, t):
         return round(t * self.project.fps) / self.project.fps
 
     def set_time(self, t):
-        t = max(0.0, min(self.project.duration, t))
-        t = round(t * self.project.fps) / self.project.fps
+        t = self.snap(max(0.0, min(self.project.duration, t)))
         if t != self.time:
             self.time = t
             self.time_changed.emit()
 
-    def select(self, index):
-        self.layer_index = max(-1, min(index, len(self.project.layers) - 1))
-        if self.effect and not self.effect.param(self.param_id):
-            self.param_id = "strength"
-        self.structure.emit()
+    def key_time(self, layer, pid):
+        """Where an edit at the playhead lands (inside the loop section when looping)."""
+        if pid == MASK:
+            return self.snap(layer.mask_time(self.time))
+        t = layer.local_time(self.time)
+        track = layer.tracks.get(pid)
+        return self.snap(track.local(t) if track else t)
 
-    def select_param(self, pid):
-        if pid != self.param_id:
-            self.param_id = pid
-            self.changed.emit()
-
-    def set_value(self, param, value):
-        """Edit a property: sets a keyframe if animated, else the fixed value."""
-        track = self.layer.track(param)
+    def set_value(self, layer, param, value):
+        """Sets a keyframe if the property is animated, else the fixed value."""
+        track = layer.track(param)
         value = param.clamp(value)
         if track.animated:
             mode = "hold" if param.type in ("bool", "choice") else None
-            track.set_key(self.key_time, value, mode, tol=0.5 / self.project.fps)
+            track.set_key(self.key_time(layer, param.id), value, mode, tol=self.tol)
         else:
             track.value = value
-        self.changed.emit()
 
     # -- history ---------------------------------------------------------
     def reset_history(self):
@@ -77,9 +141,13 @@ class Document(QObject):
         self._pos = 0
         self._saved = self._undo[0]
         self._merge = (None, 0)
+        self.keys = []
+        self.interacting = False
 
     def commit(self, merge_key=None):
         """Record an undo step. Quick repeats with the same key become one step."""
+        if self.interacting:
+            return
         snap = self.project.snapshot()
         if _same(snap, self._undo[self._pos]):
             return
@@ -97,14 +165,20 @@ class Document(QObject):
         self._merge = (merge_key, now)
         self.history_changed.emit()
 
-    def _trim_history(self, max_steps=60, max_mask_bytes=600_000_000):
+    def end_interaction(self):
+        if self.interacting:
+            self.interacting = False
+            self.commit()
+
+    def _trim_history(self, max_steps=80, max_mask_bytes=600_000_000):
         """Drop the oldest steps when masks of large images would eat the memory."""
         seen, total, keep = set(), 0, 0
         for snap in reversed(self._undo):
-            for _, mask in snap[2]:
-                if mask is not None and id(mask) not in seen:
-                    seen.add(id(mask))
-                    total += mask.nbytes
+            for _, masks in snap[2]:
+                for mask in masks:
+                    if id(mask) not in seen:
+                        seen.add(id(mask))
+                        total += mask.nbytes
             if keep >= 2 and (keep >= max_steps or total > max_mask_bytes):
                 break
             keep += 1
@@ -113,12 +187,13 @@ class Document(QObject):
 
     def step_history(self, d):
         pos = self._pos + d
-        if 0 <= pos < len(self._undo):
+        if 0 <= pos < len(self._undo) and not self.interacting:
             self._pos = pos
             self.project.restore(self._undo[pos])
             self._merge = (None, 0)
+            self.keys = []
             self.time = min(self.time, self.project.duration)
-            self.select(self.layer_index)
+            self.select(self.layer_index, self.selected)
             self.time_changed.emit()
             self.history_changed.emit()
 
@@ -132,7 +207,7 @@ class Document(QObject):
 
     @property
     def dirty(self):
-        return self.project.image is not None and not _same(self._saved, self._undo[self._pos])
+        return self.project.source is not None and not _same(self._saved, self._undo[self._pos])
 
     def mark_saved(self):
         self._saved = self._undo[self._pos]
@@ -141,4 +216,5 @@ class Document(QObject):
 
 def _same(a, b):
     return (a[0], a[1], len(a[2])) == (b[0], b[1], len(b[2])) and all(
-        x[0] == y[0] and x[1] is y[1] for x, y in zip(a[2], b[2]))
+        x[0] == y[0] and len(x[1]) == len(y[1]) and all(m is n for m, n in zip(x[1], y[1]))
+        for x, y in zip(a[2], b[2]))

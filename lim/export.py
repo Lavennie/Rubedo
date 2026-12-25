@@ -21,6 +21,9 @@ FORMATS = {
 QUALITY = {"High": 18, "Medium": 23, "Small file": 30}
 
 
+AUDIO = {".mp4": "aac", ".webm": "libopus", ".mov": "aac", ".avi": "pcm_s16le"}
+
+
 class Cancelled(Exception):
     pass
 
@@ -30,18 +33,18 @@ def frame_count(project):
 
 
 def output_size(project, percent):
-    h, w = project.image.shape[:2]
+    w, h = project.size
     # video codecs need even dimensions
     return (max(2, round(w * percent / 100) // 2 * 2), max(2, round(h * percent / 100) // 2 * 2))
 
 
 def export(project, renderer, path, fmt, quality="High", percent=100,
-           progress=lambda i, n: None, cancelled=lambda: False):
+           progress=lambda i, n: None, cancelled=lambda: False, audio=True):
     ext, args = FORMATS[fmt]
     path = Path(path)
     size = output_size(project, percent)
-    render_size = (max(size[0], round(project.image.shape[1] * percent / 100)),
-                   max(size[1], round(project.image.shape[0] * percent / 100)))
+    render_size = (max(size[0], round(project.size[0] * percent / 100)),
+                   max(size[1], round(project.size[1] * percent / 100)))
     total = frame_count(project)
 
     def frames():
@@ -66,12 +69,22 @@ def export(project, renderer, path, fmt, quality="High", percent=100,
         return folder
 
     path = path.with_suffix(ext)
+    source = project.source.path
+    if source and path.exists() and os.path.samefile(path, source):
+        raise ValueError("Choose another name: this would overwrite the source video.")
     fd, tmp = tempfile.mkstemp(suffix=ext, dir=path.parent)
     os.close(fd)
     args = [a.format(crf=QUALITY[quality]) for a in args]
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
-           "-r", str(project.fps), "-i", "-", "-an", *args, tmp]
+           "-r", str(project.fps), "-i", "-"]
+    if audio and project.source.path and ext in AUDIO:
+        # "?" = only if the source video has sound
+        cmd += ["-i", project.source.path, "-map", "0:v:0", "-map", "1:a:0?",
+                "-c:a", AUDIO[ext], "-t", f"{total / project.fps:.6f}"]
+    else:
+        cmd += ["-an"]
+    cmd += [*args, tmp]
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     log = tempfile.TemporaryFile()
     proc = None

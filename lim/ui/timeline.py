@@ -1,13 +1,16 @@
-"""Keyframe rows (top) and the curve editor (bottom)."""
+"""Timeline rows: active ranges, mask keys, and keys and loop ranges per property."""
 from PySide6.QtCore import Qt, QPointF, QRectF
-from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF, QPainterPath
-from PySide6.QtWidgets import QWidget, QMenu, QStyle
+from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
+from PySide6.QtWidgets import QWidget, QMenu
+
+from ..curves import add_range, set_range, find_range
+from . import keyops
+from .document import MASK
 
 LEFT, RIGHT, RULER, ROW = 130, 16, 24, 20
 BG, PANEL, TEXT = QColor(30, 31, 35), QColor(40, 42, 48), QColor(205, 207, 214)
 ACCENT, KEY, HEAD = QColor(76, 141, 255), QColor(255, 196, 61), QColor(255, 82, 82)
-MODE_NAMES = {"smooth": "Smooth", "linear": "Linear", "hold": "Hold (step)",
-              "free": "Free (drag handles)"}
+ACTIVE = "active"
 
 
 def diamond(p, pos, color, r=5):
@@ -25,6 +28,7 @@ class TimeView(QWidget):
         super().__init__()
         self.doc = doc
         self.drag = None
+        self.menu_actions = {}
         for s in (doc.changed, doc.structure, doc.time_changed):
             s.connect(self.on_change)
 
@@ -37,44 +41,109 @@ class TimeView(QWidget):
     def span(self):
         return max(1, self.width() - LEFT - RIGHT - self.extra_right)
 
-    def t_of(self, x):
-        d = self.doc.project.duration
-        t = (x - LEFT) / self.span() * d
-        fps = self.doc.project.fps
-        return round(max(0.0, min(d, t)) * fps) / fps
+    def raw_t(self, x):
+        return (x - LEFT) / self.span() * self.doc.project.duration
 
-    def draw_loop(self, p, top, height):
-        layer = self.doc.layer
-        if layer and layer.loop:
-            x0 = self.x_of(min(layer.start, self.doc.project.duration))
-            x1 = self.x_of(min(layer.start + layer.period, self.doc.project.duration))
-            p.fillRect(QRectF(x0, top, x1 - x0, height), QColor(76, 141, 255, 30))
-            p.setPen(QPen(ACCENT, 1, Qt.DashLine))
-            p.drawLine(QPointF(x1, top), QPointF(x1, top + height))
+    def t_of(self, x):
+        return self.doc.snap(max(0.0, min(self.doc.project.duration, self.raw_t(x))))
 
     def draw_playhead(self, p):
         x = self.x_of(self.doc.time)
         p.setPen(QPen(HEAD, 1))
         p.drawLine(QPointF(x, 0), QPointF(x, self.height()))
 
+    def draw_range(self, p, r, top, height, fill, label=True):
+        d = self.doc.project.duration
+        x0, x1 = self.x_of(min(r.start, d)), self.x_of(min(r.end, d))
+        rect = QRectF(x0, top, max(2.0, x1 - x0), height)
+        p.fillRect(rect, fill)
+        if r.loop:
+            p.setPen(QPen(ACCENT, 1, Qt.DashLine))
+            x = r.start + r.period
+            while x < min(r.end, d) - 1e-6 and r.period * self.span() / d > 3:
+                p.drawLine(QPointF(self.x_of(x), top), QPointF(self.x_of(x), top + height))
+                x += r.period
+            if label and rect.width() > 20:
+                p.setPen(TEXT)
+                p.drawText(rect.adjusted(6, -2, 0, 2), Qt.AlignVCenter, "⇄" if r.pingpong else "↻")
+
+    def add_menu_actions(self, menu, ids):
+        for i in ids:
+            if i in self.menu_actions:
+                menu.addAction(self.menu_actions[i])
+
+    def key_menu(self, pos):
+        """Context menu for the selected keyframes."""
+        menu = QMenu(self)
+        if any(pid != MASK for _, pid, _ in self.doc.keys):
+            for title, prefix in (("Both sides", "both"), ("Left side (incoming)", "left"),
+                                  ("Right side (outgoing)", "right")):
+                self.add_menu_actions(menu.addMenu(title),
+                                      [f"{prefix}_{m}" for m in ("smooth", "linear", "hold", "free")])
+        if any(pid == MASK for _, pid, _ in self.doc.keys):
+            for name, value in (("Mask: shift into the next shape", "shift"),
+                                ("Mask: teleport to the next shape", "teleport")):
+                menu.addAction(name, lambda v=value: keyops.set_transition(self.doc, v))
+        menu.addSeparator()
+        self.add_menu_actions(menu, ["delete_keyframes"])
+        menu.exec(pos)
+
     def mouseReleaseEvent(self, e):
-        if self.drag:
+        if e.button() == Qt.LeftButton and self.drag:
             self.drag = None
-            self.doc.commit()
+            self.doc.end_interaction()
+            self.update()
 
 
 class DopeSheet(TimeView):
-    """Time ruler, active range of the effect, and one row of keys per property."""
+    def rows(self):
+        if not self.doc.effect:
+            return []
+        return [ACTIVE, MASK] + [p.id for p in self.doc.common_params()]
 
     def on_change(self):
-        rows = len(self.doc.effect.params) if self.doc.effect else 0
-        self.setMinimumHeight(RULER + ROW * (rows + 1) + 4)
+        self.setMinimumHeight(RULER + ROW * max(1, len(self.rows())) + 4)
         self.update()
 
     def row_at(self, y):
-        i = int((y - RULER - ROW) // ROW)
-        e = self.doc.effect
-        return e.params[i] if e and 0 <= i < len(e.params) and y >= RULER + ROW else None
+        rows = self.rows()
+        i = int((y - RULER) // ROW)
+        return rows[i] if y >= RULER and 0 <= i < len(rows) else None
+
+    def row_y(self, rid):
+        return RULER + ROW * self.rows().index(rid) + ROW / 2
+
+    def range_lists(self, rid):
+        """The list of ranges shown in a row, for every selected layer."""
+        if rid == ACTIVE:
+            return [l.ranges for l in self.doc.layers]
+        if rid == MASK:
+            return [l.mask_loops for l in self.doc.layers]
+        param = next(p for p in self.doc.common_params() if p.id == rid)
+        return [l.track(q).loops for l, q in self.doc.pairs([param])]
+
+    def row_keys(self, rid):
+        if rid == ACTIVE:
+            return []
+        return [(l, rid, k) for l in self.doc.layers for k in keyops.keys_of(l, rid)
+                if k.t <= self.doc.project.duration + 1e-6]
+
+    def key_near(self, pos):
+        rid = self.row_at(pos.y())
+        found = [s for s in self.row_keys(rid) if abs(self.x_of(s[2].t) - pos.x()) < 7] if rid else []
+        found.sort(key=lambda s: s[0] is not self.doc.layer)
+        return found[0] if found else None
+
+    def range_near(self, pos, rid):
+        """(range, edge) under the mouse in the primary layer's row."""
+        lists = self.range_lists(rid)
+        primary = lists[self.doc.layers.index(self.doc.layer)] if lists else []
+        for r in primary:
+            for edge in ("start", "end"):
+                if abs(self.x_of(getattr(r, edge)) - pos.x()) < 6:
+                    return r, edge
+        r = find_range(primary, self.raw_t(pos.x()))
+        return (r, "body") if r else (None, None)
 
     def paintEvent(self, _):
         doc = self.doc
@@ -82,8 +151,8 @@ class DopeSheet(TimeView):
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), BG)
         dur = doc.project.duration
-        step = next(s for s in (0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300)
-                    if self.x_of(s) - self.x_of(0) >= 55 or s == 300)
+        step = next(s for s in (0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 600)
+                    if self.x_of(s) - self.x_of(0) >= 55 or s == 600)
         for i in range(int(dur / step) + 1):
             x = self.x_of(i * step)
             p.setPen(QColor(70, 72, 80))
@@ -92,244 +161,201 @@ class DopeSheet(TimeView):
             p.drawText(QPointF(x + 3, 14), f"{i * step:g}s")
         p.setPen(TEXT)
         p.drawText(8, 15, f"{doc.time:.2f} / {dur:g} s")
-        if doc.effect:
-            layer = doc.layer
-            x0, x1 = self.x_of(min(layer.start, dur)), self.x_of(min(layer.end, dur))
-            p.drawText(8, RULER + 14, "Active range")
-            p.fillRect(QRectF(x0, RULER + 3, max(2, x1 - x0), ROW - 6), QColor(76, 141, 255, 150))
-            for x in (x0, x1):
-                p.fillRect(QRectF(x - 3, RULER + 2, 6, ROW - 4), TEXT)
-            for i, param in enumerate(doc.effect.params):
-                top = RULER + ROW * (i + 1)
-                if param.id == doc.param.id:
-                    p.fillRect(0, top, self.width(), ROW, QColor(255, 255, 255, 22))
-                p.setPen(TEXT)
-                p.drawText(8, top + 14, p.fontMetrics().elidedText(param.label, Qt.ElideRight, LEFT - 12))
-                for k in layer.track(param).keys:
-                    if k.t <= dur:
-                        diamond(p, QPointF(self.x_of(k.t), top + ROW / 2), KEY)
-            self.draw_loop(p, RULER, self.height() - RULER)
-        else:
+        if not doc.effect:
             p.drawText(8, RULER + 18, "Add an effect to animate its properties.")
+            self.draw_playhead(p)
+            return
+        chosen = [q.id for q in doc.params()]
+        labels = {ACTIVE: "Active (on)", MASK: "Mask"}
+        labels.update({q.id: q.label for q in doc.common_params()})
+        for i, rid in enumerate(self.rows()):
+            top = RULER + ROW * i
+            if rid in chosen:
+                p.fillRect(QRectF(0, top, self.width(), ROW), QColor(255, 255, 255, 24))
+            p.setPen(TEXT)
+            p.drawText(8, top + 14, p.fontMetrics().elidedText(labels[rid], Qt.ElideRight, LEFT - 12))
+            lists = self.range_lists(rid)
+            primary = doc.layers.index(doc.layer)
+            for n, ranges in enumerate(lists):
+                for r in ranges:
+                    if rid == ACTIVE:
+                        fill = QColor(76, 141, 255, 150 if n == primary else 45)
+                        self.draw_range(p, r, top + 3, ROW - 6, fill, n == primary)
+                        if n == primary:
+                            for edge in (r.start, r.end):
+                                p.fillRect(QRectF(self.x_of(min(edge, dur)) - 2, top + 2, 4, ROW - 4), TEXT)
+                    else:
+                        self.draw_range(p, r, top + 2, ROW - 4, QColor(76, 200, 160, 60), n == primary)
+            for layer, pid, k in self.row_keys(rid):
+                pos = QPointF(self.x_of(k.t), top + ROW / 2)
+                color = QColor(255, 255, 255) if keyops.is_selected(doc, k) else QColor(KEY)
+                if layer is not doc.layer:
+                    color.setAlpha(150)
+                if pid == MASK and k.transition == "teleport":
+                    p.setBrush(color)
+                    p.setPen(QPen(QColor(0, 0, 0), 1))
+                    p.drawRect(QRectF(pos.x() - 4, pos.y() - 4, 8, 8))
+                else:
+                    diamond(p, pos, color)
+        if self.drag and self.drag[0] == "box":
+            p.setPen(QPen(ACCENT, 1))
+            p.setBrush(QColor(76, 141, 255, 40))
+            p.drawRect(QRectF(self.drag[1], self.drag[2]).normalized())
         self.draw_playhead(p)
 
     def mousePressEvent(self, e):
-        if e.button() != Qt.LeftButton or self.doc.project.image is None:
+        doc, pos = self.doc, e.position()
+        if e.button() != Qt.LeftButton or doc.project.source is None:
             return
-        pos, doc = e.position(), self.doc
-        if pos.y() >= RULER and doc.effect:
-            if pos.y() < RULER + ROW:
-                for edge in ("end", "start"):
-                    if abs(pos.x() - self.x_of(min(getattr(doc.layer, edge), doc.project.duration))) < 7:
-                        self.drag = ("edge", edge)
-                        return
-            param = self.row_at(pos.y())
-            if param:
-                doc.select_param(param.id)
-                track = doc.layer.track(param)
-                for k in track.keys:
-                    if abs(self.x_of(k.t) - pos.x()) < 7:
-                        self.drag = ("key", track, k)
-                        doc.set_time(k.t)
-                        return
-        self.drag = ("scrub",)
-        doc.set_time(self.t_of(pos.x()))
-
-    def contextMenuEvent(self, e):
-        doc, param = self.doc, self.row_at(e.pos().y())
-        if not param:
+        toggle = bool(e.modifiers() & Qt.ControlModifier)
+        shift = bool(e.modifiers() & Qt.ShiftModifier)
+        rid = self.row_at(pos.y())
+        if rid is None:
+            self.drag = ("scrub",)
+            doc.set_time(self.t_of(pos.x()))
             return
-        track = doc.layer.track(param)
-        key = next((k for k in track.keys if abs(self.x_of(k.t) - e.pos().x()) < 7), None)
-        if key:
-            menu = QMenu(self)
-            delete = menu.addAction("Delete keyframe")
-            if menu.exec(e.globalPos()) is delete and key in track.keys:
-                track.remove(key)
-                doc.changed.emit()
-                doc.commit()
+        if pos.x() < LEFT - 6:          # property names
+            if rid not in (ACTIVE, MASK):
+                doc.select_param(rid, shift, toggle)
+            return
+        item = self.key_near(pos)
+        if item:
+            keyops.click(doc, item, toggle or shift)
+            if rid != MASK and not toggle and not shift:
+                doc.select_param(rid)
+            doc.set_time(item[2].t)
+            if keyops.is_selected(doc, item[2]):
+                doc.interacting = True
+                self.drag = ("keys", keyops.Move(doc), item[2].t)
+            doc.changed.emit()
+            return
+        r, edge = self.range_near(pos, rid)
+        if r and (rid == ACTIVE or edge != "body"):
+            doc.interacting = True
+            self.drag = ("range", rid, r, edge, r.start, r.end, self.raw_t(pos.x()))
+            return
+        self.drag = ("box", pos, pos, toggle or shift)
 
     def mouseMoveEvent(self, e):
         if not self.drag:
             return
-        t, doc = self.t_of(e.position().x()), self.doc
-        if self.drag[0] == "scrub":
-            doc.set_time(t)
-            return
-        gap = 1 / doc.project.fps
-        if self.drag[0] == "key":
-            self.drag[1].move(self.drag[2], t)
-        elif self.drag[1] == "start":
-            doc.layer.start = max(0.0, min(t, doc.layer.end - gap))
+        doc, pos, kind = self.doc, e.position(), self.drag[0]
+        if kind == "scrub":
+            doc.set_time(self.t_of(pos.x()))
+        elif kind == "keys":
+            self.drag[1].to(self.t_of(pos.x()) - self.drag[2])
+            doc.changed.emit()
+        elif kind == "box":
+            self.drag = ("box", self.drag[1], pos, self.drag[3])
+            self.update()
         else:
-            doc.layer.end = max(t, doc.layer.start + gap)
-        doc.changed.emit()
+            self.drag_range(pos.x())
+
+    def drag_range(self, x):
+        _, rid, r, edge, start, end, grab = self.drag
+        lists = self.range_lists(rid)
+        primary = lists[self.doc.layers.index(self.doc.layer)]
+        if edge == "body":
+            i = next(n for n, o in enumerate(primary) if o is r)
+            lo = primary[i - 1].end if i else 0.0
+            hi = primary[i + 1].start if i + 1 < len(primary) else max(end, self.doc.project.duration)
+            r.start = max(lo, min(hi - (end - start), self.doc.snap(start + self.raw_t(x) - grab)))
+            r.end = r.start + (end - start)
+        else:
+            set_range(primary, r, **{edge: self.t_of(x)})
+        self.doc.changed.emit()
 
     def mouseReleaseEvent(self, e):
-        rebuild = self.drag and self.drag[0] == "edge"
-        super().mouseReleaseEvent(e)
-        if rebuild:
-            self.doc.structure.emit()
-
-
-class CurveEditor(TimeView):
-    """Double-click adds a key, drag moves it, right-click sets the curve type."""
-
-    def __init__(self, doc):
-        super().__init__(doc)
-        self.setMinimumHeight(130)
-        self.selected = None
-        self.extra_right = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
-
-    def range(self):
-        p = self.doc.param
-        return p.min, p.max if p.max > p.min else p.min + 1
-
-    def y_of(self, v):
-        lo, hi = self.range()
-        return self.height() - 12 - (v - lo) / (hi - lo) * (self.height() - 24)
-
-    def v_of(self, y):
-        lo, hi = self.range()
-        return self.doc.param.clamp(lo + (self.height() - 12 - y) / max(1, self.height() - 24) * (hi - lo))
-
-    def keys(self):
-        return self.doc.layer.track(self.doc.param).keys if self.doc.effect else []
-
-    def handle_pos(self, i, direction):
-        k = self.keys()[i]
-        slope = self.doc.layer.track(self.doc.param).slope(i)
-        dx = self.x_of(1) - self.x_of(0)
-        dy = self.y_of(k.v + slope) - self.y_of(k.v)
-        n = max(1e-6, (dx * dx + dy * dy) ** 0.5)
-        return QPointF(self.x_of(k.t) + direction * 40 * dx / n, self.y_of(k.v) + direction * 40 * dy / n)
-
-    def paintEvent(self, _):
-        doc = self.doc
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(), PANEL)
-        if not doc.effect:
+        if e.button() != Qt.LeftButton or not self.drag:
             return
-        param, track = doc.param, doc.layer.track(doc.param)
-        lo, hi = self.range()
-        for v in (lo, (lo + hi) / 2, hi):
-            p.setPen(QColor(75, 77, 86))
-            p.drawLine(QPointF(LEFT, self.y_of(v)), QPointF(self.width() - RIGHT, self.y_of(v)))
-            p.setPen(TEXT)
-            label = param.options[int(round(v))] if param.type == "choice" else f"{v:g}"
-            p.drawText(QRectF(0, self.y_of(v) - 8, LEFT - 8, 16), Qt.AlignRight | Qt.AlignVCenter, label)
-        p.drawText(8, int(self.height() / 2 - 16), p.fontMetrics().elidedText(param.label, Qt.ElideRight, 85))
-        self.draw_loop(p, 0, self.height())
-        path = QPainterPath()
-        for x in range(LEFT, LEFT + self.span() + 1, 2):
-            t = doc.layer.local_time((x - LEFT) / self.span() * doc.project.duration)
-            pt = QPointF(x, self.y_of(param.clamp(track.eval(t))))
-            path.moveTo(pt) if x == LEFT else path.lineTo(pt)
-        p.setPen(QPen(ACCENT, 2))
-        p.setBrush(Qt.NoBrush)
-        p.drawPath(path)
-        for i, k in enumerate(track.keys):
-            if k.t > doc.project.duration:
-                continue
-            pos = QPointF(self.x_of(k.t), self.y_of(k.v))
-            if k.mode == "free":
-                for d in (-1, 1):
-                    p.setPen(QPen(TEXT, 1))
-                    p.drawLine(pos, self.handle_pos(i, d))
-                    p.setBrush(TEXT)
-                    p.drawEllipse(self.handle_pos(i, d), 3.5, 3.5)
-            diamond(p, pos, QColor(255, 255, 255) if k is self.selected else KEY, 6)
-        if not track.animated:
-            p.setPen(TEXT)
-            p.drawText(LEFT + 8, 16, "Not animated. Double-click to add a keyframe.")
-        self.draw_playhead(p)
-
-    def key_near(self, pos):
-        for k in self.keys():
-            if abs(self.x_of(k.t) - pos.x()) < 8 and abs(self.y_of(k.v) - pos.y()) < 8:
-                return k
-        return None
-
-    def mousePressEvent(self, e):
-        if e.button() != Qt.LeftButton or not self.doc.effect:
-            return
-        pos = e.position()
-        for i, k in enumerate(self.keys()):
-            if k.mode == "free":
-                for d in (-1, 1):
-                    if (self.handle_pos(i, d) - pos).manhattanLength() < 10:
-                        self.drag = ("handle", k, d)
-                        return
-        k = self.key_near(pos)
-        self.selected = k
-        if k:
-            self.drag = ("key", k)
-            self.doc.set_time(k.t)
+        if self.drag[0] == "box":
+            _, a, b, add = self.drag
+            if (b - a).manhattanLength() < 4:      # a plain click
+                if not add:
+                    self.doc.keys = []
+                self.doc.set_time(self.t_of(b.x()))
+            else:
+                rect = QRectF(a, b).normalized()
+                found = [s for rid in self.rows() for s in self.row_keys(rid)
+                         if rect.contains(QPointF(self.x_of(s[2].t), self.row_y(rid)))]
+                old = self.doc.keys if add else []
+                ids = {id(s[2]) for s in old}
+                self.doc.keys = old + [s for s in found if id(s[2]) not in ids]
+            self.drag = None
+            self.doc.changed.emit()
         else:
-            self.drag = ("scrub",)
-            self.doc.set_time(self.t_of(pos.x()))
-        self.update()
+            super().mouseReleaseEvent(e)
 
     def mouseDoubleClickEvent(self, e):
-        doc = self.doc
-        if e.button() == Qt.LeftButton and doc.effect and not self.key_near(e.position()):
-            mode = "hold" if doc.param.type in ("bool", "choice") else None
-            self.selected = doc.layer.track(doc.param).set_key(
-                self.t_of(e.position().x()), self.v_of(e.position().y()), mode,
-                tol=0.5 / doc.project.fps)
+        doc, pos = self.doc, e.position()
+        rid = self.row_at(pos.y())
+        if e.button() != Qt.LeftButton or not rid or pos.x() < LEFT or self.key_near(pos):
+            return
+        if rid == ACTIVE:
+            if not self.range_near(pos, rid)[0]:
+                self.add_ranges(rid, self.t_of(pos.x()))
+        elif rid != MASK:
+            doc.select_param(rid)
+            t = self.t_of(pos.x())
+            new = []
+            for layer, q in doc.pairs([p for p in doc.common_params() if p.id == rid]):
+                track = layer.track(q)
+                mode = "hold" if q.type in ("bool", "choice") else None
+                new.append((layer, rid, track.set_key(t, q.clamp(track.eval(t)), mode, tol=doc.tol)))
+            doc.keys = new
             doc.changed.emit()
             doc.commit()
 
-    def mouseMoveEvent(self, e):
-        if not self.drag or not self.doc.effect:
-            return
-        pos, doc = e.position(), self.doc
-        if self.drag[0] == "scrub":
-            doc.set_time(self.t_of(pos.x()))
-            return
-        k = self.drag[1]
-        if k not in self.keys():
-            return
-        if self.drag[0] == "key":
-            doc.layer.track(doc.param).move(k, self.t_of(pos.x()), self.v_of(pos.y()))
-        else:
-            d = self.drag[2]
-            dt = max(4, (pos.x() - self.x_of(k.t)) * d) / (self.x_of(1) - self.x_of(0))
-            lo, hi = self.range()
-            dv = -(pos.y() - self.y_of(k.v)) * d / max(1, self.height() - 24) * (hi - lo)
-            k.slope = dv / dt
-        doc.changed.emit()
+    def add_ranges(self, rid, t):
+        options = {} if rid == ACTIVE else {"loop": True, "period": 1.0}
+        length = max(1.0, self.doc.project.duration / 4)
+        for ranges in self.range_lists(rid):
+            add_range(ranges, t, self.doc.project.duration, length, **options)
+        self.doc.changed.emit()
+        self.doc.commit()
 
-    def delete_selected(self):
-        if self.doc.effect and self.selected in self.keys():
-            self.doc.layer.track(self.doc.param).remove(self.selected)
-            self.selected = None
-            self.doc.changed.emit()
-            self.doc.commit()
+    def remove_range(self, rid, index):
+        for ranges in self.range_lists(rid):
+            if index < len(ranges) and (rid != ACTIVE or len(ranges) > 1):
+                del ranges[index]
+        self.doc.changed.emit()
+        self.doc.commit()
+
+    def change_range(self, rid, index, attr):
+        lists = self.range_lists(rid)
+        value = not getattr(lists[self.doc.layers.index(self.doc.layer)][index], attr)
+        for ranges in lists:
+            if index < len(ranges):
+                setattr(ranges[index], attr, value)
+        self.doc.changed.emit()
+        self.doc.commit()
 
     def contextMenuEvent(self, e):
-        k = self.key_near(QPointF(e.pos()))
-        if not k:
+        doc, pos = self.doc, QPointF(e.pos())
+        rid = self.row_at(pos.y())
+        if not rid or self.drag:
             return
-        self.selected = k
+        item = self.key_near(pos)
+        if item:
+            keyops.click(doc, item, False)
+            doc.changed.emit()
+            self.key_menu(e.globalPos())
+            return
         menu = QMenu(self)
-        for mode, name in MODE_NAMES.items():
-            if self.doc.param.type in ("bool", "choice") and mode != "hold":
-                continue
-            a = menu.addAction(name)
-            a.setCheckable(True)
-            a.setChecked(k.mode == mode)
-            a.setData(mode)
+        t = self.t_of(pos.x())
+        what = "active range" if rid == ACTIVE else "loop range"
+        r, _ = self.range_near(pos, rid)
+        if r:
+            lists = self.range_lists(rid)
+            index = next(n for n, o in enumerate(lists[doc.layers.index(doc.layer)]) if o is r)
+            for name, attr in (("Repeat (loop)", "loop"), ("Ping-pong", "pingpong")):
+                a = menu.addAction(name, lambda attr=attr: self.change_range(rid, index, attr))
+                a.setCheckable(True)
+                a.setChecked(getattr(r, attr))
+            a = menu.addAction(f"Delete {what}", lambda: self.remove_range(rid, index))
+            a.setEnabled(rid != ACTIVE or len(lists[doc.layers.index(doc.layer)]) > 1)
+        else:
+            menu.addAction(f"Add {what} here", lambda: self.add_ranges(rid, t))
         menu.addSeparator()
-        delete = menu.addAction("Delete keyframe")
-        chosen = menu.exec(e.globalPos())
-        if chosen is delete:
-            self.delete_selected()
-        elif chosen:
-            track = self.doc.layer.track(self.doc.param)
-            if chosen.data() == "free":
-                k.slope = track.slope(track.keys.index(k))
-            k.mode = chosen.data()
-            self.doc.changed.emit()
-            self.doc.commit()
+        self.add_menu_actions(menu, ["add_keyframe", "mask_keyframe", "select_all_keyframes"])
+        menu.exec(e.globalPos())
