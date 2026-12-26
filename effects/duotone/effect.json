@@ -1,0 +1,23 @@
+{
+  "name": "Duotone",
+  "category": "Color",
+  "icon": "🎭",
+  "toolbar": true,
+  "order": 12,
+  "params": [
+    {
+      "id": "style",
+      "label": "Colors",
+      "type": "choice",
+      "options": [
+        "Sepia",
+        "Lavender",
+        "Slime",
+        "Sunset",
+        "Ocean",
+        "Noir"
+      ],
+      "default": 1
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Rain",
+  "category": "Particles",
+  "icon": "🌧",
+  "toolbar": true,
+  "order": 81,
+  "params": [
+    {
+      "id": "count",
+      "label": "Amount",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "default": 500
+    },
+    {
+      "id": "length",
+      "label": "Length (px)",
+      "min": 5,
+      "max": 150,
+      "default": 40,
+      "step": 1
+    },
+    {
+      "id": "speed",
+      "label": "Fall speed",
+      "min": 0,
+      "max": 4,
+      "default": 1.2,
+      "step": 0.01
+    },
+    {
+      "id": "angle",
+      "label": "Angle (deg)",
+      "min": -60,
+      "max": 60,
+      "default": 10,
+      "step": 1
+    }
+  ]
+}

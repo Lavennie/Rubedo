@@ -1,28 +1,17 @@
 """Right-hand panel: video settings, properties, timing/loops and mask."""
 import numpy as np
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QObject, QEvent
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QSlider,
                                QCheckBox, QComboBox, QPushButton, QToolButton, QScrollArea,
                                QGroupBox, QFormLayout, QApplication, QAbstractSpinBox,
                                QAbstractSlider, QScrollBar)
 
+from .. import themes
 from ..curves import add_range, set_range
 from . import keyops
 from .document import MASK
 from .widgets import ScrubLabel, spin, scrub_for
-
-
-STYLE = """
-QGroupBox { background: #2e3037; border: 1px solid #52555f; border-radius: 6px;
-            margin-top: 30px; padding: 6px; font-weight: bold; }
-QGroupBox::title { subcontrol-origin: margin; left: 0px; top: 4px; padding: 4px 10px;
-                   border-radius: 4px; color: white; }
-QGroupBox#video::title { background: #555a66; }
-QGroupBox#properties::title { background: #3d6fd1; }
-QGroupBox#timing::title { background: #2f8a6e; }
-QGroupBox#mask::title { background: #a8456b; }
-QGroupBox QLabel, QGroupBox QCheckBox { font-weight: normal; }
-"""
 
 
 class Group(QGroupBox):
@@ -47,6 +36,10 @@ class Body(QWidget):
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
             self.doc.clear_params()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        themes.paint_background(p, self.rect(), "properties")
 
 
 class WheelGuard(QObject):
@@ -100,15 +93,23 @@ class ParamRow:
         self.key = QToolButton()
         self.key.setToolTip("Add / remove a keyframe at the playhead")
         self.key.clicked.connect(self.toggle_key)
-        grid.addWidget(self.label, row, 0, 1, 2)
+        name = QHBoxLayout()
+        icon = themes.icon_pixmap("property_icon", 16)
+        if not icon.isNull():
+            mark = QLabel()
+            mark.setPixmap(icon)
+            name.addWidget(mark)
+        name.addWidget(self.label, 1)
+        grid.addLayout(name, row, 0, 1, 2)
         grid.addWidget(self.key, row, 2)
         self.slider = None
         if param.type == "bool":
             self.editor = QCheckBox("On")
-            self.editor.toggled.connect(lambda v: self.edit(int(v)))
+            self.editor.clicked.connect(lambda _: self.edit(int(self.editor.checkState() != Qt.Unchecked)))
         elif param.type == "choice":
             self.editor = QComboBox()
             self.editor.addItems(param.options)
+            self.editor.setPlaceholderText("multiple values")
             self.editor.currentIndexChanged.connect(self.edit)
         else:
             self.editor = spin(param.min, param.max, param.default, param.step,
@@ -132,11 +133,19 @@ class ParamRow:
         p = self.param
         self.edit(p.min + (p.max - p.min) * tick / self.TICKS)
 
+    def chosen_keys(self):
+        return [(l, k) for l, pid, k in self.doc.keys if pid == self.param.id]
+
     def edit(self, value):
-        """Sets this property on every selected effect."""
+        """Sets this property on the selected keyframes, or on every selected effect."""
         self.doc.focus_param(self.param.id)
-        for layer, param in self.targets():
-            self.doc.set_value(layer, param, value)
+        chosen = self.chosen_keys()
+        if len(chosen) > 1:
+            for layer, key in chosen:
+                key.v = self.doc.effects[layer.effect_id].param(self.param.id).clamp(value)
+        else:
+            for layer, param in self.targets():
+                self.doc.set_value(layer, param, value)
         self.doc.changed.emit()
         self.doc.commit(("value", tuple(self.doc.selected), self.param.id))
 
@@ -171,25 +180,33 @@ class ParamRow:
             return
         values = [l.value(p, doc.time) for l, p in targets]
         v = doc.layer.value(doc.effect.param(self.param.id), doc.time)
+        keys = self.chosen_keys()
+        if len(keys) > 1:
+            values = [k.v for _, k in keys]
+            v = doc.effect.param(self.param.id).clamp(values[0])
+        mixed = max(values) - min(values) > 1e-6
         with QSignalBlocker(self.editor):
             if self.param.type == "bool":
-                self.editor.setChecked(bool(v))
+                self.editor.setTristate(mixed)
+                self.editor.setCheckState(Qt.PartiallyChecked if mixed else
+                                          Qt.Checked if v else Qt.Unchecked)
+                self.editor.setText("multiple values" if mixed else "On")
             elif self.param.type == "choice":
-                self.editor.setCurrentIndex(v)
+                self.editor.setCurrentIndex(-1 if mixed else v)
             else:
                 self.editor.setValue(v)
+                self.editor.set_mixed(mixed)
         if self.slider and not self.slider.isSliderDown():
             with QSignalBlocker(self.slider):
                 width = self.param.max - self.param.min
                 self.slider.setValue(round((v - self.param.min) / width * self.TICKS) if width else 0)
-        mixed = max(values) - min(values) > 1e-6
-        self.label.setText(self.param.label + ("  (mixed)" if mixed else ""))
         chosen = self.param.id in [p.id for p in doc.params()]
-        self.label.setStyleSheet("font-weight: bold; color: #7fb0ff;" if chosen else "")
+        self.label.setStyleSheet(f"font-weight: bold; color: {themes.c('accent').lighter(125).name()};"
+                                 if chosen else "")
         keys = [l.track(p).key_at(doc.key_time(l, p.id), doc.tol) for l, p in targets]
         self.key.setText("◆" if all(keys) else "◇")
         animated = any(l.track(p).animated for l, p in targets)
-        self.key.setStyleSheet("color: #ffc43d;" if animated else "")
+        self.key.setStyleSheet(f"color: {themes.c('keyframe').name()};" if animated else "")
 
 
 class RangeEditor(Group):
@@ -238,11 +255,14 @@ class RangeEditor(Group):
                 self.combo.clear()
                 self.combo.addItems([f"Range {i + 1} of {len(primary)}" for i in range(len(primary))])
             self.combo.setCurrentIndex(min(index, len(primary) - 1))
-        r = primary[self.combo.currentIndex()] if primary else None
+        index = self.combo.currentIndex()
+        r = primary[index] if primary else None
+        same = [ranges[index] for ranges in lists if 0 <= index < len(ranges)]
         for widget, attr in ((self.start, "start"), (self.end, "end"), (self.period, "period")):
             widget.setEnabled(r is not None)
             with QSignalBlocker(widget):
                 widget.setValue(getattr(r, attr) if r else 0)
+                widget.set_mixed(len({round(getattr(x, attr), 4) for x in same}) > 1)
         for widget, attr in ((self.loop, "loop"), (self.ping, "pingpong")):
             widget.setEnabled(r is not None)
             with QSignalBlocker(widget):
@@ -294,7 +314,6 @@ class PropertyPanel(QScrollArea):
         self.paint = None
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setStyleSheet(STYLE)
         self.guard = WheelGuard(self)
         doc.structure.connect(self.rebuild)
         doc.changed.connect(self.refresh)
@@ -326,6 +345,8 @@ class PropertyPanel(QScrollArea):
         scrolled = self.verticalScrollBar().value()
         self.setWidget(body)
         self.verticalScrollBar().setValue(scrolled)
+        # Never narrower than the content, so nothing gets cut off (big text sizes too).
+        self.setMinimumWidth(body.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2)
         self.refresh()
 
     def refresh(self):
@@ -344,8 +365,9 @@ class PropertyPanel(QScrollArea):
             for attr, combo in self.mask_combos.items():
                 combo.setEnabled(bool(targets))
                 if targets:
+                    found = {getattr(k, attr) for k in targets}
                     with QSignalBlocker(combo):
-                        combo.setCurrentIndex(combo.findData(getattr(targets[-1], attr)))
+                        combo.setCurrentIndex(-1 if len(found) > 1 else combo.findData(found.pop()))
 
     def option_keys(self):
         chosen = [k for _, pid, k in self.doc.keys if pid == MASK]
@@ -443,6 +465,7 @@ class PropertyPanel(QScrollArea):
         self.mask_combos = {}
         for attr, title, choices in keyops.MASK_OPTIONS:
             combo = QComboBox()
+            combo.setPlaceholderText("multiple values")
             for value, name in choices:
                 combo.addItem(name, value)
             combo.setToolTip("Applies to the selected mask keyframes, or else to the one at or "

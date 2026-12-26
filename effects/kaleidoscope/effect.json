@@ -1,0 +1,33 @@
+{
+  "name": "Kaleidoscope",
+  "category": "Distort",
+  "icon": "❄",
+  "toolbar": true,
+  "order": 24,
+  "params": [
+    {
+      "id": "slices",
+      "label": "Slices",
+      "type": "int",
+      "min": 2,
+      "max": 24,
+      "default": 6
+    },
+    {
+      "id": "spin",
+      "label": "Spin (deg/s)",
+      "min": -180,
+      "max": 180,
+      "default": 20,
+      "step": 1
+    },
+    {
+      "id": "zoom",
+      "label": "Zoom",
+      "min": 0.2,
+      "max": 3,
+      "default": 1,
+      "step": 0.01
+    }
+  ]
+}

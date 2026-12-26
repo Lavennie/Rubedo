@@ -1,4 +1,7 @@
 """Operations on the selected keyframes (shared by timeline, curve editor and menus)."""
+import random
+
+from ..curves import Range, add_range, MIN_LEN
 from .document import MASK
 
 
@@ -105,6 +108,85 @@ MASK_OPTIONS = (
 def set_mask_option(doc, attr, value, keys=None):
     for key in keys if keys is not None else [k for _, pid, k in doc.keys if pid == MASK]:
         setattr(key, attr, value)
+    doc.changed.emit()
+    doc.commit()
+
+
+def loop_mark(doc, what):
+    """Makes the marked section repeat, for the selected properties or the whole effect."""
+    if not doc.mark or not doc.layer:
+        return
+    a, b = doc.mark
+    total, period = doc.project.duration, b - a
+    if what == "effect" or not doc.params():
+        for layer in doc.layers:
+            r = layer.active_range(a)
+            if r and a - r.start >= MIN_LEN:      # repeat starts exactly at the mark
+                new = Range(a, r.end, False, r.period, r.pingpong)
+                r.end = a
+                layer.ranges.insert(layer.ranges.index(r) + 1, new)
+                r = new
+            r = r or add_range(layer.ranges, a, total)
+            if r:
+                r.loop, r.period = True, period
+    else:
+        for layer, param in doc.pairs():
+            track = layer.track(param)
+            later = [r.start for r in track.loops if r.start >= b]
+            end = min(later, default=total)
+            kept = []
+            for r in track.loops:
+                if r.start < a < r.end:
+                    r.end = a
+                if r.end <= a or r.start >= end:
+                    kept.append(r)
+            track.loops = sorted(kept + [Range(a, end, True, period)], key=lambda r: r.start)
+    doc.mark = None
+    doc.changed.emit()
+    doc.commit()
+
+
+SHAPES = ("Sine", "Triangle", "Square", "Sawtooth", "Random", "Steps", "Pulse")
+
+
+def generate(doc, shape, start, end, cycles, low, high, seed=1):
+    """Writes a wave into the selected properties. low and high are 0..1 of each range."""
+    if end - start <= 0 or not doc.params():
+        return
+    rng = random.Random(seed)
+    cycles = max(1, int(cycles))
+    step = (end - start) / cycles
+    points = []                       # (time, 0..1, curve type)
+    for i in range(cycles):
+        t = start + i * step
+        if shape == "Sine":
+            points += [(t, 0, "smooth"), (t + step / 2, 1, "smooth")]
+        elif shape == "Triangle":
+            points += [(t, 0, "linear"), (t + step / 2, 1, "linear")]
+        elif shape == "Square":
+            points += [(t, 0, "hold"), (t + step / 2, 1, "hold")]
+        elif shape == "Sawtooth":
+            points += [(t, 0, "linear"), (t + step * 0.98, 1, ("linear", "hold"))]
+        elif shape == "Random":
+            points.append((t, rng.random(), "smooth"))
+        elif shape == "Steps":
+            points.append((t, i / max(1, cycles - 1), "hold"))
+        else:                         # Pulse
+            points += [(t, 1, "linear"), (t + step * 0.3, 0, "linear")]
+    points.append((end, {"Steps": 1, "Sawtooth": 0, "Pulse": 1, "Random": rng.random()}.get(shape, 0),
+                   "smooth" if shape in ("Sine", "Random") else "linear"))
+    doc.keys = []
+    for layer, param in doc.pairs():
+        track = layer.track(param)
+        track.keys = [k for k in track.keys if not start - 1e-6 <= k.t <= end + 1e-6]
+        for t, level, mode in points:
+            left, right = mode if isinstance(mode, tuple) else (mode, mode)
+            if param.type in ("bool", "choice"):
+                left = right = "hold"
+            value = param.clamp(param.min + (low + (high - low) * level) * (param.max - param.min))
+            key = track.set_key(doc.snap(t), value, tol=doc.tol)
+            key.left, key.right = left, right
+            doc.keys.append((layer, param.id, key))
     doc.changed.emit()
     doc.commit()
 

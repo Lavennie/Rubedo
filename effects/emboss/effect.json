@@ -1,0 +1,17 @@
+{
+  "name": "Emboss",
+  "category": "Stylize",
+  "icon": "🗿",
+  "toolbar": true,
+  "order": 33,
+  "params": [
+    {
+      "id": "depth",
+      "label": "Depth",
+      "min": 0,
+      "max": 4,
+      "default": 1,
+      "step": 0.01
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Zoom Blur",
+  "category": "Blur & Sharpen",
+  "icon": "💥",
+  "toolbar": true,
+  "order": 42,
+  "params": [
+    {
+      "id": "amount",
+      "label": "Amount",
+      "min": 0,
+      "max": 0.5,
+      "default": 0.08,
+      "step": 0.01
+    },
+    {
+      "id": "center_x",
+      "label": "Center X",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01
+    },
+    {
+      "id": "center_y",
+      "label": "Center Y",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01
+    }
+  ]
+}

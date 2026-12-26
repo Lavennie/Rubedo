@@ -2,9 +2,9 @@
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QItemSelectionModel
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QListWidget, QListWidgetItem, QAbstractItemView, QMenu)
-from PySide6.QtGui import QPixmap, QIcon
+from PySide6.QtGui import QPixmap, QIcon, QPainter
 
-from .timeline import COLORS
+from .. import themes
 
 
 class EffectList(QListWidget):
@@ -15,6 +15,12 @@ class EffectList(QListWidget):
         self.setDragDropMode(QAbstractItemView.InternalMove)
         self.setDefaultDropAction(Qt.MoveAction)
         self.setEditTriggers(QAbstractItemView.DoubleClicked)
+
+    def paintEvent(self, e):
+        painter = QPainter(self.viewport())
+        themes.paint_background(painter, self.viewport().rect(), "effect_list")
+        painter.end()
+        super().paintEvent(e)
 
     def dropEvent(self, e):
         item = self.itemAt(e.position().toPoint())
@@ -33,6 +39,7 @@ class LayerPanel(QWidget):
         super().__init__()
         self.doc = doc
         self.menu_actions = {}
+        self.add_menu_builder = None      # fills a submenu with all effects
         box = QVBoxLayout(self)
         box.addWidget(QLabel("Effects (applied top to bottom)\nDrag to reorder. Ctrl/Shift: select several."))
         self.list = EffectList(self)
@@ -45,6 +52,9 @@ class LayerPanel(QWidget):
             row.addWidget(b)
             self.buttons.append(b)
         box.addLayout(row)
+        self.add_button = QPushButton("Add effect…")
+        self.add_button.clicked.connect(self.show_add_menu)
+        box.addWidget(self.add_button)
         self._pending = False
         self.list.itemSelectionChanged.connect(self.queue_selection)
         self.list.currentRowChanged.connect(self.queue_selection)
@@ -67,10 +77,11 @@ class LayerPanel(QWidget):
                 item = self.list.item(i)
                 item.setText(layer.name)
                 item.setCheckState(Qt.Checked if layer.enabled else Qt.Unchecked)
-                swatch = None
+                icon = themes.icon_pixmap("effect_icon", 14)
+                swatch = None if icon.isNull() else QIcon(icon)
                 if len(doc.selected) > 1 and i in doc.selected:     # same colour as its curves
                     pixmap = QPixmap(12, 12)
-                    pixmap.fill(COLORS[doc.selected.index(i) % len(COLORS)])
+                    pixmap.fill(themes.curve_color(doc.selected.index(i)))
                     swatch = QIcon(pixmap)
                     swatch.addPixmap(pixmap, QIcon.Selected)     # not tinted by the highlight
                 item.setData(Qt.DecorationRole, swatch)
@@ -114,15 +125,24 @@ class LayerPanel(QWidget):
         self.rebuild()
         self.doc.changed.emit()
 
+    def show_add_menu(self):
+        if self.add_menu_builder and self.doc.project.source is not None:
+            menu = QMenu(self)
+            self.add_menu_builder(menu)
+            menu.exec(self.add_button.mapToGlobal(self.add_button.rect().bottomLeft()))
+
     def context_menu(self, pos):
-        if not self.doc.layer:
-            return
         menu = QMenu(self)
-        for i in ("rename_effect", "duplicate_effect", "delete",
-                  "move_effect_up", "move_effect_down"):
-            if i in self.menu_actions:
-                menu.addAction(self.menu_actions[i])
-        menu.exec(self.list.mapToGlobal(pos))
+        if self.add_menu_builder and self.doc.project.source is not None:
+            self.add_menu_builder(menu.addMenu("Add effect"))
+        if self.doc.layer:
+            menu.addSeparator()
+            for i in ("rename_effect", "duplicate_effect", "delete",
+                      "move_effect_up", "move_effect_down"):
+                if i in self.menu_actions:
+                    menu.addAction(self.menu_actions[i])
+        if not menu.isEmpty():
+            menu.exec(self.list.mapToGlobal(pos))
 
     def rename(self):
         if self.doc.layer:

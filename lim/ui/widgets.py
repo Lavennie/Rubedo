@@ -1,5 +1,6 @@
 """Small reusable controls."""
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QTimer
+from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import QLabel, QDoubleSpinBox
 
 
@@ -44,7 +45,44 @@ class ScrubLabel(QLabel):
 
 
 class SpinBox(QDoubleSpinBox):
-    """Gives the keyboard back after Enter, so shortcuts like Space work again."""
+    """Can show "multiple values"; gives the keyboard back after Enter."""
+    MIXED = "multiple values"
+
+    def __init__(self):
+        self.mixed = False
+        super().__init__()
+        self._typed = False
+        self.lineEdit().textEdited.connect(lambda _: setattr(self, "_typed", True))
+        self.editingFinished.connect(self._finish)
+
+    def set_mixed(self, mixed):
+        self.mixed = mixed
+        self._typed = False
+        self.lineEdit().setText(self.MIXED if mixed else
+                                self.prefix() + self.textFromValue(self.value()) + self.suffix())
+
+    def textFromValue(self, value):
+        return self.MIXED if self.mixed else super().textFromValue(value)
+
+    def valueFromText(self, text):
+        return self.value() if text.startswith(self.MIXED) else super().valueFromText(text)
+
+    def validate(self, text, pos):
+        if text.startswith(self.MIXED):
+            return QValidator.Acceptable, text, pos
+        return super().validate(text, pos)
+
+    def focusInEvent(self, e):
+        super().focusInEvent(e)
+        if self.mixed:
+            QTimer.singleShot(0, self.selectAll)
+
+    def _finish(self):
+        # typing the value already stored for the first item still has to reach the others
+        if self.mixed and self._typed:
+            self._typed = False
+            self.mixed = False
+            self.valueChanged.emit(self.value())
 
     def keyPressEvent(self, e):
         super().keyPressEvent(e)

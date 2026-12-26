@@ -1,0 +1,17 @@
+{
+  "name": "Halftone",
+  "category": "Stylize",
+  "icon": "⚫",
+  "toolbar": true,
+  "order": 34,
+  "params": [
+    {
+      "id": "size",
+      "label": "Dot spacing (px)",
+      "min": 4,
+      "max": 60,
+      "default": 10,
+      "step": 1
+    }
+  ]
+}

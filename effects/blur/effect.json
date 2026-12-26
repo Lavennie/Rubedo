@@ -1,0 +1,17 @@
+{
+  "name": "Blur",
+  "category": "Blur & Sharpen",
+  "icon": "💧",
+  "toolbar": true,
+  "order": 40,
+  "params": [
+    {
+      "id": "radius",
+      "label": "Radius (px)",
+      "min": 0,
+      "max": 80,
+      "default": 8,
+      "step": 0.5
+    }
+  ]
+}

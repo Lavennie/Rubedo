@@ -1,0 +1,41 @@
+{
+  "name": "Light Sweep",
+  "category": "Light",
+  "icon": "🔦",
+  "toolbar": true,
+  "order": 52,
+  "params": [
+    {
+      "id": "speed",
+      "label": "Speed (sweeps/s)",
+      "min": -3,
+      "max": 3,
+      "default": 0.4,
+      "step": 0.01
+    },
+    {
+      "id": "width",
+      "label": "Width",
+      "min": 0.02,
+      "max": 0.6,
+      "default": 0.15,
+      "step": 0.01
+    },
+    {
+      "id": "angle",
+      "label": "Angle (deg)",
+      "min": 0,
+      "max": 360,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "id": "intensity",
+      "label": "Intensity",
+      "min": 0,
+      "max": 2,
+      "default": 0.6,
+      "step": 0.01
+    }
+  ]
+}

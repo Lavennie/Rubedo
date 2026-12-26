@@ -1,0 +1,17 @@
+{
+  "name": "Posterize",
+  "category": "Stylize",
+  "icon": "🎨",
+  "toolbar": true,
+  "order": 31,
+  "params": [
+    {
+      "id": "levels",
+      "label": "Levels",
+      "type": "int",
+      "min": 2,
+      "max": 16,
+      "default": 4
+    }
+  ]
+}

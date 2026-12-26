@@ -238,17 +238,14 @@ class Core(unittest.TestCase):
                 self.assertEqual(Project.load(os.path.join(d, "v.limproj")).source.count, 20)
 
     def test_hotkeys(self):
+        keys, warnings = hotkeys.resolve({"play": "P", "open": "", "save": "Nonsense+++", "nope": "A"})
+        self.assertEqual((keys["play"], keys["open"], keys["save"]), (["P"], [], ["Ctrl+S"]))
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(hotkeys.resolve({})[1], [])
         with tempfile.TemporaryDirectory() as d:
-            path = Path(d, "hotkeys.json")
-            self.assertEqual(hotkeys.load(path)[0]["play"], ["Space"])
-            path.write_text(json.dumps({"play": "P", "open": "", "save": "Nonsense+++", "nope": "A"}))
-            keys, warnings = hotkeys.load(path)
-            self.assertEqual((keys["play"], keys["open"], keys["save"]), (["P"], [], ["Ctrl+S"]))
-            self.assertEqual(len(warnings), 2)
-            path.write_text("{broken")
-            self.assertEqual(hotkeys.load(path)[0]["play"], ["Space"])
-        shipped, warnings = hotkeys.load(EFFECTS_DIR.parent / "hotkeys.json")
-        self.assertEqual(warnings, [])
+            old = Path(d, "hotkeys.json")
+            old.write_text(json.dumps({"play": "P", "undo": "Ctrl+Z", "remove_effect": "Shift+Delete"}))
+            self.assertEqual(hotkeys.read_old_file(old), {"play": "P"})
 
 
 def settle():
@@ -261,7 +258,7 @@ class Interface(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         path = os.path.join(self.tmp.name, "in.png")
         cv2.imwrite(path, picture(800, 600))
-        self.w = MainWindow(hotkeys_file=Path(self.tmp.name, "none.json"))
+        self.w = MainWindow(data_dir=Path(self.tmp.name, "userdata"))
         self.w.show()
         self.w.activateWindow()
         self.w.open_path(path)
@@ -457,10 +454,10 @@ class Interface(unittest.TestCase):
         self.add("pixelate")
         doc, sheet = self.doc, self.w.sheet
         self.w.toggle_play()
-        QTest.mousePress(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 10))
+        QTest.mousePress(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 6))
         QTest.qWait(150)
         self.assertAlmostEqual(doc.time, 3, delta=0.05)     # held still
-        QTest.mouseRelease(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 10))
+        QTest.mouseRelease(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 6))
         QTest.qWait(200)
         self.assertTrue(3.05 < doc.time < 3.9, doc.time)    # carries on from there
         doc.set_time(1)
@@ -493,6 +490,8 @@ class Interface(unittest.TestCase):
     def test_curves_of_several_effects(self):
         self.add("water_ripple", "water_ripple", "pixelate")
         doc, curve = self.doc, self.w.curve
+        for layer in doc.project.layers:
+            layer.tracks["strength"].set_key(0, 0.5)
         doc.select(0, [0, 1, 2])
         settle()
         legend = curve.legend()
@@ -500,6 +499,96 @@ class Interface(unittest.TestCase):
         self.assertEqual(len({color.name() for _, _, _, color, _ in legend}), 3)
         self.assertIn("Water Ripple 2: Strength", [text for _, _, text, _, _ in legend])
         curve.grab()
+
+    def test_mixed_values(self):
+        self.add("water_ripple")
+        doc = self.doc
+        track = doc.layer.tracks["amplitude"]
+        a, b = track.set_key(0, 10), track.set_key(2, 50)
+        doc.keys = [(doc.layer, "amplitude", a), (doc.layer, "amplitude", b)]
+        doc.changed.emit()
+        box = self.row("amplitude").editor
+        self.assertEqual(box.text(), "multiple values")
+        box.setFocus()
+        settle()
+        box.selectAll()
+        QTest.keyClicks(box, "10")                 # equals the first key's value
+        QTest.keyClick(box, Qt.Key_Return)
+        settle()
+        self.assertEqual((a.v, b.v), (10, 10))
+        self.assertNotEqual(box.text(), "multiple values")
+
+    def test_zoom_hover_and_loop_mark(self):
+        self.add("water_ripple")
+        doc, s = self.doc, self.w.sheet
+        doc.select_param("amplitude")
+        key = doc.layer.tracks["amplitude"].set_key(1, 20)
+        doc.changed.emit()
+        settle()
+        width = s.x_of(2) - s.x_of(1)
+        doc.zoom(2, 1.0)
+        self.assertAlmostEqual(s.x_of(2) - s.x_of(1), width * 2, delta=1)
+        QTest.mouseMove(s, QPoint(int(s.x_of(1)), int(s.row_y("amplitude"))))
+        self.assertIs(s.hover, key)
+        s.grab()
+        self.w.curve.grab()
+        doc.zoom_fit()
+        shown = []
+        s.mark_menu = lambda pos: shown.append(pos)
+        y = s.ruler - 4
+        self.drag(s, QPointF(s.x_of(1), y), QPointF(s.x_of(2), y))
+        self.assertAlmostEqual(doc.mark[0], 1.0, delta=0.04)
+        self.assertEqual(len(shown), 1)
+        doc.mark = (1.0, 2.0)
+        self.w.actions_by_id["loop_mark"].trigger()
+        loop = doc.layer.tracks["amplitude"].loops[0]
+        self.assertEqual((loop.start, loop.end, loop.period), (1.0, 5.0, 1.0))
+        doc.mark = (2.0, 2.5)
+        keyops.loop_mark(doc, "effect")
+        self.assertEqual([(r.start, r.end, r.loop) for r in doc.layer.ranges],
+                         [(0, 2.0, False), (2.0, 5.0, True)])
+
+    def test_generate_curves(self):
+        self.add("water_ripple")
+        doc = self.doc
+        doc.select_param("amplitude")
+        for shape in keyops.SHAPES:
+            keyops.generate(doc, shape, 0, 4, 4, 0, 0.5)
+            values = [doc.layer.tracks["amplitude"].eval(i / 20) for i in range(81)]
+            self.assertTrue(all(-1e-6 <= v <= 50 + 1e-6 for v in values), shape)
+            self.assertGreater(max(values) - min(values), 10, shape)
+
+    def test_themes_settings_dialog(self):
+        from lim import themes
+        from lim.ui.settings_dialog import SettingsDialog
+        self.add("water_ripple")
+        for name in ("Light", "Lavender", "Slime", "Dark"):
+            self.w.settings["theme"] = name
+            self.w.apply_settings()
+            settle()
+            self.w.grab()
+        d = SettingsDialog(self.w)
+        d.theme_box.setCurrentText("Slime")
+        d.copy_theme("My goo")
+        d.theme["colors"]["accent"] = "#123456"
+        d.theme["curves"] = themes.generate_palette("Triad", "#ff0000")
+        d.copy_scheme("Mine")
+        d.editors["play"].setKeySequence("P")
+        d.set_key("play")
+        d.new_group("New")
+        d.add_chosen()
+        d.size.setValue(14)
+        self.assertTrue(d.apply())
+        self.assertEqual(themes.c("accent").name(), "#123456")
+        self.assertEqual(self.w.a_play.shortcut().toString(), "P")
+        self.assertEqual(QApplication.instance().font().pointSize(), 14)
+        self.w.grab()
+        again = MainWindow(data_dir=self.w.settings.folder)
+        self.assertEqual((again.settings["theme"], again.settings["hotkey_scheme"]), ("My goo", "Mine"))
+        self.assertEqual(again.settings["favorites"][-1]["group"], "New")
+        again.close()
+        self.w.settings["theme"], self.w.settings["text_size"] = "Dark", 10
+        self.w.apply_settings()
 
     def test_reorder_rename_and_keys(self):
         self.add("color_shift", "water_ripple", "pixelate")
@@ -536,14 +625,15 @@ class Interface(unittest.TestCase):
 
     def test_custom_keys_reload_and_export(self):
         self.add("pixelate")
-        self.w.hotkeys_file.write_text('{"play": "P", "effect.pixelate": "Ctrl+1"}')
-        self.w.reload_hotkeys()
+        self.w.settings["hotkey_schemes"] = {"Mine": {"play": "P", "effect.pixelate": "Ctrl+1"}}
+        self.w.settings["hotkey_scheme"] = "Mine"
+        self.w.apply_settings()
         self.assertEqual(self.w.a_play.shortcut().toString(), "P")
         self.assertEqual(self.w.actions_by_id["effect.pixelate"].shortcut().toString(), "Ctrl+1")
         self.w.reload_effects()
         self.w.reload_effects()
         settle()
-        self.assertEqual(len(self.w.effect_actions), 3)
+        self.assertEqual(len(self.w.effect_actions), 36)
         self.assertEqual(self.w.actions_by_id["effect.pixelate"].shortcut().toString(), "Ctrl+1")
         self.doc.project.duration = 0.3
         out = os.path.join(self.tmp.name, "out.mp4")

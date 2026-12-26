@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt, QPointF, QRectF, Signal
 from PySide6.QtGui import QImage, QPainter, QPen, QColor
 from PySide6.QtWidgets import QWidget
 
+from .. import themes
 from ..model import stamp_stroke
 from .document import MASK
 
@@ -81,7 +82,8 @@ class Canvas(QWidget):
             mask = live[layer] if live and layer in live else layer.mask_at(self.doc.time)
             if mask is not None:
                 m = cv2.resize(mask, size, interpolation=cv2.INTER_AREA)[..., None] * (0.5 / 255)
-                frame = (frame * (1 - m) + np.float32([255, 40, 90]) * m).astype(np.uint8)
+                tint = themes.c("mask")
+                frame = (frame * (1 - m) + np.float32([tint.red(), tint.green(), tint.blue()]) * m).astype(np.uint8)
         self._image = to_qimage(frame)
         msg = "; ".join(f"{k}: {v}" for k, v in self.renderer.errors.items())
         if msg != self._error:
@@ -90,9 +92,10 @@ class Canvas(QWidget):
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor(24, 25, 28))
+        p.fillRect(self.rect(), themes.c("preview"))
+        themes.paint_background(p, self.rect(), "preview")
         if self.doc.project.source is None:
-            p.setPen(QColor(170, 170, 180))
+            p.setPen(themes.c("muted"))
             p.drawText(self.rect(), Qt.AlignCenter, "Drop an image or video here, or open one")
             return
         if self._dirty or self._image is None:

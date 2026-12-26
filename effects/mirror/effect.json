@@ -1,0 +1,21 @@
+{
+  "name": "Mirror",
+  "category": "Distort",
+  "icon": "🪞",
+  "toolbar": true,
+  "order": 25,
+  "params": [
+    {
+      "id": "side",
+      "label": "Keep side",
+      "type": "choice",
+      "options": [
+        "Left",
+        "Right",
+        "Top",
+        "Bottom"
+      ],
+      "default": 0
+    }
+  ]
+}

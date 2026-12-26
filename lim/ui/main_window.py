@@ -2,14 +2,16 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
-from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices,
-                           QPalette, QColor)
+from PySide6.QtGui import QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter
 from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
-                               QProgressDialog, QCheckBox, QWidget)
+                               QProgressDialog, QCheckBox, QWidget, QMenu, QToolButton, QScrollBar,
+                               QVBoxLayout)
 
 from .. import export as exporter
-from .. import hotkeys
+from .. import hotkeys, themes
+from ..audio import AudioPlayer
+from ..store import Settings
 from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
@@ -20,11 +22,12 @@ from .curve_editor import CurveEditor
 from .document import Document
 from .layer_list import LayerPanel
 from .panels import PropertyPanel
+from .settings_dialog import SettingsDialog, CurveDialog
 from .timeline import DopeSheet
 
 ROOT = Path(__file__).resolve().parents[2]
 EFFECTS_DIR = ROOT / "effects"
-HOTKEYS_FILE = ROOT / "hotkeys.json"
+DATA_DIR = ROOT / "userdata"
 
 
 class ExportThread(QThread):
@@ -51,11 +54,25 @@ class ExportThread(QThread):
             self.failed.emit(str(e))
 
 
+class Page(QWidget):
+    """Central page that can show the theme's window image."""
+
+    def paintEvent(self, _):
+        themes.paint_background(QPainter(self), self.rect(), "window")
+
+
 class MainWindow(QMainWindow):
-    def __init__(self, effects_dir=EFFECTS_DIR, hotkeys_file=HOTKEYS_FILE):
+    def __init__(self, effects_dir=EFFECTS_DIR, data_dir=DATA_DIR):
         super().__init__()
-        self.effects_dir, self.hotkeys_file = Path(effects_dir), Path(hotkeys_file)
-        self.keys, key_warnings = hotkeys.load(self.hotkeys_file)
+        self.effects_dir = Path(effects_dir)
+        self.settings = Settings(data_dir)
+        themes.set_folder(data_dir)
+        self._import_old_hotkeys()
+        themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
+                     self.settings["text_size"])
+        self.keys, key_warnings = hotkeys.resolve(self.scheme())
+        if self.settings.warning:
+            key_warnings.insert(0, self.settings.warning)
         effects, errors = discover(self.effects_dir)
         self.doc = Document(effects)
         self.renderer = Renderer(effects)
@@ -64,6 +81,7 @@ class MainWindow(QMainWindow):
         self.props = PropertyPanel(self.doc, self.canvas)
         self.sheet = DopeSheet(self.doc)
         self.curve = CurveEditor(self.doc)
+        self.audio = AudioPlayer(self)
 
         top = QSplitter(Qt.Horizontal)
         for w in (self.layers, self.canvas, self.props):
@@ -78,14 +96,26 @@ class MainWindow(QMainWindow):
         scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         bottom = QSplitter(Qt.Vertical)
         bottom.addWidget(scroll)
-        bottom.addWidget(self.curve)
-        bottom.setSizes([220, 160])
+        lower = QWidget()
+        column = QVBoxLayout(lower)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        column.addWidget(self.curve)
+        self.hbar = QScrollBar(Qt.Horizontal)
+        self.hbar.valueChanged.connect(self.scrolled)
+        column.addWidget(self.hbar)
+        bottom.addWidget(lower)
+        bottom.setSizes([220, 180])
         main = QSplitter(Qt.Vertical)
         main.addWidget(top)
         main.addWidget(bottom)
         main.setStretchFactor(0, 1)
-        main.setSizes([500, 380])
-        self.setCentralWidget(main)
+        main.setSizes([500, 400])
+        self.effects_page = Page()
+        page = QVBoxLayout(self.effects_page)
+        page.setContentsMargins(4, 4, 4, 4)
+        page.addWidget(main)
+        self.setCentralWidget(self.effects_page)
         for view in (self.sheet, self.curve):
             view.setFocusPolicy(Qt.ClickFocus)
 
@@ -102,6 +132,11 @@ class MainWindow(QMainWindow):
         QApplication.instance().installEventFilter(self)
         self._build_actions()
         self._build_effect_menu()
+        self.build_favorites()
+        self.layers.add_menu_builder = self.fill_add_menu
+        self.doc.changed.connect(self.update_scrollbar)
+        self.doc.structure.connect(self.update_scrollbar)
+        self.update_scrollbar()
         self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
         self.layers.menu_actions = self.actions_by_id
         self.canvas.file_dropped.connect(self.open_path)
@@ -116,6 +151,119 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, lambda: self.show_plugin_errors(errors))
         if key_warnings:
             QTimer.singleShot(0, lambda: self.show_key_warnings(key_warnings))
+
+    # -- settings ----------------------------------------------------------------
+    def scheme(self):
+        return self.settings["hotkey_schemes"].get(self.settings["hotkey_scheme"], {})
+
+    def _import_old_hotkeys(self):
+        old = ROOT / "hotkeys.json"
+        if old.is_file() and self.settings.folder == DATA_DIR and not self.settings.file.exists():
+            changes = hotkeys.read_old_file(old)
+            if changes:
+                self.settings["hotkey_schemes"] = {"Imported": changes}
+                self.settings["hotkey_scheme"] = "Imported"
+                self.settings.save()
+
+    def apply_settings(self):
+        try:
+            self.settings.save()
+        except OSError as e:
+            QMessageBox.warning(self, "Settings", f"Could not save: {e}")
+        themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
+                     self.settings["text_size"])
+        self.keys, warnings = hotkeys.resolve(self.scheme())
+        for action_id, a in self.actions_by_id.items():
+            a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
+        self.build_favorites()
+        self.sheet.on_change()
+        self.doc.select(self.doc.layer_index, self.doc.selected)
+        for w in self.findChildren(QWidget):
+            w.update()
+        if self.doc.project.source is not None:
+            self.canvas.refresh()
+        if warnings:
+            self.show_key_warnings(warnings)
+
+    def open_settings(self):
+        self.stop()
+        SettingsDialog(self).exec()
+
+    def action_names(self):
+        names = {}
+        prefixes = {"both_": "Curve, both sides: ", "left_": "Curve, left side: ",
+                    "right_": "Curve, right side: ", "effect.": "Add effect: "}
+        for action_id, a in self.actions_by_id.items():
+            head = next((v for k, v in prefixes.items() if action_id.startswith(k)), "")
+            names[action_id] = head + a.text().replace("&&", "and").replace("&", "").rstrip("…")
+        return names
+
+    # -- favourites in the toolbar -----------------------------------------------
+    def build_favorites(self):
+        bar = self.toolbar
+        for a in getattr(self, "favorite_actions", []):
+            bar.removeAction(a)
+        self.favorite_actions = []
+        for group in self.settings["favorites"]:
+            effects = [self.actions_by_id.get(f"effect.{e}") for e in group.get("effects", [])]
+            effects = [a for a in effects if a]
+            if not effects:
+                continue
+            if not group.get("group"):
+                bar.addActions(effects)
+                self.favorite_actions += effects
+                continue
+            self.favorite_actions.append(self._menu_button(group["group"], effects))
+        self.favorite_actions.append(self._menu_button("All effects", None))
+        self.update_state()
+
+    def _menu_button(self, text, actions):
+        tool = QToolButton()
+        tool.setText(f"{text} ▾")
+        menu = QMenu(tool)
+        if actions is None:
+            self.fill_add_menu(menu)
+        else:
+            menu.addActions(actions)
+        tool.setMenu(menu)
+        tool.setPopupMode(QToolButton.InstantPopup)
+        return self.toolbar.addWidget(tool)
+
+    def fill_add_menu(self, menu):
+        categories = {}
+        for effect in self.doc.effects.values():
+            sub = categories.get(effect.category)
+            if sub is None:
+                sub = categories[effect.category] = menu.addMenu(effect.category)
+            sub.addAction(self.actions_by_id[f"effect.{effect.id}"])
+
+    # -- view ----------------------------------------------------------------------
+    def update_scrollbar(self):
+        total = self.doc.project.duration
+        start, length = self.doc.view()
+        self.hbar.blockSignals(True)
+        self.hbar.setRange(0, max(0, int((total - length) * 1000)))
+        self.hbar.setPageStep(max(1, int(length * 1000)))
+        self.hbar.setValue(int(start * 1000))
+        self.hbar.setVisible(length < total - 1e-9)
+        self.hbar.blockSignals(False)
+
+    def scrolled(self, value):
+        self.doc.view_start = value / 1000
+        self.doc.changed.emit()
+
+    def clear_mark(self):
+        self.doc.mark = None
+        self.doc.changed.emit()
+
+    def generate_curve(self):
+        if not self.doc.params():
+            self.statusBar().showMessage("Select a property first", 4000)
+            return
+        start, end = self.doc.mark or (0, self.doc.project.duration)
+        dialog = CurveDialog(self, start, end, keyops.SHAPES)
+        if dialog.exec() == QDialog.Accepted:
+            keyops.generate(self.doc, *dialog.values())
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.MouseButtonPress and isinstance(obj, QWidget):
@@ -154,6 +302,7 @@ class MainWindow(QMainWindow):
         act(f, "save", "Save project", self.save, True)
         act(f, "save_as", "Save project as…", lambda: self.save(True))
         act(f, "export", "Export video…", self.export_dialog, True)
+        act(f, "settings", "Settings…", self.open_settings, True)
         f.addSeparator()
         act(f, "quit", "Quit", self.close)
         self.toolbar.addSeparator()
@@ -189,6 +338,12 @@ class MainWindow(QMainWindow):
 
         v = bar.addMenu("&View")
         act(v, "fit_view", "Fit picture", self.canvas.fit)
+        act(v, "zoom_in", "Zoom into timeline", lambda: doc.zoom(1.5))
+        act(v, "zoom_out", "Zoom out of timeline", lambda: doc.zoom(1 / 1.5))
+        act(v, "zoom_fit", "Show whole timeline", doc.zoom_fit)
+        act(k, "loop_mark", "Loop the marked section", lambda: keyops.loop_mark(doc, "properties"))
+        act(k, "clear_mark", "Clear the marked section", self.clear_mark)
+        act(k, "generate_curve", "Generate curve…", self.generate_curve)
         self.toolbar.addSeparator()
         p = bar.addMenu("&Playback")
         self.a_play = act(p, "play", "Play", self.toggle_play, True)
@@ -203,18 +358,18 @@ class MainWindow(QMainWindow):
         self.effect_menu = menu
         categories, self.effect_actions = {}, []
         for effect in self.doc.effects.values():
-            sub = categories.get(effect.category) or categories.setdefault(
-                effect.category, menu.addMenu(effect.category))
-            a = self.action(sub, f"effect.{effect.id}", effect.name,
+            sub = categories.get(effect.category)
+            if sub is None:
+                sub = categories[effect.category] = menu.addMenu(effect.category)
+            a = self.action(sub, f"effect.{effect.id}", effect.name.replace("&", "&&"),
                             lambda e=effect: self.add_effect(e.id))
             a.setToolTip(effect.description or effect.name)
             if effect.icon:
                 if Path(effect.icon).is_file():
                     a.setIcon(QIcon(effect.icon))
                 else:
-                    a.setIconText(f"{effect.icon} {effect.name}")
-            if effect.toolbar:
-                self.toolbar.addAction(a)
+                    a.setText(f"{effect.icon}  {a.text()}")
+                    a.setIconText(a.text())
             self.effect_actions.append(a)
         menu.addSeparator()
         old = getattr(self, "layer_actions", [])
@@ -231,9 +386,7 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         for action_id, text, fn in (
                 ("open_effects_folder", "Open effects folder", self.open_effects_folder),
-                ("reload_effects", "Reload effects", self.reload_effects),
-                ("open_hotkeys_file", "Edit shortcut file", self.open_hotkeys_file),
-                ("reload_hotkeys", "Reload shortcuts", self.reload_hotkeys)):
+                ("reload_effects", "Reload effects", self.reload_effects)):
             existing = self.actions_by_id.get(action_id)
             if existing:
                 menu.addAction(existing)
@@ -243,23 +396,8 @@ class MainWindow(QMainWindow):
     def open_effects_folder(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.effects_dir)))
 
-    def open_hotkeys_file(self):
-        if not self.hotkeys_file.exists():
-            import json
-            self.hotkeys_file.write_text(json.dumps(hotkeys.DEFAULTS, indent=2), encoding="utf-8")
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.hotkeys_file)))
-
-    def reload_hotkeys(self):
-        self.keys, warnings = hotkeys.load(self.hotkeys_file)
-        for action_id, a in self.actions_by_id.items():
-            a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
-        if warnings:
-            self.show_key_warnings(warnings)
-        else:
-            self.statusBar().showMessage("Shortcuts reloaded", 3000)
-
     def show_key_warnings(self, warnings):
-        QMessageBox.warning(self, "Shortcut file", "\n".join(warnings))
+        QMessageBox.warning(self, "Settings", "\n".join(warnings))
 
     def reload_effects(self):
         effects, errors = discover(self.effects_dir)
@@ -271,6 +409,7 @@ class MainWindow(QMainWindow):
         self.menuBar().removeAction(self.effect_menu.menuAction())
         self.doc.effects = self.renderer.effects = effects
         self._build_effect_menu()
+        self.build_favorites()
         self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
         self.layers.menu_actions = self.actions_by_id
         self.doc.select(self.doc.layer_index, self.doc.selected)
@@ -288,6 +427,8 @@ class MainWindow(QMainWindow):
         for a in (*(self.actions_by_id[i] for i in ("save", "save_as", "export", "play")),
                   *self.effect_actions):
             a.setEnabled(has)
+        if not hasattr(self, "a_paint"):
+            return
         self.a_paint.setEnabled(self.doc.effect is not None)
         self.a_paint.setChecked(self.canvas.painting)
         self.actions_by_id["undo"].setEnabled(self.doc.can_undo)
@@ -349,25 +490,33 @@ class MainWindow(QMainWindow):
             self.clock.start()
             self.timer.start()
             self.a_play.setText("Pause")
+            self.audio.play(self.audio_source(), self.doc.time)
 
     def stop(self):
         self.timer.stop()
+        self.audio.stop()
         self.a_play.setText("Play")
 
     def tick(self):
         if self.doc.scrubbing:          # the user is holding the playhead
+            self.audio.stop()
             self.on_time_changed()
             return
         duration = self.doc.project.duration
         self._ticking = True
         self.doc.set_time((self.play_from + self.clock.elapsed() / 1000) % duration)
         self._ticking = False
+        self.audio.sync(self.doc.time)
 
     def on_time_changed(self):
         """A jump by the user while playing: carry on from there."""
         if not self._ticking and self.timer.isActive():
             self.play_from = self.doc.time
             self.clock.restart()
+
+    def audio_source(self):
+        source = self.doc.project.source
+        return source.path if source is not None else None
 
     def step_frame(self, d):
         self.stop()
@@ -411,6 +560,8 @@ class MainWindow(QMainWindow):
             return
         doc = self.doc
         doc.project, doc.path, doc.time = project, saved_path, 0.0
+        doc.view_start, doc.view_length, doc.mark = 0.0, None, None
+        self.audio.forget()
         doc.reset_history()
         self.canvas.fit()
         doc.select(0 if project.layers else -1)
@@ -515,29 +666,17 @@ class MainWindow(QMainWindow):
             if self.export_thread:
                 self.export_thread.stop = True
                 self.export_thread.wait()
+            self.audio.forget()
+            QApplication.instance().removeEventFilter(self)
+            QApplication.instance().removeEventFilter(self.props.guard)
             e.accept()
         else:
             e.ignore()
 
 
-def dark_palette():
-    p = QPalette()
-    colors = {"Window": "#26272c", "WindowText": "#e3e4e8", "Base": "#1d1e22",
-              "AlternateBase": "#2b2d33", "Text": "#e3e4e8", "Button": "#33353c",
-              "ButtonText": "#e3e4e8", "Highlight": "#3d6fd1", "HighlightedText": "#ffffff",
-              "ToolTipBase": "#33353c", "ToolTipText": "#ffffff", "PlaceholderText": "#8a8c94",
-              "Light": "#4a4c55", "Midlight": "#3d3f47", "Mid": "#2f3036", "Dark": "#18191c"}
-    for role, color in colors.items():
-        p.setColor(getattr(QPalette, role), QColor(color))
-    for role in ("WindowText", "Text", "ButtonText"):
-        p.setColor(QPalette.Disabled, getattr(QPalette, role), QColor("#6d6f77"))
-    return p
-
-
 def run(argv):
     app = QApplication(argv)
     app.setStyle("Fusion")
-    app.setPalette(dark_palette())
     QImageReader.setAllocationLimit(1024)
     window = MainWindow()
     window.show()

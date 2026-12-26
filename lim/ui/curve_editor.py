@@ -3,13 +3,26 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QPainter, QPen, QColor, QPainterPath
 from PySide6.QtWidgets import QStyle
 
+from .. import themes
 from . import keyops
-from .timeline import (TimeView, diamond, layer_color, COLORS, PANEL, TEXT, KEY, ACCENT,
-                       LEFT, RIGHT)
+from .timeline import TimeView, diamond, layer_color, RIGHT
 
 HANDLE = 40
-STYLES = [Qt.SolidLine, Qt.DashLine, Qt.DotLine, Qt.DashDotLine]
-LINE = 16
+LINE = 18
+
+
+def ticks(param):
+    """[(value, label)] for the vertical axis."""
+    if param.type == "bool":
+        return [(0, "Off"), (1, "On")]
+    if param.type == "choice":
+        return list(enumerate(param.options))
+    if param.type == "int" and param.max - param.min <= 12:
+        return [(v, str(v)) for v in range(int(param.min), int(param.max) + 1)]
+    values = [param.min, (param.min + param.max) / 2, param.max]
+    if param.type == "int":
+        values = sorted({int(round(v)) for v in values})
+    return [(v, f"{v:g}") for v in values]
 
 
 class CurveEditor(TimeView):
@@ -30,27 +43,28 @@ class CurveEditor(TimeView):
         return out
 
     def color_of(self, layer, param):
+        if not layer.track(param).animated:
+            return themes.c("static")
         if len(self.doc.selected) > 1:
             return layer_color(self.doc, layer)
-        order = [p.id for p in self.doc.params()]
-        return COLORS[order.index(param.id) % len(COLORS)]
+        return themes.curve_color([p.id for p in self.doc.params()].index(param.id))
 
     def style_of(self, param):
         if len(self.doc.selected) == 1:
             return Qt.SolidLine
-        return STYLES[[p.id for p in self.doc.params()].index(param.id) % len(STYLES)]
+        return themes.curve_style([p.id for p in self.doc.params()].index(param.id))
 
     def legend(self):
         """[(x, y, text, color, style)] wrapped over as many lines as needed."""
         pairs = self.doc.pairs() if self.doc.param else []
         if len(pairs) < 2:
             return []
-        items, x, y = [], LEFT + 4, 12
+        items, x, y = [], self.left + 4, 12
         for layer, param in sorted(pairs, key=lambda c: self.doc.layers.index(c[0])):
             text = param.label if len(self.doc.selected) == 1 else f"{layer.name}: {param.label}"
             width = self.fontMetrics().horizontalAdvance(text) + 42
-            if x + width > self.width() - RIGHT and x > LEFT + 4:
-                x, y = LEFT + 4, y + LINE
+            if x + width > self.width() - RIGHT and x > self.left + 4:
+                x, y = self.left + 4, y + LINE
             items.append((x, y, text, self.color_of(layer, param), self.style_of(param)))
             x += width
         return items
@@ -97,62 +111,71 @@ class CurveEditor(TimeView):
         doc = self.doc
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(), PANEL)
+        p.fillRect(self.rect(), themes.c("curves"))
+        themes.paint_background(p, self.rect(), "curves")
         if not doc.param:
             if doc.effect:
-                p.setPen(QColor(130, 132, 142))
+                p.setPen(themes.c("muted"))
                 p.drawText(self.rect(), Qt.AlignCenter, "Click a property name to see its curve")
             return
         curves = self.curves()
         param, single = doc.param, len(doc.params()) == 1
-        for f in (0, 0.5, 1):
-            y = self.height() - 12 - f * self.plot_height()
-            p.setPen(QColor(75, 77, 86))
-            p.drawLine(QPointF(LEFT, y), QPointF(self.width() - RIGHT, y))
-            p.setPen(TEXT)
-            v = param.min + f * (param.max - param.min)
-            if not single:
-                label = f"{f:.0%}"
-            else:
-                label = param.options[int(round(v))] if param.type == "choice" else f"{v:g}"
-            p.drawText(QRectF(0, y - 8, LEFT - 8, 16), Qt.AlignRight | Qt.AlignVCenter, label)
+        bottom = self.height() - 12
         if single:
-            p.setPen(TEXT)
+            marks = [(bottom - (v - param.min) / ((param.max - param.min) or 1) * self.plot_height(), t)
+                     for v, t in ticks(param)]
+        else:
+            marks = [(bottom - f * self.plot_height(), f"{f:.0%}") for f in (0, 0.5, 1)]
+        last = float("inf")
+        for y, label in marks:
+            p.setPen(themes.c("grid"))
+            p.drawLine(QPointF(self.left, y), QPointF(self.width() - RIGHT, y))
+            if last - y >= self.fontMetrics().height() * 0.8:      # skip labels that would overlap
+                p.setPen(themes.c("text"))
+                p.drawText(QRectF(0, y - 10, self.left - 8, 20), Qt.AlignRight | Qt.AlignVCenter, label)
+                last = y
+        if single:
+            p.setPen(themes.c("text"))
             p.drawText(8, int(self.height() / 2 - 16),
-                       p.fontMetrics().elidedText(param.label, Qt.ElideRight, 80))
+                       p.fontMetrics().elidedText(param.label, Qt.ElideRight, self.left - 50))
         for x, y, text, color, style in self.legend():
             p.setPen(QPen(color, 3, style))
             p.drawLine(QPointF(x, y), QPointF(x + 22, y))
-            p.setPen(TEXT)
+            p.setPen(themes.c("text"))
             p.drawText(QPointF(x + 28, y + 4), text)
+        p.setClipRect(QRectF(self.left - 8, 0, self.span() + 16, self.height()))
+        self.draw_mark(p)
         for layer, q, color in curves:
             track = layer.track(q)
             path = QPainterPath()
-            for x in range(LEFT, LEFT + self.span() + 1, 2):
+            for x in range(self.left, self.left + self.span() + 1, 2):
                 t = layer.local_time(self.raw_t(x))
                 pt = QPointF(x, self.y_of(q.clamp(track.eval(track.local(t))), q))
-                path.moveTo(pt) if x == LEFT else path.lineTo(pt)
+                path.moveTo(pt) if x == self.left else path.lineTo(pt)
             p.setPen(QPen(color, 3 if layer is doc.layer else 2, self.style_of(q)))
             p.setBrush(Qt.NoBrush)
             p.drawPath(path)
         for layer, q, color in curves:
             for k in layer.track(q).keys:
-                if k.t <= doc.project.duration + 1e-6:
+                if k.t <= doc.project.duration + 1e-6 and self.visible(k.t):
                     selected = keyops.is_selected(doc, k)
-                    diamond(p, self.point(q, k), QColor(255, 255, 255) if selected else
-                            (KEY if single and len(doc.selected) == 1 else color), 6)
+                    diamond(p, self.point(q, k), themes.c("key_selected") if selected else
+                            (themes.c("keyframe") if single and len(doc.selected) == 1 else color),
+                            6, k is self.hover)
         for layer, q, key, side in self.handles():
             end = self.handle_pos(layer, q, key, side)
-            p.setPen(QPen(TEXT, 1))
+            p.setPen(QPen(themes.c("text"), 1))
             p.drawLine(self.point(q, key), end)
-            p.setBrush(TEXT)
+            p.setBrush(themes.c("text"))
             p.drawEllipse(end, 3.5, 3.5)
         if not any(layer.track(q).animated for layer, q, _ in curves):
-            p.setPen(TEXT)
-            p.drawText(LEFT + 8, self.height() - 20, "Not animated. Double-click to add a keyframe.")
+            p.setPen(themes.c("muted"))
+            p.drawText(self.left + 8, self.height() - 20, "Not animated. Double-click to add a keyframe.")
         if self.drag and self.drag[0] == "box":
-            p.setPen(QPen(ACCENT, 1))
-            p.setBrush(QColor(76, 141, 255, 40))
+            p.setPen(QPen(themes.c("accent"), 1))
+            fill = themes.c("accent")
+            fill.setAlpha(40)
+            p.setBrush(fill)
             p.drawRect(QRectF(self.drag[1], self.drag[2]).normalized())
         self.draw_playhead(p)
 
@@ -166,6 +189,8 @@ class CurveEditor(TimeView):
 
     def mousePressEvent(self, e):
         doc, pos = self.doc, e.position()
+        if self.common_press(e):
+            return
         if e.button() != Qt.LeftButton or not doc.param:
             return
         toggle = bool(e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
@@ -200,7 +225,17 @@ class CurveEditor(TimeView):
         doc.commit()
 
     def mouseMoveEvent(self, e):
+        if self.common_move(e):
+            return
         if not self.drag:
+            item = self.key_near(e.position())[0] if self.doc.param else None
+            cursor = Qt.PointingHandCursor if item else Qt.ArrowCursor
+            if not item and self.doc.param:
+                if any((self.handle_pos(*h) - e.position()).manhattanLength() < 10 for h in self.handles()):
+                    cursor = Qt.PointingHandCursor
+                elif abs(e.position().x() - self.x_of(self.doc.time)) < 5:
+                    cursor = Qt.SizeHorCursor
+            self.set_hover(item, cursor)
             return
         pos, doc, kind = e.position(), self.doc, self.drag[0]
         if kind == "scrub":

@@ -1,0 +1,41 @@
+{
+ "text_size": 12,
+ "theme": "Dark",
+ "hotkey_scheme": "Default",
+ "hotkey_schemes": {},
+ "favorites": [
+  {
+   "group": "",
+   "effects": [
+    "color_shift",
+    "water_ripple"
+   ]
+  },
+  {
+   "group": "Light",
+   "effects": [
+    "vignette"
+   ]
+  },
+  {
+   "group": "Retro",
+   "effects": [
+    "glitch",
+    "film_grain",
+    "scanlines",
+    "emboss"
+   ]
+  },
+  {
+   "group": "Weather",
+   "effects": [
+    "snow",
+    "rain",
+    "fog",
+    "fireflies",
+    "emboss"
+   ]
+  }
+ ],
+ "templates": []
+}

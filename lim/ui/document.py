@@ -24,6 +24,8 @@ class Document(QObject):
         self.keys = []                 # selected keyframes: (layer, property id, key)
         self.interacting = False       # True while dragging: undo is recorded on release
         self.scrubbing = False         # True while the playhead is held
+        self.view_start, self.view_length = 0.0, None   # visible part of the timeline
+        self.mark = None               # (start, end) section marked for looping
         self._clock = QElapsedTimer()
         self._clock.start()
         self.reset_history()
@@ -110,6 +112,31 @@ class Document(QObject):
 
     def clear_params(self):
         self.param_ids, self.keys = [], []
+        self.changed.emit()
+
+    # -- visible part of the timeline ----------------------------------------
+    def view(self):
+        total = self.project.duration
+        length = min(total, self.view_length or total)
+        return max(0.0, min(self.view_start, total - length)), length
+
+    def zoom(self, factor, at=None):
+        """factor > 1 zooms in, keeping time `at` where it is."""
+        start, length = self.view()
+        at = self.time if at is None else at
+        new = min(self.project.duration, max(10 / self.project.fps, length / factor))
+        self.view_length = None if new >= self.project.duration - 1e-9 else new
+        self.view_start = at - (at - start) * new / length
+        self.view_start = self.view()[0]
+        self.changed.emit()
+
+    def pan(self, dt):
+        self.view_start = self.view()[0] + dt
+        self.view_start = self.view()[0]
+        self.changed.emit()
+
+    def zoom_fit(self):
+        self.view_start, self.view_length = 0.0, None
         self.changed.emit()
 
     # -- time and values ---------------------------------------------------

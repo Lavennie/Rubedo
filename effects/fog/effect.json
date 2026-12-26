@@ -1,0 +1,33 @@
+{
+  "name": "Drifting Fog",
+  "category": "Particles",
+  "icon": "🌫",
+  "toolbar": true,
+  "order": 84,
+  "params": [
+    {
+      "id": "density",
+      "label": "Density",
+      "min": 0,
+      "max": 1,
+      "default": 0.45,
+      "step": 0.01
+    },
+    {
+      "id": "speed",
+      "label": "Speed",
+      "min": -1,
+      "max": 1,
+      "default": 0.04,
+      "step": 0.01
+    },
+    {
+      "id": "height",
+      "label": "Starts at height",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01
+    }
+  ]
+}

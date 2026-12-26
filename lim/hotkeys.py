@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtGui import QKeySequence
 
 DEFAULTS = {
-    "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "export": "Ctrl+E",
+    "new": "Ctrl+N", "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "export": "Ctrl+E",
     "quit": "Ctrl+Q",
     "undo": "Ctrl+Z", "redo": ["Ctrl+Y", "Ctrl+Shift+Z"],
     "delete": "Delete",
@@ -22,30 +22,18 @@ DEFAULTS = {
     "play": "Space", "previous_frame": ",", "next_frame": ".", "go_to_start": "Home",
     "go_to_end": "End",
     "open_effects_folder": "", "reload_effects": "F5",
-    "open_hotkeys_file": "", "reload_hotkeys": "Shift+F5",
+    "settings": "Ctrl+,",
+    "zoom_in": "Ctrl+=", "zoom_out": "Ctrl+-", "zoom_fit": "Ctrl+Shift+0",
+    "loop_mark": "Ctrl+L", "clear_mark": "Escape", "generate_curve": "Ctrl+G",
 }
 
 
-def load(path):
-    """Returns ({action: [keys]}, [warnings]). Missing file or entry means default."""
+def resolve(overrides):
+    """Returns ({action: [keys]}, [warnings]) for a scheme: Default plus its differences."""
     keys = {k: _as_list(v) for k, v in DEFAULTS.items()}
-    path, warnings, user = Path(path), [], {}
-    if path.is_file():
-        try:
-            user = json.loads(path.read_text(encoding="utf-8-sig"))
-            if not isinstance(user, dict):
-                raise ValueError("it must contain { \"action\": \"key\" } pairs")
-        except (ValueError, OSError) as e:
-            return keys, [f"{path.name} could not be read, using defaults: {e}"]
-    if "delete" not in user:       # a shortcut file from the previous version
-        for old, key in (("delete_keyframes", "Delete"), ("remove_effect", "Shift+Delete")):
-            if user.get(old) == key:
-                del user[old]
-    for action, value in user.items():
-        if action.startswith("_"):
-            continue
-        if action not in DEFAULTS and not action.startswith("effect."):
-            warnings.append(f"Unknown action '{action}'")
+    warnings = []
+    for action, value in overrides.items():
+        if action.startswith("_") or action not in DEFAULTS and not action.startswith("effect."):
             continue
         wanted = _as_list(value)
         if all(isinstance(k, str) and _valid(k) for k in wanted):
@@ -60,6 +48,18 @@ def load(path):
                 warnings.append(f"'{text}' is set for both '{used[text]}' and '{action}'")
             used[text] = action
     return keys, warnings
+
+
+def read_old_file(path):
+    """Changes a user made in the hotkeys.json of an earlier version."""
+    try:
+        user = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        old_defaults = {"delete_keyframes": "Delete", "remove_effect": "Shift+Delete"}
+        return {k: v for k, v in user.items()
+                if not k.startswith("_") and v != DEFAULTS.get(k, "") and v != old_defaults.get(k)
+                and k not in ("open_hotkeys_file", "reload_hotkeys")}
+    except (OSError, ValueError, AttributeError):
+        return {}
 
 
 def _as_list(value):

@@ -1,0 +1,41 @@
+{
+  "name": "CRT Scanlines",
+  "category": "Retro",
+  "icon": "📺",
+  "toolbar": true,
+  "order": 71,
+  "params": [
+    {
+      "id": "spacing",
+      "label": "Line spacing (px)",
+      "min": 2,
+      "max": 30,
+      "default": 5,
+      "step": 1
+    },
+    {
+      "id": "darkness",
+      "label": "Darkness",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "step": 0.01
+    },
+    {
+      "id": "roll",
+      "label": "Roll (lines/s)",
+      "min": -20,
+      "max": 20,
+      "default": 3,
+      "step": 0.5
+    },
+    {
+      "id": "curve",
+      "label": "Screen curve",
+      "min": 0,
+      "max": 0.4,
+      "default": 0.08,
+      "step": 0.01
+    }
+  ]
+}
