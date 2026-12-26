@@ -1,0 +1,12 @@
+{
+ "name": "Fade through colour",
+ "order": 20,
+ "params": [
+  {
+   "id": "white",
+   "label": "Through white",
+   "type": "bool",
+   "default": 0
+  }
+ ]
+}

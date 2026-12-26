@@ -11,6 +11,7 @@ class Document(QObject):
     structure = Signal()      # layers or layer selection changed: rebuild panels
     time_changed = Signal()
     history_changed = Signal()
+    fixed_rows = ("active", MASK)     # timeline rows besides the properties
 
     def __init__(self, effects):
         super().__init__()
@@ -26,6 +27,7 @@ class Document(QObject):
         self.scrubbing = False         # True while the playhead is held
         self.view_start, self.view_length = 0.0, None   # visible part of the timeline
         self.mark = None               # (start, end) section marked for looping
+        self.clip_sel = []             # ids of the clips selected in the video editor
         self._clock = QElapsedTimer()
         self._clock.start()
         self.reset_history()
@@ -229,6 +231,8 @@ class Document(QObject):
             self._merge = (None, 0)
             self.keys = []
             self.time = min(self.time, self.project.duration)
+            known = {c.uid for c in self.project.timeline.clips()} if self.project.timeline else set()
+            self.clip_sel = [u for u in self.clip_sel if u in known]
             self.select(self.layer_index, self.selected)
             self.time_changed.emit()
             self.history_changed.emit()
@@ -251,6 +255,12 @@ class Document(QObject):
 
 
 def _same(a, b):
-    return (a[0], a[1], len(a[2])) == (b[0], b[1], len(b[2])) and all(
+    return _same_timeline(a[3], b[3]) and (a[0], a[1], len(a[2])) == (b[0], b[1], len(b[2])) and all(
         x[0] == y[0] and len(x[1]) == len(y[1]) and all(m is n for m, n in zip(x[1], y[1]))
         for x, y in zip(a[2], b[2]))
+
+
+def _same_timeline(a, b):
+    if a is None or b is None:
+        return a is b
+    return a[0] == b[0] and len(a[1]) == len(b[1]) and all(x is y for x, y in zip(a[1], b[1]))

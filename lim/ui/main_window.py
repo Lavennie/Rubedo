@@ -1,4 +1,6 @@
 """Main window: menus, toolbar, playback, files and export."""
+import shutil
+import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
@@ -6,11 +8,13 @@ from PySide6.QtGui import QAction, QKeySequence, QIcon, QImageReader, QDesktopSe
 from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
                                QProgressDialog, QCheckBox, QWidget, QMenu, QToolButton, QScrollBar,
-                               QVBoxLayout)
+                               QVBoxLayout, QHBoxLayout, QStackedWidget, QButtonGroup)
 
 from .. import export as exporter
 from .. import hotkeys, themes
 from ..audio import AudioPlayer
+from ..edit import sound, transitions as transition_plugins
+from ..edit.model import AUDIO_EXT
 from ..store import Settings
 from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
@@ -20,6 +24,8 @@ from . import keyops
 from .canvas import Canvas
 from .curve_editor import CurveEditor
 from .document import Document
+from .edit_dialogs import ProjectDialog, run_busy
+from .editor_page import EditorPage
 from .layer_list import LayerPanel
 from .panels import PropertyPanel
 from .settings_dialog import SettingsDialog, CurveDialog
@@ -74,6 +80,11 @@ class MainWindow(QMainWindow):
         if self.settings.warning:
             key_warnings.insert(0, self.settings.warning)
         effects, errors = discover(self.effects_dir)
+        self.transitions, transition_errors = transition_plugins.discover()
+        errors += transition_errors
+        self.mode = "effects"
+        self._sound = (None, None)         # (signature, wav file) of the preview sound
+        self._sound_dir = None
         self.doc = Document(effects)
         self.renderer = Renderer(effects)
         self.canvas = Canvas(self.doc, self.renderer)
@@ -115,7 +126,11 @@ class MainWindow(QMainWindow):
         page = QVBoxLayout(self.effects_page)
         page.setContentsMargins(4, 4, 4, 4)
         page.addWidget(main)
-        self.setCentralWidget(self.effects_page)
+        self.editor = EditorPage(self)
+        self.pages = QStackedWidget()
+        self.pages.addWidget(self.effects_page)
+        self.pages.addWidget(self.editor)
+        self.setCentralWidget(self.pages)
         for view in (self.sheet, self.curve):
             view.setFocusPolicy(Qt.ClickFocus)
 
@@ -133,12 +148,12 @@ class MainWindow(QMainWindow):
         self._build_actions()
         self._build_effect_menu()
         self.build_favorites()
+        self._build_mode_buttons()
         self.layers.add_menu_builder = self.fill_add_menu
         self.doc.changed.connect(self.update_scrollbar)
         self.doc.structure.connect(self.update_scrollbar)
         self.update_scrollbar()
-        self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
-        self.layers.menu_actions = self.actions_by_id
+        self.share_actions()
         self.canvas.file_dropped.connect(self.open_path)
         self.canvas.paint_toggled.connect(self.update_state)
         self.canvas.errors_changed.connect(
@@ -151,6 +166,80 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, lambda: self.show_plugin_errors(errors))
         if key_warnings:
             QTimer.singleShot(0, lambda: self.show_key_warnings(key_warnings))
+
+    # -- the two tabs -------------------------------------------------------------
+    def share_actions(self):
+        for view in (self.sheet, self.curve, self.layers, self.editor.sheet, self.editor.curve):
+            view.menu_actions = self.actions_by_id
+
+    def _build_mode_buttons(self):
+        holder = self.mode_holder = QWidget(self.menuBar())
+        row = QHBoxLayout(holder)
+        row.setContentsMargins(0, 0, 6, 0)
+        row.setSpacing(2)
+        group = QButtonGroup(holder)
+        self.mode_buttons = {}
+        for mode, text in (("edit", "Video editing"), ("effects", "Post processing")):
+            button = QToolButton()
+            button.setText(text)
+            button.setCheckable(True)
+            button.setFocusPolicy(Qt.NoFocus)
+            button.clicked.connect(lambda _=False, m=mode: self.set_mode(m))
+            group.addButton(button)
+            row.addWidget(button)
+            self.mode_buttons[mode] = button
+        self.mode_buttons[self.mode].setChecked(True)
+        self.menuBar().setCornerWidget(holder, Qt.TopRightCorner)
+
+    def set_mode(self, mode):
+        self.doc.end_interaction()
+        if mode == "edit" and self.canvas.painting and self.props.paint:
+            self.props.paint.setChecked(False)
+        self.mode = mode
+        self.area = "other"
+        self.mode_buttons[mode].setChecked(True)
+        self.pages.setCurrentWidget(self.editor if mode == "edit" else self.effects_page)
+        self.doc.mark = None
+        self.doc.changed.emit()
+        self.update_state()
+        if mode == "edit":
+            self.editor.refresh()
+
+    def key_doc(self):
+        """Whose keyframes the keyframe commands act on."""
+        return self.editor.clip_doc if self.mode == "edit" else self.doc
+
+    def new_project(self):
+        if not self.confirm_discard():
+            return
+        dialog = ProjectDialog(self, self.settings)
+        if dialog.exec():
+            sound.forget()
+            v = dialog.values()
+            self.set_project(Project.new(v["width"], v["height"], v["fps"], v["background"],
+                                         self.transitions))
+            self.set_mode("edit")
+
+    def set_project(self, project, path=None):
+        self.stop()
+        doc = self.doc
+        doc.project, doc.path, doc.time = project, path, 0.0
+        doc.view_start, doc.view_length, doc.mark, doc.clip_sel = 0.0, None, None, []
+        self.audio.forget()
+        self._sound = (None, None)
+        self.editor.timeline.peaks.clear()
+        doc.reset_history()
+        self.canvas.fit()
+        self.editor.canvas.fit()
+        doc.select(0 if project.layers else -1)
+        doc.time_changed.emit()
+        self.editor.timeline.vscroll = 0
+        self.editor.timeline.fit()
+        self.update_state()
+
+    @property
+    def playing(self):
+        return self.timer.isActive()
 
     # -- settings ----------------------------------------------------------------
     def scheme(self):
@@ -176,12 +265,16 @@ class MainWindow(QMainWindow):
         for action_id, a in self.actions_by_id.items():
             a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
         self.build_favorites()
+        self.update_state()
         self.sheet.on_change()
+        self.editor.sheet.on_change()
+        self.editor.panel.rebuild()
         self.doc.select(self.doc.layer_index, self.doc.selected)
         for w in self.findChildren(QWidget):
             w.update()
         if self.doc.project.source is not None:
             self.canvas.refresh()
+            self.editor.canvas.refresh()
         if warnings:
             self.show_key_warnings(warnings)
 
@@ -253,32 +346,59 @@ class MainWindow(QMainWindow):
         self.doc.changed.emit()
 
     def clear_mark(self):
-        self.doc.mark = None
-        self.doc.changed.emit()
+        for doc in (self.editor.clip_doc, self.doc):
+            doc.mark = None
+            doc.changed.emit()
+
+    def zoom_timeline(self, factor):
+        if self.mode == "edit":
+            self.editor.timeline.zoom(factor)
+        else:
+            self.doc.zoom(factor)
+
+    def show_all(self):
+        if self.mode == "edit":
+            self.editor.timeline.fit()
+        else:
+            self.doc.zoom_fit()
 
     def generate_curve(self):
-        if not self.doc.params():
+        doc = self.key_doc()
+        if not doc.params():
             self.statusBar().showMessage("Select a property first", 4000)
             return
-        start, end = self.doc.mark or (0, self.doc.project.duration)
+        start, end = doc.mark or (0, doc.project.duration)
         dialog = CurveDialog(self, start, end, keyops.SHAPES)
         if dialog.exec() == QDialog.Accepted:
-            keyops.generate(self.doc, *dialog.values())
+            keyops.generate(doc, *dialog.values())
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.MouseButtonPress and isinstance(obj, QWidget):
-            for area, parts in (("effects", (self.layers,)), ("keys", (self.sheet, self.curve)),
-                                ("other", (self.canvas, self.props))):
+            for area, parts in (("effects", (self.layers,)),
+                                ("keys", (self.sheet, self.curve, self.editor.sheet, self.editor.curve)),
+                                ("other", (self.canvas, self.props, self.editor.canvas,
+                                           self.editor.panel, self.editor.timeline))):
                 if any(obj is part or part.isAncestorOf(obj) for part in parts):
                     self.area = area
         return False
 
     def delete_in_area(self):
         """Delete removes effects in the effect list, and keyframes anywhere else."""
-        if self.area == "effects":
+        if self.mode == "edit":
+            if self.area == "keys" and self.editor.clip_doc.keys:
+                keyops.delete(self.editor.clip_doc)
+            elif self.area != "keys":
+                self.editor.delete()
+        elif self.area == "effects":
             self.layers.remove()
         else:
             keyops.delete(self.doc)
+
+    def duplicate(self):
+        if self.mode == "edit":
+            self.editor.duplicate()
+        else:
+            self.layers.duplicate()
 
     # -- menus and shortcuts ---------------------------------------------------
     def action(self, menu, action_id, text, fn, toolbar=False):
@@ -298,6 +418,7 @@ class MainWindow(QMainWindow):
         self.toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         bar = self.menuBar()
         f = bar.addMenu("&File")
+        act(f, "new", "New project…", self.new_project, True)
         act(f, "open", "Open image / video / project…", self.open_dialog, True)
         act(f, "save", "Save project", self.save, True)
         act(f, "save_as", "Save project as…", lambda: self.save(True))
@@ -314,10 +435,10 @@ class MainWindow(QMainWindow):
         k = bar.addMenu("&Keyframes")
         act(k, "add_keyframe", "Add keyframe for selected properties",
             self.add_keyframe)
-        act(k, "delete_keyframes", "Delete selected keyframes", lambda: keyops.delete(doc))
+        act(k, "delete_keyframes", "Delete selected keyframes", lambda: keyops.delete(self.key_doc()))
         act(k, "select_all_keyframes", "Select all keyframes", self.select_all_keys)
-        act(k, "previous_keyframe", "Previous keyframe", lambda: keyops.jump(doc, -1))
-        act(k, "next_keyframe", "Next keyframe", lambda: keyops.jump(doc, 1))
+        act(k, "previous_keyframe", "Previous keyframe", lambda: keyops.jump(self.key_doc(), -1))
+        act(k, "next_keyframe", "Next keyframe", lambda: keyops.jump(self.key_doc(), 1))
         k.addSeparator()
         for prefix, title, sides in (("both", "Curve: both sides", ("left", "right")),
                                      ("left", "Curve: left side", ("left",)),
@@ -326,7 +447,24 @@ class MainWindow(QMainWindow):
             for mode, name in (("smooth", "Smooth"), ("linear", "Linear"),
                                ("hold", "Hold (step)"), ("free", "Free (drag handles)")):
                 act(sub, f"{prefix}_{mode}", name,
-                    lambda mode=mode, sides=sides: keyops.set_mode(doc, mode, sides))
+                    lambda mode=mode, sides=sides: keyops.set_mode(self.key_doc(), mode, sides))
+
+        ed = self.editor
+        t = bar.addMenu("&Timeline")
+        self.edit_actions = [
+            act(t, "add_media", "Add media…", ed.add_dialog, True),
+            act(t, "add_text", "Add text", ed.add_text, True),
+            act(t, "split", "Split at playhead", ed.split, True),
+            act(t, "join", "Join clips", ed.join, True),
+            act(t, "import_lyrics", "Import lyrics…", ed.import_lyrics, True),
+            act(t, "project_settings", "Project settings…", ed.project_settings, True)]
+        t.addSeparator()
+        for kind, name in (("video", "Add video track"), ("audio", "Add audio track"),
+                           ("lyrics", "Add lyrics track")):
+            a = QAction(name, self)
+            a.triggered.connect(lambda _=False, k=kind: ed.add_track(k))
+            t.addAction(a)
+            self.edit_actions.append(a)
 
         m = bar.addMenu("&Mask")
         self.a_paint = act(m, "paint_mask", "Paint mask", self.toggle_paint, True)
@@ -338,10 +476,12 @@ class MainWindow(QMainWindow):
 
         v = bar.addMenu("&View")
         act(v, "fit_view", "Fit picture", self.canvas.fit)
-        act(v, "zoom_in", "Zoom into timeline", lambda: doc.zoom(1.5))
-        act(v, "zoom_out", "Zoom out of timeline", lambda: doc.zoom(1 / 1.5))
-        act(v, "zoom_fit", "Show whole timeline", doc.zoom_fit)
-        act(k, "loop_mark", "Loop the marked section", lambda: keyops.loop_mark(doc, "properties"))
+        act(v, "zoom_in", "Zoom into timeline", lambda: self.zoom_timeline(1.5))
+        act(v, "zoom_out", "Zoom out of timeline", lambda: self.zoom_timeline(1 / 1.5))
+        act(v, "zoom_fit", "Show whole timeline", self.show_all)
+        act(v, "edit_mode", "Video editing", lambda: self.set_mode("edit"))
+        act(v, "effects_mode", "Post processing", lambda: self.set_mode("effects"))
+        act(k, "loop_mark", "Loop the marked section", lambda: keyops.loop_mark(self.key_doc(), "properties"))
         act(k, "clear_mark", "Clear the marked section", self.clear_mark)
         act(k, "generate_curve", "Generate curve…", self.generate_curve)
         self.toolbar.addSeparator()
@@ -379,14 +519,14 @@ class MainWindow(QMainWindow):
         else:
             self.layer_actions = [
                 self.action(menu, "rename_effect", "Rename", self.layers.rename),
-                self.action(menu, "duplicate_effect", "Duplicate", self.layers.duplicate),
+                self.action(menu, "duplicate_effect", "Duplicate", self.duplicate),
                 self.action(menu, "remove_effect", "Remove", self.layers.remove),
                 self.action(menu, "move_effect_up", "Move up", lambda: self.layers.move(-1)),
                 self.action(menu, "move_effect_down", "Move down", lambda: self.layers.move(1))]
         menu.addSeparator()
         for action_id, text, fn in (
                 ("open_effects_folder", "Open effects folder", self.open_effects_folder),
-                ("reload_effects", "Reload effects", self.reload_effects)):
+                ("reload_effects", "Reload effects and transitions", self.reload_effects)):
             existing = self.actions_by_id.get(action_id)
             if existing:
                 menu.addAction(existing)
@@ -407,11 +547,15 @@ class MainWindow(QMainWindow):
             a.setShortcuts([])
             a.deleteLater()
         self.menuBar().removeAction(self.effect_menu.menuAction())
+        found, more = transition_plugins.discover()
+        self.transitions.clear()          # shared with the editor and the compositor
+        self.transitions.update(found)
+        errors += more
+        self.editor.panel.rebuild()
         self.doc.effects = self.renderer.effects = effects
         self._build_effect_menu()
         self.build_favorites()
-        self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
-        self.layers.menu_actions = self.actions_by_id
+        self.share_actions()
         self.doc.select(self.doc.layer_index, self.doc.selected)
         self.update_state()
         if errors:
@@ -424,12 +568,23 @@ class MainWindow(QMainWindow):
 
     def update_state(self):
         has = self.doc.project.source is not None
-        for a in (*(self.actions_by_id[i] for i in ("save", "save_as", "export", "play")),
-                  *self.effect_actions):
-            a.setEnabled(has)
+        editing = self.mode == "edit"
+        for i in ("save", "save_as", "export", "play"):
+            self.actions_by_id[i].setEnabled(has)
         if not hasattr(self, "a_paint"):
             return
-        self.a_paint.setEnabled(self.doc.effect is not None)
+        for a in self.effect_actions:
+            a.setEnabled(has and not editing)
+        for i in ("rename_effect", "remove_effect", "move_effect_up", "move_effect_down", "eraser",
+                  "smaller_brush", "larger_brush", "mask_keyframe", "fit_view"):
+            self.actions_by_id[i].setEnabled(not editing)
+        for a in self.edit_actions:
+            a.setEnabled(editing)
+            a.setVisible(editing)
+        self.a_paint.setVisible(not editing)
+        for a in getattr(self, "favorite_actions", []):
+            a.setVisible(not editing)
+        self.a_paint.setEnabled(not editing and self.doc.effect is not None)
         self.a_paint.setChecked(self.canvas.painting)
         self.actions_by_id["undo"].setEnabled(self.doc.can_undo)
         self.actions_by_id["redo"].setEnabled(self.doc.can_redo)
@@ -439,7 +594,7 @@ class MainWindow(QMainWindow):
     # -- actions -----------------------------------------------------------
     def add_effect(self, effect_id):
         doc = self.doc
-        if doc.project.source is None:
+        if doc.project.source is None or self.mode == "edit":
             return
         effect = doc.effects[effect_id]
         count = sum(l.effect_id == effect_id for l in doc.project.layers)
@@ -454,12 +609,13 @@ class MainWindow(QMainWindow):
 
     def add_keyframe(self):
         self.area = "keys"
-        keyops.add_at_playhead(self.doc)
+        keyops.add_at_playhead(self.key_doc())
 
     def select_all_keys(self):
         self.area = "keys"
-        self.doc.keys = keyops.all_keys(self.doc)
-        self.doc.changed.emit()
+        doc = self.key_doc()
+        doc.keys = keyops.all_keys(doc)
+        doc.changed.emit()
 
     def add_mask_key(self):
         if self.props.paint:
@@ -486,11 +642,12 @@ class MainWindow(QMainWindow):
         elif self.doc.project.source is not None:
             if self.doc.time >= self.doc.project.duration - 1 / self.doc.project.fps:
                 self.doc.set_time(0)
+            path = self.audio_source()       # may take a moment the first time
             self.play_from = self.doc.time
             self.clock.start()
             self.timer.start()
             self.a_play.setText("Pause")
-            self.audio.play(self.audio_source(), self.doc.time)
+            self.audio.play(path, self.doc.time)
 
     def stop(self):
         self.timer.stop()
@@ -515,8 +672,25 @@ class MainWindow(QMainWindow):
             self.clock.restart()
 
     def audio_source(self):
-        source = self.doc.project.source
-        return source.path if source is not None else None
+        """A wav of the timeline's sound, mixed again only when something audible changed."""
+        project = self.doc.project
+        if project.timeline is None:
+            return None
+        signature = sound.signature(project.timeline, project.duration)
+        if signature != self._sound[0]:
+            self.audio.forget()
+            path = None
+            try:
+                mixed = run_busy(self, "Preparing the sound…", project.sound)
+                if mixed is not None:
+                    if self._sound_dir is None:
+                        self._sound_dir = tempfile.mkdtemp(prefix="liveimagemaker-")
+                    path = str(Path(self._sound_dir) / f"preview{abs(hash(signature))}.wav")
+                    sound.write_wav(path, mixed)
+            except (OSError, MemoryError) as e:
+                self.statusBar().showMessage(f"No sound in the preview: {e}", 6000)
+            self._sound = (signature, path)
+        return self._sound[1]
 
     def step_frame(self, d):
         self.stop()
@@ -532,7 +706,7 @@ class MainWindow(QMainWindow):
         return r == QMessageBox.Discard
 
     def open_dialog(self):
-        media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT)
+        media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT + AUDIO_EXT)
         path, _ = QFileDialog.getOpenFileName(
             self, "Open", "", f"Images, videos and projects (*.limproj {media});;All files (*)")
         if path:
@@ -543,29 +717,21 @@ class MainWindow(QMainWindow):
         return QFileDialog.getOpenFileName(self, "Locate video", "", "All files (*)")[0]
 
     def open_path(self, path):
+        """Opens a project, or starts one from a single picture, video or sound."""
         if not self.confirm_discard():
             return
         self.stop()
+        sound.forget()
         try:
             if path.lower().endswith(".limproj"):
-                project, saved_path = Project.load(path, self.locate_video), path
+                project = Project.load(path, self.locate_video, self.transitions)
+                saved_path = path
             else:
-                project, saved_path = Project(), None
-                project.source = open_source(path)
-                if project.source.path:      # a video sets the length and frame rate
-                    project.duration = project.source.duration
-                    project.fps = max(1, min(120, round(project.source.fps)))
+                project, saved_path = Project.from_media(path, self.transitions), None
         except Exception as e:
             QMessageBox.critical(self, "Could not open", f"{path}\n\n{e}")
             return
-        doc = self.doc
-        doc.project, doc.path, doc.time = project, saved_path, 0.0
-        doc.view_start, doc.view_length, doc.mark = 0.0, None, None
-        self.audio.forget()
-        doc.reset_history()
-        self.canvas.fit()
-        doc.select(0 if project.layers else -1)
-        doc.time_changed.emit()
+        self.set_project(project, saved_path)
 
     def save(self, ask=False):
         if self.doc.project.source is None:
@@ -608,12 +774,13 @@ class MainWindow(QMainWindow):
         form.addRow("Format", fmt)
         form.addRow("Quality", quality)
         form.addRow("Size", size)
-        sound = QCheckBox("Keep the video's sound")
-        sound.setChecked(True)
-        if self.doc.project.source.path:
+        with_sound = QCheckBox("Include sound")
+        with_sound.setChecked(True)
+        timeline = self.doc.project.timeline
+        if timeline and sound.audible(timeline):
             fmt.currentTextChanged.connect(
-                lambda t: sound.setEnabled(exporter.FORMATS[t][0] in exporter.AUDIO))
-            form.addRow(sound)
+                lambda t: with_sound.setEnabled(exporter.FORMATS[t][0] in exporter.AUDIO))
+            form.addRow(with_sound)
         form.addRow(buttons)
         if dialog.exec() != QDialog.Accepted:
             return
@@ -628,7 +795,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Folder not empty", f"Choose another name:\n{folder}")
             return
         self.start_export(path, fmt.currentText(), quality.currentText(), size.currentData(),
-                          sound.isChecked())
+                          with_sound.isChecked())
 
     def start_export(self, path, fmt, quality, percent, audio=True):
         try:
@@ -667,8 +834,11 @@ class MainWindow(QMainWindow):
                 self.export_thread.stop = True
                 self.export_thread.wait()
             self.audio.forget()
-            QApplication.instance().removeEventFilter(self)
-            QApplication.instance().removeEventFilter(self.props.guard)
+            if self._sound_dir:
+                shutil.rmtree(self._sound_dir, ignore_errors=True)
+                self._sound_dir, self._sound = None, (None, None)
+            for f in (self, self.props.guard, self.editor.panel.guard):
+                QApplication.instance().removeEventFilter(f)
             e.accept()
         else:
             e.ignore()

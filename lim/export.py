@@ -7,6 +7,8 @@ from pathlib import Path
 import cv2
 import imageio_ffmpeg
 
+from .edit import sound
+
 FORMATS = {
     "MP4 (H.264)": (".mp4", ["-c:v", "libx264", "-preset", "medium", "-crf", "{crf}",
                              "-pix_fmt", "yuv420p", "-movflags", "+faststart"]),
@@ -69,16 +71,26 @@ def export(project, renderer, path, fmt, quality="High", percent=100,
         return folder
 
     path = path.with_suffix(ext)
-    source = project.source.path
-    if source and path.exists() and os.path.samefile(path, source):
-        raise ValueError("Choose another name: this would overwrite the source video.")
+    sources = [project.source.path] if project.source.path else []
+    if project.timeline:
+        sources = [c.path for c in project.timeline.clips() if c.path and os.path.isfile(c.path)]
+    if path.exists() and any(os.path.samefile(path, s) for s in sources):
+        raise ValueError("Choose another name: this would overwrite one of the source files.")
     fd, tmp = tempfile.mkstemp(suffix=ext, dir=path.parent)
     os.close(fd)
     args = [a.format(crf=QUALITY[quality]) for a in args]
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
            "-r", str(project.fps), "-i", "-"]
-    if audio and project.source.path and ext in AUDIO:
+    wav = None
+    mixed = project.sound() if audio and ext in AUDIO else None
+    if mixed is not None:
+        handle, wav = tempfile.mkstemp(suffix=".wav")
+        os.close(handle)
+        sound.write_wav(wav, mixed)
+        cmd += ["-i", wav, "-map", "0:v:0", "-map", "1:a:0", "-c:a", AUDIO[ext],
+                "-t", f"{total / project.fps:.6f}"]
+    elif audio and not project.timeline and project.source.path and ext in AUDIO:
         # "?" = only if the source video has sound
         cmd += ["-i", project.source.path, "-map", "0:v:0", "-map", "1:a:0?",
                 "-c:a", AUDIO[ext], "-t", f"{total / project.fps:.6f}"]
@@ -111,5 +123,7 @@ def export(project, renderer, path, fmt, quality="High", percent=100,
             except OSError:
                 pass
         log.close()
+        if wav and os.path.exists(wav):
+            os.remove(wav)
         if os.path.exists(tmp):
             os.remove(tmp)

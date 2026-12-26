@@ -23,6 +23,8 @@ DEFAULTS = {
     "go_to_end": "End",
     "open_effects_folder": "", "reload_effects": "F5",
     "settings": "Ctrl+,",
+    "split": "S", "join": "Ctrl+J", "add_media": "Ctrl+I", "add_text": "T",
+    "import_lyrics": "", "project_settings": "", "edit_mode": "Alt+1", "effects_mode": "Alt+2",
     "zoom_in": "Ctrl+=", "zoom_out": "Ctrl+-", "zoom_fit": "Ctrl+Shift+0",
     "loop_mark": "Ctrl+L", "clear_mark": "Escape", "generate_curve": "Ctrl+G",
 }

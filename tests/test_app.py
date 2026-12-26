@@ -193,7 +193,7 @@ class Core(unittest.TestCase):
             path = os.path.join(d, "čšž.limproj")
             self.project.save(path)
             loaded = Project.load(path)
-        np.testing.assert_array_equal(loaded.source.image, self.project.source.image)
+        np.testing.assert_array_equal(loaded.timeline.clips()[0].image, self.project.source.image)
         for a, b in zip(loaded.layers[0].masks(), layer.masks()):
             np.testing.assert_array_equal(a, b)
         self.assertEqual(loaded.layers[0].to_dict(), layer.to_dict())
@@ -235,7 +235,7 @@ class Core(unittest.TestCase):
                                           os.path.join(d, "out" + ext), fmt)
                     self.assertEqual("Audio:" in streams(out), sound and ext != ".gif", fmt)
                 project.save(os.path.join(d, "v.limproj"))
-                self.assertEqual(Project.load(os.path.join(d, "v.limproj")).source.count, 20)
+                self.assertEqual(Project.load(os.path.join(d, "v.limproj")).timeline.clips()[0].media_duration, 2.0)
 
     def test_hotkeys(self):
         keys, warnings = hotkeys.resolve({"play": "P", "open": "", "save": "Nonsense+++", "nope": "A"})

@@ -41,7 +41,7 @@ class Move:
         chosen = {id(item[2]) for item in self.items}
         lo, hi = -float("inf"), float("inf")
         for layer, pid, key, t0, _ in self.items:
-            lo = max(lo, -t0)
+            lo = max(lo, min(0.0, -t0))
             hi = min(hi, max(t0, doc.project.duration) - t0)
             keys = keys_of(layer, pid)
             i = next(n for n, k in enumerate(keys) if k is key)

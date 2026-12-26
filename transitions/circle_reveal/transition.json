@@ -1,0 +1,13 @@
+{
+ "name": "Circle reveal",
+ "order": 60,
+ "params": [
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0,
+   "max": 0.5,
+   "default": 0.05
+  }
+ ]
+}

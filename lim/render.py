@@ -51,7 +51,7 @@ class Renderer:
         size = size or project.size
         out = project.source.frame(t, size)
         scale = size[0] / project.size[0]
-        self.errors = {}
+        self.errors = dict(getattr(project.source, "errors", {}))   # missing files and such
         for layer in project.layers:
             if not layer.enabled or not layer.active_range(t):
                 continue

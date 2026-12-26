@@ -1,6 +1,7 @@
 # LiveImageMaker
 
-Turns a still image into a video using animated effects. Works on still images and videos.
+Makes videos from pictures, video and sound. It has two tabs (buttons at the top right):
+**Video editing** puts the material together, **Post processing** adds animated effects on top.
 
 ## Run
 Needs 64-bit Python 3.10 or newer (python.org).
@@ -10,7 +11,52 @@ Needs 64-bit Python 3.10 or newer (python.org).
 
 The app itself does not connect to the internet.
 
-## Use
+## Video editing (Alt+1)
+- **New project** (Ctrl+N): pick a template (YouTube HD, Shorts, TikTok, square, cinema...) or set the
+  size, frame rate and background yourself. "Save as template" keeps your own.
+- **Add media** (Ctrl+I) or drop files on the timeline: video, pictures, sound. **Add text** (T).
+- **Tracks:** video/pictures/text, audio and lyrics. Higher tracks are drawn on top. H hides,
+  M mutes. Right-click for track commands, double-click a name to rename.
+- **Edit:** drag clips to move them, drag their ends to trim. **Split** (S) cuts at the playhead.
+  **Join** (Ctrl+J) merges pieces of the same file, or closes the gap between different clips.
+  Ctrl+click selects several. Delete removes, Ctrl+D duplicates.
+- **Clip panel:** position, size, rotation, opacity, volume and speed. Each can be keyframed, with the
+  curves under the timeline (same controls as for effects). A constant speed change makes the clip
+  shorter or longer. Sound speeds up with it and changes pitch.
+- **Fades and transitions** are set on the clip. A transition blends from the clip that ends where
+  this one begins. Right-click a video to move its sound to an audio track.
+- **Zoom:** Ctrl+wheel. Shift+wheel or middle-drag pans. Shift+drag on the ruler marks a section.
+
+### Lyrics
+Use **Import lyrics** (.txt or .lrc), one sung line per line:
+
+```
+<Ana>
+First line
+<Bor>
+& sung at the same time as the line before
+Next line
+```
+
+`<Name>` switches the singer. Without names the singer is "Singer 1" (lines starting with `&` go to
+"Singer 2"). Each singer has a row, colour and height on screen, so lines may overlap.
+
+Timing methods:
+- **Follow the sound:** a rough guess from the energy in the voice range. It uses the audio tracks
+  (else the videos' sound). Mark the sung part first to leave out intro and outro, then fix by dragging.
+- **Spread evenly:** by line length.
+- **Time stamps** like `[01:12.50]` in the file are used exactly.
+- **Speech recognition** (optional, experimental, not tested): `pip install faster-whisper` into the
+  app's `.venv`. The first use downloads a model from the internet; after that it runs locally.
+
+### Add a transition
+Make `transitions/my_transition/` with `transition.json` (`name`, `order`, `params` like for effects)
+and `transition.py` with `apply(a, b, progress, p)`. `a` and `b` are the old and new picture as
+premultiplied RGBA uint8 arrays; return one of the same shape. F5 reloads.
+
+## Post processing (Alt+2)
+Effects apply to the whole edited video.
+
 1. Open an image, video or project (Ctrl+O, or drop it on the preview).
 2. Add effects from the favorite buttons, the **Effects** menu, **All effects**, or right-click the
    effect list. They apply top to bottom. Drag to reorder, F2 to rename.
@@ -45,8 +91,9 @@ move the playhead and paint the new shape. Each mask keyframe can shift or telep
 speed and path (Mask panel or right-click).
 
 ### Video input
-Length and frame rate follow the video. The preview plays its sound and export can keep it.
-Projects link to the video file rather than copying it.
+Opening a file makes the picture the size of that file, with its length and frame rate. The preview
+plays the sound and export can include it. Projects keep pictures inside the project file and link to
+video and sound files. Projects from earlier versions still open.
 
 ## Settings (Ctrl+,)
 - **General:** theme and text size.
@@ -90,4 +137,4 @@ def apply(image, p, ctx):
 ```
 
 ## Tests
-`python -m unittest discover tests`
+`python -m unittest discover tests` (run from the app folder)

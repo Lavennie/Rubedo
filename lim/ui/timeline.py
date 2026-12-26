@@ -133,7 +133,8 @@ class TimeView(QWidget):
         a = menu.addAction("Loop this part: selected properties",
                            lambda: keyops.loop_mark(self.doc, "properties"))
         a.setEnabled(bool(self.doc.params()))
-        menu.addAction("Loop this part: whole effect", lambda: keyops.loop_mark(self.doc, "effect"))
+        if self.doc.fixed_rows:
+            menu.addAction("Loop this part: whole effect", lambda: keyops.loop_mark(self.doc, "effect"))
         menu.addSeparator()
         self.add_menu_actions(menu, ["clear_mark"])
         menu.exec(pos)
@@ -219,7 +220,7 @@ class DopeSheet(TimeView):
     def rows(self):
         if not self.doc.effect:
             return []
-        return [ACTIVE, MASK] + [p.id for p in self.doc.common_params()]
+        return list(self.doc.fixed_rows) + [p.id for p in self.doc.common_params()]
 
     def on_change(self):
         self.setMinimumHeight(self.ruler + self.row_h * max(1, len(self.rows())) + 4)
@@ -275,7 +276,8 @@ class DopeSheet(TimeView):
         themes.paint_background(p, self.rect(), "timeline")
         if not doc.effect:
             p.setPen(themes.c("muted"))
-            p.drawText(self.rect(), Qt.AlignCenter, "Select an effect to see its timeline")
+            p.drawText(self.rect(), Qt.AlignCenter, "Select an effect to see its timeline"
+                       if self.doc.fixed_rows else "Select a clip to animate it")
             return
         left, ruler, row_h = self.left, self.ruler, self.row_h
         dur = doc.project.duration

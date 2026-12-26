@@ -1,0 +1,332 @@
+"""Right-hand panel of the video editor: what the selected clips are."""
+from PySide6.QtCore import Qt, QSignalBlocker
+from PySide6.QtGui import QColor, QFontDatabase
+from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QComboBox,
+                               QPushButton, QCheckBox, QPlainTextEdit, QColorDialog)
+
+from .. import themes
+from ..edit.model import FITS
+from .panels import Group, Body, ParamRow, WheelGuard
+from .widgets import spin, scrub_for
+
+FIT_NAMES = {"fit": "Fit inside the picture", "fill": "Fill the picture (crops)",
+             "stretch": "Stretch", "original": "Original size"}
+
+
+def color_button(get, set_):
+    button = QPushButton()
+
+    def show():
+        color = QColor(get())
+        button.setText(color.name())
+        button.setStyleSheet(f"background: {color.name()}; "
+                             f"color: {'#000' if color.lightness() > 128 else '#fff'};")
+
+    def pick():
+        color = QColorDialog.getColor(QColor(get()), button, "Colour", QColorDialog.ShowAlphaChannel)
+        if color.isValid():
+            set_(color.name(QColor.HexArgb if color.alpha() < 255 else QColor.HexRgb))
+            show()
+    button.clicked.connect(pick)
+    button.refresh = show
+    show()
+    return button
+
+
+class ClipPanel(QScrollArea):
+    def __init__(self, page):
+        super().__init__()
+        self.page, self.doc, self.clips_doc = page, page.doc, page.clip_doc
+        self.rows, self.refreshers = [], []
+        self.text_edit = None
+        self.whole_track = True
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.guard = WheelGuard(self)
+        self.clips_doc.structure.connect(self.rebuild)
+        self.clips_doc.changed.connect(self.refresh)
+        self.clips_doc.time_changed.connect(self.refresh)
+        self.rebuild()
+
+    def clips(self):
+        return self.clips_doc.selected_clips()
+
+    def rebuild(self):
+        self.doc.end_interaction()
+        self.rows, self.refreshers, self.text_edit = [], [], None
+        body = Body(self.clips_doc)
+        box = QVBoxLayout(body)
+        clips = self.clips()
+        if not clips:
+            self.canvas_group(box)
+        else:
+            if len(clips) > 1:
+                note = QLabel(f"{len(clips)} clips selected. Changes apply to all of them.")
+                note.setWordWrap(True)
+                box.addWidget(note)
+            if all(c.kind == "text" for c in clips):
+                self.text_group(box, clips)
+            self.clip_group(box, clips)
+            if self.clips_doc.common_params():
+                self.animation_group(box)
+            self.fade_group(box, clips)
+        box.addStretch()
+        scrolled = self.verticalScrollBar().value()
+        self.setWidget(body)
+        self.verticalScrollBar().setValue(scrolled)
+        self.setMinimumWidth(min(460, body.minimumSizeHint().width()
+                                 + self.verticalScrollBar().sizeHint().width() + 2))
+        self.refresh()
+
+    def refresh(self):
+        for row in self.rows:
+            row.refresh()
+        for fn in self.refreshers:
+            fn()
+
+    def change(self, fn, merge):
+        for clip in self.clips():
+            fn(clip)
+        self.page.done(merge)
+
+    # -- fields -------------------------------------------------------------------
+    def number(self, form, label, lo, hi, step, decimals, suffix, get, set_, merge):
+        widget = spin(lo, hi, 0, step, decimals, suffix)
+
+        def refresh():
+            values = [get(c) for c in self.clips()]
+            if not values:
+                return
+            with QSignalBlocker(widget):
+                widget.setValue(values[-1])
+                widget.set_mixed(max(values) - min(values) > 1e-4)
+        widget.valueChanged.connect(lambda v: self.change(lambda c: set_(c, v), (merge,)))
+        self.refreshers.append(refresh)
+        form.addRow(scrub_for(label, widget, self.doc, step / 5), widget)
+        return widget
+
+    def choice(self, form, label, options, get, set_, merge):
+        """options: [(value, name)]"""
+        widget = QComboBox()
+        for value, name in options:
+            widget.addItem(name, value)
+        widget.setPlaceholderText("multiple values")
+
+        def refresh():
+            values = {get(c) for c in self.clips()}
+            with QSignalBlocker(widget):
+                widget.setCurrentIndex(widget.findData(next(iter(values))) if len(values) == 1 else -1)
+        widget.currentIndexChanged.connect(
+            lambda i: i >= 0 and self.change(lambda c: set_(c, widget.itemData(i)), (merge,)))
+        self.refreshers.append(refresh)
+        form.addRow(label, widget)
+        return widget
+
+    # -- groups ---------------------------------------------------------------------
+    def canvas_group(self, box):
+        group = Group("Project", "video")
+        form = QFormLayout(group)
+        info = QLabel()
+        info.setWordWrap(True)
+
+        def refresh():
+            tl = self.doc.project.timeline
+            info.setText(f"{tl.width} x {tl.height}, {self.doc.project.fps} fps, "
+                         f"{self.doc.project.duration:.2f} s" if tl else "No project yet")
+        self.refreshers.append(refresh)
+        form.addRow(info)
+        button = QPushButton("Project settings…")
+        button.clicked.connect(self.page.project_settings)
+        form.addRow(button)
+        hint = QLabel("Select a clip on the timeline to edit it.\n\nRight-click the timeline to add "
+                      "tracks, text or lyrics.")
+        hint.setWordWrap(True)
+        form.addRow(hint)
+        box.addWidget(group)
+
+    def clip_group(self, box, clips):
+        names = {c.name for c in clips}
+        group = Group("Clip", "video")
+        form = QFormLayout(group)
+        title = QLabel(names.pop() if len(names) == 1 else "multiple values")
+        title.setWordWrap(True)
+        if clips[-1].kind != "text":
+            form.addRow(title)
+        fps = self.doc.project.fps
+        self.number(form, "Start", 0, 36000, 0.1, 2, " s", lambda c: c.start,
+                    lambda c, v: self.page.move_to(c, v), "clip-start")
+        self.number(form, "Length", 1 / fps, 36000, 0.1, 2, " s", lambda c: c.duration,
+                    self.page.set_length, "clip-length")
+        if all(c.media_duration for c in clips):
+            self.number(form, "Skip into file", 0, 36000, 0.1, 2, " s", lambda c: c.src_in,
+                        self.page.set_src_in, "clip-in")
+        if all(c.kind in ("video", "image") for c in clips):
+            self.choice(form, "Scaling", [(f, FIT_NAMES[f]) for f in FITS], lambda c: c.fit,
+                        lambda c, v: setattr(c, "fit", v), "fit")
+        box.addWidget(group)
+
+    def animation_group(self, box):
+        doc = self.clips_doc
+        group = Group("Animation", "properties", pass_clicks=True)
+        group.setToolTip("Drag a name to change it, press the diamond to add a keyframe.")
+        grid = QGridLayout(group)
+        for i, param in enumerate(doc.common_params()):
+            self.rows.append(ParamRow(doc, param, grid, i * 2))
+        box.addWidget(group)
+
+    def fade_group(self, box, clips):
+        group = Group("Fades and transition", "timing")
+        form = QFormLayout(group)
+        self.number(form, "Fade in", 0, 60, 0.1, 2, " s", lambda c: c.fade_in,
+                    lambda c, v: setattr(c, "fade_in", min(v, c.duration)), "fade-in")
+        self.number(form, "Fade out", 0, 60, 0.1, 2, " s", lambda c: c.fade_out,
+                    lambda c, v: setattr(c, "fade_out", min(v, c.duration)), "fade-out")
+        if all(c.kind != "audio" for c in clips):
+            options = [("", "None")] + [(t.id, t.name) for t in self.page.transitions.values()]
+
+            def pick(c, v):
+                if c.transition != v:
+                    c.transition, c.transition_params = v, {}
+            combo = self.choice(form, "Comes in with", options, lambda c: c.transition, pick, "transition")
+            combo.currentIndexChanged.connect(lambda _: self.rebuild_later())
+            ids = {c.transition for c in clips}
+            effect = self.page.transitions.get(ids.pop()) if len(ids) == 1 else None
+            if effect:
+                self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: c.transition_len,
+                            lambda c, v: setattr(c, "transition_len", v), "transition-length")
+                for param in effect.params:
+                    def get(c, p=param):
+                        return p.clamp(c.transition_params.get(p.id, p.default))
+
+                    def set_(c, v, p=param):
+                        c.transition_params = {**c.transition_params, p.id: p.clamp(v)}
+                    if param.type == "choice":
+                        self.choice(form, param.label, list(enumerate(param.options)), get, set_, param.id)
+                    elif param.type == "bool":
+                        self.choice(form, param.label, [(0, "No"), (1, "Yes")], get, set_, param.id)
+                    else:
+                        self.number(form, param.label, param.min, param.max, param.step or 0.05,
+                                    0 if param.type == "int" else 2, "", get, set_, param.id)
+        box.addWidget(group)
+
+    def rebuild_later(self):
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self.rebuild)
+
+    def text_group(self, box, clips):
+        first = clips[-1]
+        track = self.doc.project.timeline.find(first.uid)[0]
+        lyrics = track.kind == "lyrics"
+        group = Group("Text", "mask")
+        form = QFormLayout(group)
+        edit = self.text_edit = QPlainTextEdit()
+        edit.setFixedHeight(edit.fontMetrics().height() * 3 + 16)
+        edit.setTabChangesFocus(True)
+
+        def refresh_text():
+            texts = {c.text for c in self.clips()}
+            with QSignalBlocker(edit):
+                if len(texts) > 1:
+                    edit.setPlaceholderText("multiple values")
+                    if not edit.hasFocus():
+                        edit.setPlainText("")
+                elif edit.toPlainText() != next(iter(texts), ""):
+                    edit.setPlainText(next(iter(texts), ""))
+
+        def typed():
+            text = edit.toPlainText()
+            self.change(lambda c: (setattr(c, "text", text), setattr(c, "name", text[:40])), ("text",))
+        edit.textChanged.connect(typed)
+        self.refreshers.append(refresh_text)
+        form.addRow(edit)
+
+        if lyrics:
+            singers = [(i, s["name"]) for i, s in enumerate(track.singers)]
+            if all(self.doc.project.timeline.find(c.uid)[0] is track for c in clips):
+                self.choice(form, "Singer", singers, lambda c: c.lane,
+                            lambda c, v: self.page.set_singer(c, v), "singer")
+            whole = QCheckBox("Style changes apply to the whole lyrics track")
+            whole.setChecked(self.whole_track)
+            whole.toggled.connect(lambda v: (setattr(self, "whole_track", v), self.rebuild_later()))
+            form.addRow(whole)
+        shared = lyrics and self.whole_track
+
+        def style_of(c):
+            return self.page.composer().text_style(self.doc.project.timeline.find(c.uid)[0], c)
+
+        def set_style(key, value):
+            if shared:
+                track.style = {**track.style, key: value}
+                for c in track.clips:
+                    c.style = {k: v for k, v in c.style.items() if k != key}
+                self.page.done(("style", key))
+            else:
+                self.change(lambda c: setattr(c, "style", {**c.style, key: value}), ("style", key))
+
+        font = QComboBox()
+        font.addItem("(default)", "")
+        for family in QFontDatabase.families():
+            font.addItem(family, family)
+        font.setPlaceholderText("multiple values")
+        font.currentIndexChanged.connect(lambda i: i >= 0 and set_style("font", font.itemData(i)))
+
+        def refresh_font():
+            values = {style_of(c)["font"] for c in self.clips()}
+            with QSignalBlocker(font):
+                font.setCurrentIndex(font.findData(next(iter(values))) if len(values) == 1 else -1)
+        self.refreshers.append(refresh_font)
+        form.addRow("Font", font)
+        for label, key, lo, hi, step in (("Size (% of height)", "size", 1, 60, 0.5),
+                                         ("Outline", "outline", 0, 40, 1)):
+            widget = spin(lo, hi, 0, step, 1)
+
+            def refresh(widget=widget, key=key):
+                values = [style_of(c)[key] for c in self.clips()]
+                if values:
+                    with QSignalBlocker(widget):
+                        widget.setValue(values[-1])
+                        widget.set_mixed(max(values) != min(values))
+            widget.valueChanged.connect(lambda v, key=key: set_style(key, v))
+            self.refreshers.append(refresh)
+            form.addRow(scrub_for(label, widget, self.doc, step / 4), widget)
+        for label, key in (("Bold", "bold"), ("Italic", "italic"), ("Background box", "box")):
+            check = QCheckBox(label)
+
+            def refresh(check=check, key=key):
+                with QSignalBlocker(check):
+                    check.setChecked(all(style_of(c)[key] for c in self.clips()))
+            check.clicked.connect(lambda v, key=key: set_style(key, v))
+            self.refreshers.append(refresh)
+            form.addRow(check)
+
+        for label, key in (("Text colour", "color"), ("Outline colour", "outline_color"),
+                           ("Box colour", "box_color")):
+            if lyrics and key == "color":
+                def set_color(value):
+                    for lane in {c.lane for c in self.clips()}:
+                        track.singers[lane]["color"] = value
+                    for c in track.clips:
+                        c.style = {k: v for k, v in c.style.items() if k != "color"}
+                    self.page.done(("singer-color",))
+                button = color_button(lambda: track.singers[min(first.lane, len(track.singers) - 1)]["color"],
+                                      set_color)
+                label = "Singer's colour"
+            else:
+                button = color_button(lambda key=key: style_of(first)[key],
+                                      lambda v, key=key: set_style(key, v))
+            form.addRow(label, button)
+        if lyrics:
+            height = spin(-50, 50, 0, 1, 1, " %")
+            height.setToolTip("Where this singer's lines appear: negative is above the middle.")
+
+            def refresh_height():
+                with QSignalBlocker(height):
+                    height.setValue(track.singers[min(first.lane, len(track.singers) - 1)]["y"])
+
+            def set_height(v):
+                track.singers[first.lane]["y"] = v
+                self.page.done(("singer-y",))
+            height.valueChanged.connect(set_height)
+            self.refreshers.append(refresh_height)
+            form.addRow(scrub_for("Singer's height", height, self.doc, 0.3), height)
+        box.addWidget(group)

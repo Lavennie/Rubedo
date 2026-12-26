@@ -1,0 +1,21 @@
+{
+ "name": "Slime wipe",
+ "order": 80,
+ "params": [
+  {
+   "id": "drips",
+   "label": "Drips",
+   "type": "int",
+   "min": 3,
+   "max": 40,
+   "default": 12
+  },
+  {
+   "id": "tint",
+   "label": "Slime edge",
+   "min": 0,
+   "max": 1,
+   "default": 1
+  }
+ ]
+}

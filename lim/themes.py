@@ -292,6 +292,11 @@ QGroupBox QLabel, QGroupBox QCheckBox {{ font-weight: normal; }}
 """
     for kind in ("video", "properties", "timing", "mask"):
         css += f"QGroupBox#{kind}::title {{ background: {col('group_' + kind)}; }}\n"
+    # the two tab buttons at the top right
+    css += (f"QMenuBar QToolButton {{ padding: 2px 10px; border: 1px solid {col('border')}; "
+            f"border-radius: 4px; background: {col('button')}; color: {col('muted')}; }}\n"
+            f"QMenuBar QToolButton:checked {{ background: {col('accent')}; "
+            f"color: {col('highlight_text')}; font-weight: bold; }}\n")
     bar = image_path("toolbar")
     if bar:
         url = Path(bar).as_posix()

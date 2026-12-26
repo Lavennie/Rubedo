@@ -9,7 +9,10 @@ import cv2
 import numpy as np
 
 from .curves import Track, Range, find_range
-from .media import ImageSource, VideoSource
+from .media import ImageSource, VideoSource, VIDEO_EXT
+from .edit import sound
+from .edit.compose import Composer, read_picture
+from .edit.model import Timeline, Clip, AUDIO_EXT
 from . import easing
 from .morph import morph, travel, trajectories
 
@@ -162,6 +165,61 @@ class Project:
         self.duration = 5.0
         self.fps = 30
         self.layers = []
+        self.timeline = None       # set for every project made in the app
+
+    # -- the editor timeline -----------------------------------------------------
+    def set_timeline(self, timeline, transitions=None):
+        self.timeline = timeline
+        self.source = Composer(self, transitions)
+
+    def sync_duration(self):
+        """The video is as long as the timeline."""
+        end = self.timeline.end
+        self.set_duration(end if end > 0 else 5.0)
+
+    @classmethod
+    def new(cls, width, height, fps, background="#000000", transitions=None):
+        p = cls()
+        p.fps = fps
+        p.set_timeline(Timeline(width, height, background), transitions)
+        return p
+
+    @classmethod
+    def from_media(cls, path, transitions=None):
+        """A project whose canvas is exactly the size of one picture or video."""
+        clip, size = make_clip(path)
+        if size is None:
+            p = cls.new(1920, 1080, 30, transitions=transitions)
+        else:
+            fps = max(1, min(120, round(clip_fps(path)))) if clip.kind == "video" else 30
+            p = cls.new(size[0], size[1], fps, transitions=transitions)
+        p.timeline.place(clip, start=0.0)
+        p.duration = clip.duration
+        return p
+
+    def sound(self, only=None):
+        """The mixed audio of the timeline (int16 stereo), or None."""
+        return sound.mix(self.timeline, self.duration, only) if self.timeline else None
+
+    def song(self):
+        """What lyrics are timed against: the music on audio tracks, else the videos' sound."""
+        music = self.sound("audio")
+        return music if music is not None else self.sound()
+
+    def resize_canvas(self, width, height):
+        self.timeline.width, self.timeline.height = width, height
+        done = {}
+
+        def fit(mask):
+            if id(mask) not in done:
+                done[id(mask)] = _fit(mask, (width, height))
+            return done[id(mask)]
+
+        for layer in self.layers:
+            if layer.mask is not None:
+                layer.mask = fit(layer.mask)
+            layer.mask_keys = [MaskKey(k.t, fit(k.mask), k.transition, k.easing, k.path)
+                               for k in layer.mask_keys]
 
     @property
     def size(self):
@@ -171,37 +229,39 @@ class Project:
         old = self.duration
         for layer in self.layers:
             last = layer.ranges[-1] if layer.ranges else None
-            if last and abs(last.end - old) < 1e-6 and value > last.start:
+            if last and last.end >= old - 1e-6 and value > last.start:
                 last.end = value          # ran to the end: keep doing so
         self.duration = value
 
     def snapshot(self):
         return (self.duration, self.fps,
-                [(json.dumps(l.to_dict()), l.masks()) for l in self.layers])
+                [(json.dumps(l.to_dict()), l.masks()) for l in self.layers],
+                self.timeline.snapshot() if self.timeline else None)
 
     def restore(self, snap):
-        self.duration, self.fps, layers = snap
+        self.duration, self.fps, layers, timeline = snap
         self.layers = [Layer.from_dict(json.loads(s), m) for s, m in layers]
+        self.timeline = Timeline.from_snapshot(timeline) if timeline else None
 
     def clone(self):
         """An independent copy (its own video decoder) for background export."""
         p = Project()
-        p.source = self.source.clone()
         p.restore(self.snapshot())
+        p.source = self.source.clone(p) if self.timeline else self.source.clone()
         return p
 
     def save(self, path):
         folder = os.path.dirname(os.path.abspath(path))
-        data = {"version": 2, "duration": self.duration, "fps": self.fps, "layers": []}
+        data = {"version": 3 if self.timeline else 2,
+                "duration": self.duration, "fps": self.fps, "layers": []}
         fd, tmp = tempfile.mkstemp(dir=folder, suffix=".tmp")
         os.close(fd)
         try:
             with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-                if self.source.path:       # videos are linked, not copied
-                    try:
-                        data["video"] = os.path.relpath(self.source.path, folder)
-                    except ValueError:     # another drive
-                        data["video"] = os.path.abspath(self.source.path)
+                if self.timeline:
+                    data["timeline"] = self._timeline_dict(z, folder)
+                elif self.source.path:     # videos are linked, not copied
+                    data["video"] = _relative(self.source.path, folder)
                 else:
                     z.writestr("image.png", _png(cv2.cvtColor(self.source.image, cv2.COLOR_RGB2BGR)))
                 for i, layer in enumerate(self.layers):
@@ -216,8 +276,25 @@ class Project:
             if os.path.exists(tmp):
                 os.remove(tmp)
 
+    def _timeline_dict(self, z, folder):
+        """Pictures are stored inside the project file; video and sound are linked."""
+        d = self.timeline.to_dict()
+        stored = {}
+        for track, out in zip(self.timeline.tracks, d["tracks"]):
+            for clip, cd in zip(track.clips, out["clips"]):
+                if clip.image is not None:
+                    name = stored.get(id(clip.image))
+                    if name is None:
+                        name = stored[id(clip.image)] = f"media/{len(stored)}.png"
+                        code = cv2.COLOR_RGBA2BGRA if clip.image.shape[2] == 4 else cv2.COLOR_RGB2BGR
+                        z.writestr(name, _png(cv2.cvtColor(clip.image, code)))
+                    cd["embedded"] = name
+                elif clip.path:
+                    cd["path"] = _relative(clip.path, folder)
+        return d
+
     @classmethod
-    def load(cls, path, locate_video=None):
+    def load(cls, path, locate_video=None, transitions=None):
         p = cls()
         with zipfile.ZipFile(path) as z:
             data = json.loads(z.read("project.json"))
@@ -225,17 +302,46 @@ class Project:
             def img(name, flags):
                 return cv2.imdecode(np.frombuffer(z.read(name), np.uint8), flags)
 
-            if "video" in data:
-                video = os.path.join(os.path.dirname(os.path.abspath(path)), data["video"])
-                if not os.path.isfile(video) and locate_video:
-                    video = locate_video(video)
-                if not video or not os.path.isfile(video):
-                    raise FileNotFoundError(f"Video not found: {data['video']}")
-                p.source = VideoSource(os.path.normpath(video))
-            else:
-                p.source = ImageSource(cv2.cvtColor(img("image.png", cv2.IMREAD_COLOR),
-                                                    cv2.COLOR_BGR2RGB))
+            folder = os.path.dirname(os.path.abspath(path))
+            found = {}
+
+            def locate(stored, what):
+                if stored not in found:
+                    media = os.path.join(folder, stored)
+                    if not os.path.isfile(media) and locate_video:
+                        media = locate_video(media)
+                    if not media or not os.path.isfile(media):
+                        raise FileNotFoundError(f"{what} not found: {stored}")
+                    found[stored] = os.path.normpath(media)
+                return found[stored]
+
             p.duration, p.fps = data["duration"], data["fps"]
+            if "timeline" in data:
+                images, pictures = [], {}
+                for track in data["timeline"]["tracks"]:
+                    for clip in track["clips"]:
+                        name = clip.get("embedded")
+                        if name:
+                            if name not in pictures:
+                                pictures[name] = _rgb(img(name, cv2.IMREAD_UNCHANGED))
+                            images.append(pictures[name])
+                        elif clip.get("path"):
+                            clip["path"] = locate(clip["path"], "Media file")
+                p.set_timeline(Timeline.from_dict(data["timeline"], images), transitions)
+            else:                           # projects from before the video editor
+                if "video" in data:
+                    video = locate(data["video"], "Video")
+                    source = VideoSource(video)
+                    size = source.size
+                    clip = Clip("video", path=video, name=os.path.basename(video),
+                                media_duration=source.duration)
+                else:
+                    picture = _rgb(img("image.png", cv2.IMREAD_UNCHANGED))
+                    size = (picture.shape[1], picture.shape[0])
+                    clip = Clip("image", name="Picture", image=picture)
+                clip.duration = p.duration
+                p.set_timeline(Timeline(*size), transitions)
+                p.timeline.place(clip, start=0.0)
             for d in data["layers"]:
                 if data["version"] == 1:
                     p.layers.append(_from_version1(d, img))
@@ -243,6 +349,42 @@ class Project:
                     masks = [_fit(img(n, cv2.IMREAD_GRAYSCALE), p.source.size) for n in d["files"]]
                     p.layers.append(Layer.from_dict(d, masks))
         return p
+
+
+def make_clip(path):
+    """(clip, (width, height) or None) for a media file."""
+    path = os.path.abspath(str(path))
+    name, ext = os.path.basename(path), os.path.splitext(path)[1].lower()
+    if ext in AUDIO_EXT:
+        samples = sound.decode(path)
+        if not len(samples):
+            raise ValueError("No sound could be read from this file.")
+        length = len(samples) / sound.RATE
+        return Clip("audio", duration=length, path=path, name=name, media_duration=length), None
+    if ext in VIDEO_EXT:
+        source = VideoSource(path)
+        return Clip("video", duration=source.duration, path=path, name=name,
+                    media_duration=source.duration), source.size
+    picture = read_picture(path)
+    return Clip("image", duration=5.0, name=name, image=picture), (picture.shape[1], picture.shape[0])
+
+
+def clip_fps(path):
+    return VideoSource(path).fps
+
+
+def _relative(path, folder):
+    try:
+        return os.path.relpath(path, folder)
+    except ValueError:                      # another drive
+        return os.path.abspath(path)
+
+
+def _rgb(image):
+    """A stored PNG (BGR or BGRA) back to the channel order used in memory."""
+    if image.ndim == 2:
+        return cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
+    return cv2.cvtColor(image, cv2.COLOR_BGRA2RGBA if image.shape[2] == 4 else cv2.COLOR_BGR2RGB)
 
 
 def _fit(mask, size):

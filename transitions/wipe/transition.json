@@ -1,0 +1,25 @@
+{
+ "name": "Wipe",
+ "order": 30,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Left to right",
+    "Right to left",
+    "Top to bottom",
+    "Bottom to top"
+   ],
+   "default": 0
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0,
+   "max": 0.5,
+   "default": 0.05
+  }
+ ]
+}

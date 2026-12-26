@@ -380,7 +380,21 @@ class PropertyPanel(QScrollArea):
         duration = spin(0.1, 3600, doc.project.duration, 0.5, 2, " s")
         fps = spin(1, 120, doc.project.fps, 1, 0, " fps")
 
+        timeline = doc.project.timeline
+        only = None
+        if timeline:
+            clips = timeline.clips()
+            if len(clips) == 1 and clips[0].kind in ("image", "video") and clips[0].start == 0:
+                only = clips[0]
+            duration.setEnabled(only is not None)
+            if only is None:
+                duration.setToolTip("The length follows the video editing timeline.")
+
         def set_duration(v):
+            if only is not None:        # one picture or video: the field sets its length
+                if only.kind == "video":
+                    v = min(v, max(0.1, only.media_duration - only.src_in))
+                only.duration = v
             doc.project.set_duration(v)
             doc.set_time(min(doc.time, v))
             doc.changed.emit()
