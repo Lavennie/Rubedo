@@ -23,6 +23,7 @@ class Document(QObject):
         self.param_ids = ["strength"]  # selected properties, last one is primary
         self.keys = []                 # selected keyframes: (layer, property id, key)
         self.interacting = False       # True while dragging: undo is recorded on release
+        self.scrubbing = False         # True while the playhead is held
         self._clock = QElapsedTimer()
         self._clock.start()
         self.reset_history()
@@ -55,10 +56,8 @@ class Document(QObject):
         return [p for p in self.effect.params if all(same(p, e.param(p.id)) for e in others)]
 
     def params(self):
-        """Selected properties (at least one while a layer is selected)."""
-        common = self.common_params()
-        chosen = [p for p in common if p.id in self.param_ids]
-        return chosen or common[:1]
+        """Selected properties (may be none)."""
+        return [p for p in self.common_params() if p.id in self.param_ids]
 
     @property
     def param(self):
@@ -82,6 +81,8 @@ class Document(QObject):
         chosen = sorted({i for i in (selected or []) if 0 <= i < n} | ({index} if index >= 0 else set()))
         self.layer_index, self.selected = index, chosen
         self.keys = [s for s in self.keys if s[0] in self.layers]
+        if not self.params():
+            self.param_ids = ["strength"]
         self.structure.emit()
 
     def select_param(self, pid, extend=False, toggle=False):
@@ -97,10 +98,18 @@ class Document(QObject):
                 self.param_ids = current
             else:
                 self.param_ids = [i for i in current if i != pid] + [pid]
-        elif pid in current:
-            self.param_ids = [i for i in current if i != pid] + [pid]
         else:
             self.param_ids = [pid]
+        self.changed.emit()
+
+    def focus_param(self, pid):
+        """Makes pid the main property, keeping a multi-selection that contains it."""
+        current = [p.id for p in self.params()]
+        self.param_ids = [i for i in current if i != pid] + [pid] if pid in current else [pid]
+        self.changed.emit()
+
+    def clear_params(self):
+        self.param_ids, self.keys = [], []
         self.changed.emit()
 
     # -- time and values ---------------------------------------------------

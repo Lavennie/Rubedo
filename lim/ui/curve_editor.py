@@ -4,15 +4,19 @@ from PySide6.QtGui import QPainter, QPen, QColor, QPainterPath
 from PySide6.QtWidgets import QStyle
 
 from . import keyops
-from .timeline import TimeView, diamond, PANEL, TEXT, KEY, ACCENT, LEFT, RIGHT
+from .timeline import (TimeView, diamond, layer_color, COLORS, PANEL, TEXT, KEY, ACCENT,
+                       LEFT, RIGHT)
 
-COLORS = [ACCENT, QColor(76, 200, 160), QColor(232, 110, 190), QColor(250, 140, 70),
-          QColor(170, 130, 255), QColor(200, 210, 80)]
 HANDLE = 40
+STYLES = [Qt.SolidLine, Qt.DashLine, Qt.DotLine, Qt.DashDotLine]
+LINE = 16
 
 
 class CurveEditor(TimeView):
-    """With several properties selected, each is drawn scaled to its own range."""
+    """With several properties selected, each is drawn scaled to its own range.
+
+    One effect: a colour per property. Several effects: a colour per effect (as in the
+    effect list) and a line style per property."""
 
     def __init__(self, doc):
         super().__init__(doc)
@@ -21,17 +25,49 @@ class CurveEditor(TimeView):
 
     def curves(self):
         """(layer, param, color), the primary one last so it is on top."""
-        order = [p.id for p in self.doc.params()]
-        out = [(l, p, COLORS[order.index(p.id) % len(COLORS)]) for l, p in self.doc.pairs()]
+        out = [(l, p, self.color_of(l, p)) for l, p in self.doc.pairs()]
         out.sort(key=lambda c: (c[1].id == self.doc.param.id, c[0] is self.doc.layer))
         return out
 
+    def color_of(self, layer, param):
+        if len(self.doc.selected) > 1:
+            return layer_color(self.doc, layer)
+        order = [p.id for p in self.doc.params()]
+        return COLORS[order.index(param.id) % len(COLORS)]
+
+    def style_of(self, param):
+        if len(self.doc.selected) == 1:
+            return Qt.SolidLine
+        return STYLES[[p.id for p in self.doc.params()].index(param.id) % len(STYLES)]
+
+    def legend(self):
+        """[(x, y, text, color, style)] wrapped over as many lines as needed."""
+        pairs = self.doc.pairs() if self.doc.param else []
+        if len(pairs) < 2:
+            return []
+        items, x, y = [], LEFT + 4, 12
+        for layer, param in sorted(pairs, key=lambda c: self.doc.layers.index(c[0])):
+            text = param.label if len(self.doc.selected) == 1 else f"{layer.name}: {param.label}"
+            width = self.fontMetrics().horizontalAdvance(text) + 42
+            if x + width > self.width() - RIGHT and x > LEFT + 4:
+                x, y = LEFT + 4, y + LINE
+            items.append((x, y, text, self.color_of(layer, param), self.style_of(param)))
+            x += width
+        return items
+
+    def top(self):
+        items = self.legend()
+        return (items[-1][1] + 14) if items else 12
+
+    def plot_height(self):
+        return max(1, self.height() - 12 - self.top())
+
     def y_of(self, v, param):
         span = (param.max - param.min) or 1
-        return self.height() - 12 - (v - param.min) / span * (self.height() - 24)
+        return self.height() - 12 - (v - param.min) / span * self.plot_height()
 
     def fraction(self, y):
-        return (self.height() - 12 - y) / max(1, self.height() - 24)
+        return (self.height() - 12 - y) / self.plot_height()
 
     def v_of(self, y, param):
         return param.clamp(param.min + self.fraction(y) * (param.max - param.min))
@@ -63,11 +99,14 @@ class CurveEditor(TimeView):
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), PANEL)
         if not doc.param:
+            if doc.effect:
+                p.setPen(QColor(130, 132, 142))
+                p.drawText(self.rect(), Qt.AlignCenter, "Click a property name to see its curve")
             return
         curves = self.curves()
         param, single = doc.param, len(doc.params()) == 1
         for f in (0, 0.5, 1):
-            y = self.height() - 12 - f * (self.height() - 24)
+            y = self.height() - 12 - f * self.plot_height()
             p.setPen(QColor(75, 77, 86))
             p.drawLine(QPointF(LEFT, y), QPointF(self.width() - RIGHT, y))
             p.setPen(TEXT)
@@ -77,10 +116,15 @@ class CurveEditor(TimeView):
             else:
                 label = param.options[int(round(v))] if param.type == "choice" else f"{v:g}"
             p.drawText(QRectF(0, y - 8, LEFT - 8, 16), Qt.AlignRight | Qt.AlignVCenter, label)
-        for n, q in enumerate(doc.params()[:6]):
-            p.setPen(COLORS[n % len(COLORS)])
-            y = self.height() / 2 - 8 * min(len(doc.params()), 6) + 16 * n + 4
-            p.drawText(8, int(y), p.fontMetrics().elidedText(q.label, Qt.ElideRight, 80))
+        if single:
+            p.setPen(TEXT)
+            p.drawText(8, int(self.height() / 2 - 16),
+                       p.fontMetrics().elidedText(param.label, Qt.ElideRight, 80))
+        for x, y, text, color, style in self.legend():
+            p.setPen(QPen(color, 3, style))
+            p.drawLine(QPointF(x, y), QPointF(x + 22, y))
+            p.setPen(TEXT)
+            p.drawText(QPointF(x + 28, y + 4), text)
         for layer, q, color in curves:
             track = layer.track(q)
             path = QPainterPath()
@@ -88,9 +132,7 @@ class CurveEditor(TimeView):
                 t = layer.local_time(self.raw_t(x))
                 pt = QPointF(x, self.y_of(q.clamp(track.eval(track.local(t))), q))
                 path.moveTo(pt) if x == LEFT else path.lineTo(pt)
-            shade = QColor(color)
-            shade.setAlpha(255 if layer is doc.layer else 110)
-            p.setPen(QPen(shade, 2))
+            p.setPen(QPen(color, 3 if layer is doc.layer else 2, self.style_of(q)))
             p.setBrush(Qt.NoBrush)
             p.drawPath(path)
         for layer, q, color in curves:
@@ -98,7 +140,7 @@ class CurveEditor(TimeView):
                 if k.t <= doc.project.duration + 1e-6:
                     selected = keyops.is_selected(doc, k)
                     diamond(p, self.point(q, k), QColor(255, 255, 255) if selected else
-                            (KEY if single else color), 6)
+                            (KEY if single and len(doc.selected) == 1 else color), 6)
         for layer, q, key, side in self.handles():
             end = self.handle_pos(layer, q, key, side)
             p.setPen(QPen(TEXT, 1))
@@ -107,7 +149,7 @@ class CurveEditor(TimeView):
             p.drawEllipse(end, 3.5, 3.5)
         if not any(layer.track(q).animated for layer, q, _ in curves):
             p.setPen(TEXT)
-            p.drawText(LEFT + 8, 16, "Not animated. Double-click to add a keyframe.")
+            p.drawText(LEFT + 8, self.height() - 20, "Not animated. Double-click to add a keyframe.")
         if self.drag and self.drag[0] == "box":
             p.setPen(QPen(ACCENT, 1))
             p.setBrush(QColor(76, 141, 255, 40))
@@ -140,6 +182,8 @@ class CurveEditor(TimeView):
                 doc.interacting = True
                 self.drag = ("keys", keyops.Move(doc), item[2].t, self.fraction(pos.y()))
             doc.changed.emit()
+        elif abs(pos.x() - self.x_of(doc.time)) < 5:
+            self.start_scrub(pos.x())
         else:
             self.drag = ("box", pos, pos, toggle)
 
@@ -159,6 +203,9 @@ class CurveEditor(TimeView):
         if not self.drag:
             return
         pos, doc, kind = e.position(), self.doc, self.drag[0]
+        if kind == "scrub":
+            doc.set_time(self.t_of(pos.x()))
+            return
         if kind == "box":
             self.drag = ("box", self.drag[1], pos, self.drag[3])
             self.update()
@@ -175,7 +222,7 @@ class CurveEditor(TimeView):
             _, layer, param, key, side, both = self.drag
             d = -1 if side == "left" else 1
             dt = max(4, (pos.x() - self.x_of(key.t)) * d) / (self.x_of(1) - self.x_of(0))
-            dv = -(pos.y() - self.y_of(key.v, param)) * d / max(1, self.height() - 24) \
+            dv = -(pos.y() - self.y_of(key.v, param)) * d / self.plot_height() \
                 * (param.max - param.min)
             setattr(key, side + "_slope", dv / dt)
             if both:                       # Alt: keep the two handles in line

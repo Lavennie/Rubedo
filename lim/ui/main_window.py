@@ -1,12 +1,12 @@
 """Main window: menus, toolbar, playback, files and export."""
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl
+from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
 from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices,
                            QPalette, QColor)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
-                               QProgressDialog, QCheckBox)
+                               QProgressDialog, QCheckBox, QWidget)
 
 from .. import export as exporter
 from .. import hotkeys
@@ -96,6 +96,10 @@ class MainWindow(QMainWindow):
         self.export_thread = None
 
         self.actions_by_id = {}
+        self.area = "other"            # the part of the window last clicked: decides Delete
+        self._ticking = False
+        self.doc.time_changed.connect(self.on_time_changed)
+        QApplication.instance().installEventFilter(self)
         self._build_actions()
         self._build_effect_menu()
         self.sheet.menu_actions = self.curve.menu_actions = self.actions_by_id
@@ -112,6 +116,21 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, lambda: self.show_plugin_errors(errors))
         if key_warnings:
             QTimer.singleShot(0, lambda: self.show_key_warnings(key_warnings))
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.MouseButtonPress and isinstance(obj, QWidget):
+            for area, parts in (("effects", (self.layers,)), ("keys", (self.sheet, self.curve)),
+                                ("other", (self.canvas, self.props))):
+                if any(obj is part or part.isAncestorOf(obj) for part in parts):
+                    self.area = area
+        return False
+
+    def delete_in_area(self):
+        """Delete removes effects in the effect list, and keyframes anywhere else."""
+        if self.area == "effects":
+            self.layers.remove()
+        else:
+            keyops.delete(self.doc)
 
     # -- menus and shortcuts ---------------------------------------------------
     def action(self, menu, action_id, text, fn, toolbar=False):
@@ -141,10 +160,11 @@ class MainWindow(QMainWindow):
         e = bar.addMenu("&Edit")
         act(e, "undo", "Undo", lambda: doc.step_history(-1), True)
         act(e, "redo", "Redo", lambda: doc.step_history(1), True)
+        act(e, "delete", "Delete (effects or keyframes)", self.delete_in_area)
 
         k = bar.addMenu("&Keyframes")
         act(k, "add_keyframe", "Add keyframe for selected properties",
-            lambda: keyops.add_at_playhead(doc))
+            self.add_keyframe)
         act(k, "delete_keyframes", "Delete selected keyframes", lambda: keyops.delete(doc))
         act(k, "select_all_keyframes", "Select all keyframes", self.select_all_keys)
         act(k, "previous_keyframe", "Previous keyframe", lambda: keyops.jump(doc, -1))
@@ -291,12 +311,18 @@ class MainWindow(QMainWindow):
         doc.select(len(doc.project.layers) - 1)
         doc.commit()
 
+    def add_keyframe(self):
+        self.area = "keys"
+        keyops.add_at_playhead(self.doc)
+
     def select_all_keys(self):
+        self.area = "keys"
         self.doc.keys = keyops.all_keys(self.doc)
         self.doc.changed.emit()
 
     def add_mask_key(self):
         if self.props.paint:
+            self.area = "keys"
             self.props.add_mask_key()
 
     def toggle_paint(self):
@@ -329,8 +355,19 @@ class MainWindow(QMainWindow):
         self.a_play.setText("Play")
 
     def tick(self):
+        if self.doc.scrubbing:          # the user is holding the playhead
+            self.on_time_changed()
+            return
         duration = self.doc.project.duration
+        self._ticking = True
         self.doc.set_time((self.play_from + self.clock.elapsed() / 1000) % duration)
+        self._ticking = False
+
+    def on_time_changed(self):
+        """A jump by the user while playing: carry on from there."""
+        if not self._ticking and self.timer.isActive():
+            self.play_from = self.doc.time
+            self.clock.restart()
 
     def step_frame(self, d):
         self.stop()

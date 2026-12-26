@@ -2,6 +2,9 @@
 from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QItemSelectionModel
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QListWidget, QListWidgetItem, QAbstractItemView, QMenu)
+from PySide6.QtGui import QPixmap, QIcon
+
+from .timeline import COLORS
 
 
 class EffectList(QListWidget):
@@ -64,6 +67,13 @@ class LayerPanel(QWidget):
                 item = self.list.item(i)
                 item.setText(layer.name)
                 item.setCheckState(Qt.Checked if layer.enabled else Qt.Unchecked)
+                swatch = None
+                if len(doc.selected) > 1 and i in doc.selected:     # same colour as its curves
+                    pixmap = QPixmap(12, 12)
+                    pixmap.fill(COLORS[doc.selected.index(i) % len(COLORS)])
+                    swatch = QIcon(pixmap)
+                    swatch.addPixmap(pixmap, QIcon.Selected)     # not tinted by the highlight
+                item.setData(Qt.DecorationRole, swatch)
                 missing = layer.effect_id not in doc.effects
                 item.setToolTip(f"Effect folder '{layer.effect_id}' is missing" if missing else "")
             if doc.layer_index >= 0:
@@ -82,6 +92,8 @@ class LayerPanel(QWidget):
         self._pending = False
         chosen = sorted(self.list.row(i) for i in self.list.selectedItems())
         if not chosen:
+            if self.doc.selected:
+                self.doc.select(-1)
             return
         current = self.list.currentRow()
         primary = current if current in chosen else chosen[0]
@@ -106,7 +118,7 @@ class LayerPanel(QWidget):
         if not self.doc.layer:
             return
         menu = QMenu(self)
-        for i in ("rename_effect", "duplicate_effect", "remove_effect",
+        for i in ("rename_effect", "duplicate_effect", "delete",
                   "move_effect_up", "move_effect_down"):
             if i in self.menu_actions:
                 menu.addAction(self.menu_actions[i])

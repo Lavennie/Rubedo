@@ -14,10 +14,12 @@ import cv2
 import imageio_ffmpeg
 import numpy as np
 from PySide6.QtCore import Qt, QPoint, QPointF, QCoreApplication
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from lim import export as exporter, hotkeys
+from lim import easing
 from lim.curves import Track, Range, add_range, set_range
 from lim.media import ImageSource, VideoSource
 from lim.model import Project, Layer, MaskKey
@@ -122,6 +124,40 @@ class Core(unittest.TestCase):
                      (a, np.maximum(a, b)), (np.zeros_like(a), np.zeros_like(a))):
             for u in (0.1, 0.5, 0.9):
                 self.assertEqual(morph(x, y, u).shape, a.shape)
+
+    def test_easing_and_paths(self):
+        for kind in ("flow", "linear", "ease_in", "ease_out", "ease_in_out", "overshoot", "bounce"):
+            self.assertAlmostEqual(easing.ease(kind, 0), 0, msg=kind)
+            self.assertAlmostEqual(easing.ease(kind, 1), 1, msg=kind)
+        layer = self.add("pixelate")
+        spots = ((0, 40, 160), (1, 150, 40), (2, 260, 160))
+        layer.mask_keys = [MaskKey(t, disc(x, y)) for t, x, y in spots]
+
+        def center(t):
+            ys, xs = np.nonzero(layer.mask_at(t) > 127)
+            return np.array([xs.mean(), ys.mean()])
+
+        # flow keeps moving through the middle keyframe
+        before, after = center(1.0) - center(0.9), center(1.1) - center(1.0)
+        self.assertGreater(before[0], 7)
+        self.assertGreater(after[0], 7)
+        layer.mask_keys[0].easing = layer.mask_keys[1].easing = "ease_in_out"
+        self.assertLess(np.linalg.norm(center(1.1) - center(1.0)), 5)    # the old "stop"
+        for k in layer.mask_keys:
+            k.easing = "linear"
+        smooth = center(0.5)
+        layer.mask_keys[0].path = "straight"
+        straight = center(0.5)
+        np.testing.assert_allclose(straight, (95, 100), atol=2)
+        self.assertLess(smooth[1], straight[1] - 8)        # the curve bulges towards the apex
+        layer.mask_keys[0].path = "arc_left"
+        left = center(0.5)
+        layer.mask_keys[0].path = "arc_right"
+        self.assertGreater(np.linalg.norm(left - center(0.5)), 30)
+        layer.mask_keys[0].easing = "overshoot"
+        layer.mask_keys[0].path = "straight"
+        self.assertGreater(center(0.7)[0], 150)            # past the target, then back
+        self.assertEqual(len(layer.mask_paths()), 2)
 
     def test_mask_animation(self):
         layer = self.add("pixelate")
@@ -308,7 +344,7 @@ class Interface(unittest.TestCase):
         move = keyops.Move(doc)
         move.to(1.0)
         self.assertEqual([k.t for k in layer.tracks["wavelength"].keys], [1.0, 3.0])
-        self.w.actions_by_id["delete_keyframes"].trigger()
+        self.w.actions_by_id["delete"].trigger()
         self.assertFalse(layer.tracks["amplitude"].animated)
 
     def test_timeline_mouse(self):
@@ -366,6 +402,104 @@ class Interface(unittest.TestCase):
         center = canvas.rect().center()
         self.drag(canvas, QPointF(center), QPointF(center + QPoint(30, 0)))
         self.assertGreater(doc.layer.mask_at(2).max(), 200)
+
+    def test_property_clicks(self):
+        self.add("water_ripple")
+        doc = self.doc
+        ids = lambda: [p.id for p in doc.params()]
+        click = lambda pid, mod=Qt.NoModifier: (
+            QTest.mouseClick(self.row(pid).label, Qt.LeftButton, mod), settle())
+        click("amplitude")
+        click("wavelength", Qt.ControlModifier)
+        self.assertEqual(sorted(ids()), ["amplitude", "wavelength"])
+        click("amplitude")                                   # plain click on a selected one
+        self.assertEqual(ids(), ["amplitude"])
+        click("speed", Qt.ShiftModifier)
+        self.assertEqual(len(ids()), 3)
+        self.row("wavelength").editor.setValue(90)           # editing keeps the group
+        self.assertEqual(len(ids()), 3)
+        QTest.mouseClick(self.w.props.widget(), Qt.LeftButton, pos=QPoint(2, 2))
+        self.assertEqual(ids(), [])
+        self.w.curve.grab()
+        self.w.sheet.grab()
+        self.w.actions_by_id["add_keyframe"].trigger()       # nothing selected: nothing happens
+        sheet = self.w.sheet
+        QTest.mouseClick(sheet, Qt.LeftButton, pos=QPoint(20, int(sheet.row_y("speed"))))
+        self.assertEqual(ids(), ["speed"])
+        QTest.mouseClick(sheet, Qt.LeftButton, pos=QPoint(20, sheet.height() - 2))
+        self.assertEqual(ids(), [])
+
+    def test_one_delete_key(self):
+        self.add("water_ripple", "pixelate")
+        doc = self.doc
+        self.w.actions_by_id["add_keyframe"].trigger()
+        sheet, lst = self.w.sheet, self.w.layers.list
+        lst.setFocus()
+        QTest.mouseClick(sheet, Qt.LeftButton, pos=QPoint(20, int(sheet.row_y("strength"))))
+        self.w.actions_by_id["select_all_keyframes"].trigger()
+        QTest.keyClick(lst, Qt.Key_Delete)          # last click was in the timeline
+        settle()
+        self.assertEqual(len(doc.project.layers), 2)
+        self.assertFalse(doc.layer.tracks["strength"].animated)
+        item = lst.visualItemRect(lst.item(1)).center()
+        QTest.mouseClick(lst.viewport(), Qt.LeftButton, pos=item)
+        settle()
+        QTest.keyClick(lst, Qt.Key_Delete)
+        settle()
+        self.assertEqual([l.effect_id for l in doc.project.layers], ["water_ripple"])
+        QTest.mouseClick(lst.viewport(), Qt.LeftButton, pos=QPoint(10, lst.viewport().height() - 5))
+        settle()
+        self.assertEqual(doc.selected, [])          # empty space in the list
+        self.w.sheet.grab()
+        self.w.curve.grab()
+
+    def test_scrub_while_playing(self):
+        self.add("pixelate")
+        doc, sheet = self.doc, self.w.sheet
+        self.w.toggle_play()
+        QTest.mousePress(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 10))
+        QTest.qWait(150)
+        self.assertAlmostEqual(doc.time, 3, delta=0.05)     # held still
+        QTest.mouseRelease(sheet, Qt.LeftButton, pos=QPoint(int(sheet.x_of(3)), 10))
+        QTest.qWait(200)
+        self.assertTrue(3.05 < doc.time < 3.9, doc.time)    # carries on from there
+        doc.set_time(1)
+        QTest.qWait(100)
+        self.assertTrue(1.0 <= doc.time < 1.8, doc.time)
+        self.w.toggle_play()
+
+    def test_wheel_after_scrolling(self):
+        self.add("water_ripple")
+        panel = self.w.props
+        bar = panel.verticalScrollBar()
+
+        def wheel(widget, global_pos, dy=-120):
+            event = QWheelEvent(QPointF(widget.mapFromGlobal(global_pos.toPoint())), global_pos,
+                                QPoint(), QPoint(0, dy), Qt.NoButton, Qt.NoModifier,
+                                Qt.NoScrollPhase, False)
+            QApplication.sendEvent(widget, event)
+
+        field = self.row("amplitude").editor
+        value = field.value()
+        spot = QPointF(500, 500)
+        wheel(panel.viewport(), spot)               # scrolling on the background...
+        start = bar.value()
+        wheel(field, spot)                          # ...a field slides under the mouse
+        self.assertEqual(field.value(), value)
+        self.assertGreater(bar.value(), start)
+        wheel(field, spot + QPointF(40, 0), 120)    # the mouse moved: now it is meant
+        self.assertNotEqual(field.value(), value)
+
+    def test_curves_of_several_effects(self):
+        self.add("water_ripple", "water_ripple", "pixelate")
+        doc, curve = self.doc, self.w.curve
+        doc.select(0, [0, 1, 2])
+        settle()
+        legend = curve.legend()
+        self.assertEqual(len(legend), 3)
+        self.assertEqual(len({color.name() for _, _, _, color, _ in legend}), 3)
+        self.assertIn("Water Ripple 2: Strength", [text for _, _, text, _, _ in legend])
+        curve.grab()
 
     def test_reorder_rename_and_keys(self):
         self.add("color_shift", "water_ripple", "pixelate")

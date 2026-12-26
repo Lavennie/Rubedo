@@ -10,7 +10,8 @@ import numpy as np
 
 from .curves import Track, Range, find_range
 from .media import ImageSource, VideoSource
-from .morph import morph
+from . import easing
+from .morph import morph, travel, trajectories
 
 TRANSITIONS = ("shift", "teleport")
 
@@ -19,7 +20,9 @@ TRANSITIONS = ("shift", "teleport")
 class MaskKey:
     t: float
     mask: np.ndarray            # uint8 HxW, never edited in place
-    transition: str = "shift"   # how it gets to the next key
+    transition: str = "shift"   # how it gets to the next key: shift or teleport
+    easing: str = "flow"
+    path: str = "smooth"
 
 
 class Layer:
@@ -63,13 +66,48 @@ class Layer:
         t = self.mask_time(t)
         if t <= keys[0].t:
             return keys[0].mask
-        for a, b in zip(keys, keys[1:]):
+        for i, (a, b) in enumerate(zip(keys, keys[1:])):
             if t < b.t - 1e-6:
                 if a.transition == "teleport":
                     return a.mask
-                u = (t - a.t) / (b.t - a.t)
-                return morph(a.mask, b.mask, u * u * (3 - 2 * u))
+                u = easing.ease(a.easing, (t - a.t) / (b.t - a.t), *self._end_speeds(i))
+                return morph(a.mask, b.mask, u, a.path, *self._neighbours(i))
         return keys[-1].mask
+
+    def _neighbours(self, i):
+        """The shapes before and after segment i, which bend a smooth path."""
+        keys = self.mask_keys
+        before = keys[i - 1].mask if i > 0 and keys[i - 1].transition == "shift" else None
+        after = keys[i + 2].mask if i + 2 < len(keys) and keys[i + 1].transition == "shift" else None
+        return before, after
+
+    def _end_speeds(self, i):
+        """For "flow": slopes that keep the travel speed continuous across keyframes."""
+        keys = self.mask_keys
+
+        def speed(n):
+            if not 0 <= n < len(keys) - 1 or keys[n].transition != "shift":
+                return None
+            return travel(keys[n].mask, keys[n + 1].mask) / (keys[n + 1].t - keys[n].t)
+
+        own = speed(i)
+        if not own or own < 1e-6:
+            return 1.0, 1.0
+
+        def slope(other):
+            if other is None:
+                return 1.0
+            return 2 * other / (own + other)      # harmonic mean of the two speeds / own
+
+        return slope(speed(i - 1)), slope(speed(i + 1))
+
+    def mask_paths(self):
+        """Lines (in 0..1 picture coordinates) the mask blobs travel along."""
+        out = []
+        for i, (a, b) in enumerate(zip(self.mask_keys, self.mask_keys[1:])):
+            if a.transition == "shift":
+                out += trajectories(a.mask, b.mask, a.path, *self._neighbours(i))
+        return out
 
     def mask_key_at(self, t, tol):
         return next((k for k in self.mask_keys if abs(k.t - t) <= tol), None)
@@ -94,7 +132,8 @@ class Layer:
                 "ranges": [asdict(r) for r in self.ranges],
                 "tracks": {k: v.to_dict() for k, v in self.tracks.items()},
                 "static_mask": self.mask is not None,
-                "mask_keys": [{"t": k.t, "transition": k.transition} for k in self.mask_keys],
+                "mask_keys": [{"t": k.t, "transition": k.transition, "easing": k.easing,
+                               "path": k.path} for k in self.mask_keys],
                 "mask_loops": [asdict(r) for r in self.mask_loops]}
 
     def masks(self):
@@ -109,7 +148,7 @@ class Layer:
         masks = list(masks)
         if d["static_mask"]:
             layer.mask = masks.pop(0)
-        layer.mask_keys = [MaskKey(k["t"], m, k["transition"]) for k, m in zip(d["mask_keys"], masks)]
+        layer.mask_keys = [MaskKey(mask=m, **k) for k, m in zip(d["mask_keys"], masks)]
         layer.mask_loops = [Range(**r) for r in d["mask_loops"]]
         return layer
 

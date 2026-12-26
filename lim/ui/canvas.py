@@ -100,6 +100,8 @@ class Canvas(QWidget):
             self._render()
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         p.drawImage(self.target_rect(), self._image)
+        if self.painting and self.doc.layer and len(self.doc.layer.mask_keys) > 1:
+            self.draw_mask_path(p)
         if self.painting and self.doc.layer and self._mouse is not None:
             r = self.radius * self.target_rect().width() / self.doc.project.size[0]
             p.setRenderHint(QPainter.Antialiasing)
@@ -109,6 +111,20 @@ class Canvas(QWidget):
                 if self.softness > 0.01:
                     p.setPen(QPen(color, width, Qt.DotLine))
                     p.drawEllipse(self._mouse, r * (1 - self.softness), r * (1 - self.softness))
+
+    def draw_mask_path(self, p):
+        """The way the painted blobs will travel between mask keyframes."""
+        r = self.target_rect()
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setBrush(QColor(255, 255, 255))
+        for line in self.doc.layer.mask_paths():
+            points = [QPointF(r.left() + x * r.width(), r.top() + y * r.height()) for x, y in line]
+            for color, width, style in ((QColor(0, 0, 0, 160), 3, Qt.SolidLine),
+                                        (QColor(255, 255, 255), 1, Qt.DashLine)):
+                p.setPen(QPen(color, width, style))
+                p.drawPolyline(points)
+            p.drawEllipse(points[0], 3, 3)
+            p.drawEllipse(points[-1], 3, 3)
 
     # -- painting (on every selected effect) ----------------------------------
     def begin_stroke(self, point, erase):
@@ -186,7 +202,7 @@ class Canvas(QWidget):
             return
         factor = 1.0015 ** e.angleDelta().y()
         if e.modifiers() & Qt.ControlModifier and self.painting:
-            self.radius = max(2.0, min(1000.0, self.radius * factor))
+            self.radius = max(2.0, min(1000.0, self.radius / factor))
             self.brush_changed.emit()
         else:
             new = max(0.2, min(16.0, self.zoom * factor))

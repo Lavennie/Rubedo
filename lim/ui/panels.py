@@ -1,14 +1,88 @@
 """Right-hand panel: video settings, properties, timing/loops and mask."""
 import numpy as np
-from PySide6.QtCore import Qt, QSignalBlocker, QTimer
+from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QObject, QEvent
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QSlider,
                                QCheckBox, QComboBox, QPushButton, QToolButton, QScrollArea,
-                               QGroupBox, QFormLayout)
+                               QGroupBox, QFormLayout, QApplication, QAbstractSpinBox,
+                               QAbstractSlider, QScrollBar)
 
 from ..curves import add_range, set_range
 from . import keyops
 from .document import MASK
 from .widgets import ScrubLabel, spin, scrub_for
+
+
+STYLE = """
+QGroupBox { background: #2e3037; border: 1px solid #52555f; border-radius: 6px;
+            margin-top: 30px; padding: 6px; font-weight: bold; }
+QGroupBox::title { subcontrol-origin: margin; left: 0px; top: 4px; padding: 4px 10px;
+                   border-radius: 4px; color: white; }
+QGroupBox#video::title { background: #555a66; }
+QGroupBox#properties::title { background: #3d6fd1; }
+QGroupBox#timing::title { background: #2f8a6e; }
+QGroupBox#mask::title { background: #a8456b; }
+QGroupBox QLabel, QGroupBox QCheckBox { font-weight: normal; }
+"""
+
+
+class Group(QGroupBox):
+    """A titled section. Unless asked to, clicks in its gaps do not count as "empty space"."""
+
+    def __init__(self, title, kind, pass_clicks=False):
+        super().__init__(title)
+        self.setObjectName(kind)
+        self.pass_clicks = pass_clicks
+
+    def mousePressEvent(self, e):
+        super().mousePressEvent(e)
+        if not self.pass_clicks:
+            e.accept()
+
+
+class Body(QWidget):
+    def __init__(self, doc):
+        super().__init__()
+        self.doc = doc
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton:
+            self.doc.clear_params()
+
+
+class WheelGuard(QObject):
+    """After scrolling the panel, fields that slide under the resting mouse ignore the wheel
+    until the mouse has moved."""
+
+    def __init__(self, panel):
+        super().__init__(panel)
+        self.panel = panel
+        self.anchor = None          # where the mouse was while scrolling
+        QApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        if kind == QEvent.MouseButtonPress:
+            self.anchor = None
+            return False
+        if kind not in (QEvent.Wheel, QEvent.MouseMove) or not isinstance(obj, QWidget):
+            return False
+        if self.anchor is not None:
+            if (event.globalPosition() - self.anchor).manhattanLength() > 6:
+                self.anchor = None
+        if kind != QEvent.Wheel or not self.panel.isAncestorOf(obj):
+            return False
+        widget = obj
+        while widget is not None and widget is not self.panel:
+            if isinstance(widget, QScrollBar):
+                break
+            if isinstance(widget, (QAbstractSpinBox, QAbstractSlider, QComboBox)):
+                if self.anchor is None:
+                    return False                  # deliberate: let the field have it
+                QApplication.sendEvent(self.panel.verticalScrollBar(), event)
+                return True
+            widget = widget.parentWidget()
+        self.anchor = event.globalPosition()
+        return False
 
 
 class ParamRow:
@@ -60,7 +134,7 @@ class ParamRow:
 
     def edit(self, value):
         """Sets this property on every selected effect."""
-        self.doc.select_param(self.param.id)
+        self.doc.focus_param(self.param.id)
         for layer, param in self.targets():
             self.doc.set_value(layer, param, value)
         self.doc.changed.emit()
@@ -68,8 +142,7 @@ class ParamRow:
 
     def drag_start(self):
         doc = self.doc
-        if self.param.id not in [p.id for p in doc.params()]:
-            doc.select_param(self.param.id)
+        doc.focus_param(self.param.id)
         self.start = [(l, p, l.value(p, doc.time)) for l, p in doc.pairs()
                       if p.type in ("float", "int")]
         doc.interacting = True
@@ -82,8 +155,7 @@ class ParamRow:
 
     def toggle_key(self):
         doc = self.doc
-        if self.param.id not in [p.id for p in doc.params()]:
-            doc.select_param(self.param.id)
+        doc.focus_param(self.param.id)
         here = [(l, p, l.track(p).key_at(doc.key_time(l, p.id), doc.tol)) for l, p in doc.pairs()]
         clicked = [k for l, p, k in here if p.id == self.param.id]
         if all(clicked):
@@ -120,11 +192,11 @@ class ParamRow:
         self.key.setStyleSheet("color: #ffc43d;" if animated else "")
 
 
-class RangeEditor(QGroupBox):
+class RangeEditor(Group):
     """Edits a list of ranges, on all selected targets at once."""
 
     def __init__(self, title, doc, lists, loop_only, keep_one=False):
-        super().__init__(title)
+        super().__init__(title, "mask" if "mask" in title else "timing")
         self.doc, self.lists, self.loop_only, self.keep_one = doc, lists, loop_only, keep_one
         form = QFormLayout(self)
         top = QHBoxLayout()
@@ -222,6 +294,8 @@ class PropertyPanel(QScrollArea):
         self.paint = None
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setStyleSheet(STYLE)
+        self.guard = WheelGuard(self)
         doc.structure.connect(self.rebuild)
         doc.changed.connect(self.refresh)
         doc.time_changed.connect(self.refresh)
@@ -232,9 +306,8 @@ class PropertyPanel(QScrollArea):
         self.doc.end_interaction()
         self.rows, self.editors, self.video = [], [], None
         self.paint = None
-        body = QWidget()
+        body = Body(self.doc)
         box = QVBoxLayout(body)
-        self.setWidget(body)
         doc = self.doc
         if doc.project.source is not None:
             self._video_group(box)
@@ -250,6 +323,9 @@ class PropertyPanel(QScrollArea):
             else:
                 box.addWidget(QLabel("An effect folder is missing."))
         box.addStretch()
+        scrolled = self.verticalScrollBar().value()
+        self.setWidget(body)
+        self.verticalScrollBar().setValue(scrolled)
         self.refresh()
 
     def refresh(self):
@@ -263,15 +339,21 @@ class PropertyPanel(QScrollArea):
                     widget.setValue(getattr(self.doc.project, attr))
         if self.paint:
             keys = self.doc.layer.mask_keys
-            self.transition.setEnabled(bool(keys))
             self.mask_info.setText(f"Animated: {len(keys)} keyframe(s)" if keys else "Not animated")
-            k = self.current_mask_key()
-            with QSignalBlocker(self.transition):
-                self.transition.setCurrentIndex(1 if k and k.transition == "teleport" else 0)
+            targets = self.option_keys()
+            for attr, combo in self.mask_combos.items():
+                combo.setEnabled(bool(targets))
+                if targets:
+                    with QSignalBlocker(combo):
+                        combo.setCurrentIndex(combo.findData(getattr(targets[-1], attr)))
+
+    def option_keys(self):
+        chosen = [k for _, pid, k in self.doc.keys if pid == MASK]
+        return chosen or [k for k in map(self.current_mask_key, self.doc.layers) if k]
 
     def _video_group(self, box):
         doc = self.doc
-        group = QGroupBox("Video")
+        group = Group("Video", "video")
         form = QFormLayout(group)
         duration = spin(0.1, 3600, doc.project.duration, 0.5, 2, " s")
         fps = spin(1, 120, doc.project.fps, 1, 0, " fps")
@@ -298,7 +380,8 @@ class PropertyPanel(QScrollArea):
     def _property_group(self, box):
         doc = self.doc
         names = {l.effect_id for l in doc.layers}
-        group = QGroupBox(doc.effect.name if len(names) == 1 else "Common properties")
+        group = Group(doc.effect.name if len(names) == 1 else "Common properties",
+                      "properties", pass_clicks=True)
         group.setToolTip("Click a name to select it; Ctrl/Shift+click selects several.")
         grid = QGridLayout(group)
         for i, param in enumerate(doc.common_params()):
@@ -323,7 +406,7 @@ class PropertyPanel(QScrollArea):
 
     def _mask_group(self, box):
         c, doc = self.canvas, self.doc
-        group = QGroupBox("Mask (where it applies)")
+        group = Group("Mask (where it applies)", "mask")
         form = QFormLayout(group)
         self.paint = QPushButton("Paint mask")
         self.paint.setCheckable(True)
@@ -355,12 +438,20 @@ class PropertyPanel(QScrollArea):
         add = QPushButton("Add mask keyframe at playhead")
         add.clicked.connect(self.add_mask_key)
         self.mask_info = QLabel()
-        self.transition = QComboBox()
-        self.transition.addItems(["Shift into next shape", "Teleport to next shape"])
-        self.transition.currentIndexChanged.connect(self.set_transition)
         form.addRow(add)
         form.addRow(self.mask_info)
-        form.addRow("Change", self.transition)
+        self.mask_combos = {}
+        for attr, title, choices in keyops.MASK_OPTIONS:
+            combo = QComboBox()
+            for value, name in choices:
+                combo.addItem(name, value)
+            combo.setToolTip("Applies to the selected mask keyframes, or else to the one at or "
+                             "before the playhead. It describes the way to the next keyframe.")
+            combo.currentIndexChanged.connect(
+                lambda _, a=attr, c=combo: keyops.set_mask_option(doc, a, c.currentData(),
+                                                                  self.option_keys()))
+            self.mask_combos[attr] = combo
+            form.addRow(title, combo)
         box.addWidget(group)
         loops = RangeEditor("Loop for mask animation", doc,
                             lambda: [l.mask_loops for l in
@@ -374,14 +465,6 @@ class PropertyPanel(QScrollArea):
         t = layer.mask_time(self.doc.time)
         before = [k for k in layer.mask_keys if k.t <= t + self.doc.tol]
         return before[-1] if before else (layer.mask_keys[0] if layer.mask_keys else None)
-
-    def set_transition(self, index):
-        for layer in self.doc.layers:
-            k = self.current_mask_key(layer)
-            if k:
-                k.transition = "teleport" if index else "shift"
-        self.doc.changed.emit()
-        self.doc.commit()
 
     def add_mask_key(self):
         doc = self.doc

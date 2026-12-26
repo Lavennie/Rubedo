@@ -11,6 +11,12 @@ LEFT, RIGHT, RULER, ROW = 130, 16, 24, 20
 BG, PANEL, TEXT = QColor(30, 31, 35), QColor(40, 42, 48), QColor(205, 207, 214)
 ACCENT, KEY, HEAD = QColor(76, 141, 255), QColor(255, 196, 61), QColor(255, 82, 82)
 ACTIVE = "active"
+COLORS = [ACCENT, QColor(250, 140, 70), QColor(76, 200, 160), QColor(232, 110, 190),
+          QColor(170, 130, 255), QColor(200, 210, 80), QColor(255, 100, 100), QColor(90, 210, 235)]
+
+
+def layer_color(doc, layer):
+    return COLORS[doc.layers.index(layer) % len(COLORS)]
 
 
 def diamond(p, pos, color, r=5):
@@ -81,16 +87,23 @@ class TimeView(QWidget):
                 self.add_menu_actions(menu.addMenu(title),
                                       [f"{prefix}_{m}" for m in ("smooth", "linear", "hold", "free")])
         if any(pid == MASK for _, pid, _ in self.doc.keys):
-            for name, value in (("Mask: shift into the next shape", "shift"),
-                                ("Mask: teleport to the next shape", "teleport")):
-                menu.addAction(name, lambda v=value: keyops.set_transition(self.doc, v))
+            for attr, title, choices in keyops.MASK_OPTIONS:
+                sub = menu.addMenu(f"Mask: {title.lower()}")
+                for value, name in choices:
+                    sub.addAction(name, lambda a=attr, v=value: keyops.set_mask_option(self.doc, a, v))
         menu.addSeparator()
-        self.add_menu_actions(menu, ["delete_keyframes"])
+        self.add_menu_actions(menu, ["delete"])
         menu.exec(pos)
+
+    def start_scrub(self, x):
+        self.drag = ("scrub",)
+        self.doc.scrubbing = True
+        self.doc.set_time(self.t_of(x))
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton and self.drag:
             self.drag = None
+            self.doc.scrubbing = False
             self.doc.end_interaction()
             self.update()
 
@@ -150,6 +163,10 @@ class DopeSheet(TimeView):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), BG)
+        if not doc.effect:
+            p.setPen(QColor(130, 132, 142))
+            p.drawText(self.rect(), Qt.AlignCenter, "Select an effect to see its timeline")
+            return
         dur = doc.project.duration
         step = next(s for s in (0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 600)
                     if self.x_of(s) - self.x_of(0) >= 55 or s == 600)
@@ -161,10 +178,6 @@ class DopeSheet(TimeView):
             p.drawText(QPointF(x + 3, 14), f"{i * step:g}s")
         p.setPen(TEXT)
         p.drawText(8, 15, f"{doc.time:.2f} / {dur:g} s")
-        if not doc.effect:
-            p.drawText(8, RULER + 18, "Add an effect to animate its properties.")
-            self.draw_playhead(p)
-            return
         chosen = [q.id for q in doc.params()]
         labels = {ACTIVE: "Active (on)", MASK: "Mask"}
         labels.update({q.id: q.label for q in doc.common_params()})
@@ -188,9 +201,9 @@ class DopeSheet(TimeView):
                         self.draw_range(p, r, top + 2, ROW - 4, QColor(76, 200, 160, 60), n == primary)
             for layer, pid, k in self.row_keys(rid):
                 pos = QPointF(self.x_of(k.t), top + ROW / 2)
-                color = QColor(255, 255, 255) if keyops.is_selected(doc, k) else QColor(KEY)
-                if layer is not doc.layer:
-                    color.setAlpha(150)
+                color = QColor(KEY) if len(doc.selected) == 1 else QColor(layer_color(doc, layer))
+                if keyops.is_selected(doc, k):
+                    color = QColor(255, 255, 255)
                 if pid == MASK and k.transition == "teleport":
                     p.setBrush(color)
                     p.setPen(QPen(QColor(0, 0, 0), 1))
@@ -205,24 +218,28 @@ class DopeSheet(TimeView):
 
     def mousePressEvent(self, e):
         doc, pos = self.doc, e.position()
-        if e.button() != Qt.LeftButton or doc.project.source is None:
+        if e.button() != Qt.LeftButton or not doc.effect:
             return
         toggle = bool(e.modifiers() & Qt.ControlModifier)
         shift = bool(e.modifiers() & Qt.ShiftModifier)
         rid = self.row_at(pos.y())
         if rid is None:
-            self.drag = ("scrub",)
-            doc.set_time(self.t_of(pos.x()))
+            if pos.y() < RULER and pos.x() >= LEFT - 6:
+                self.start_scrub(pos.x())
+            else:                       # empty space below the rows
+                doc.clear_params()
             return
         if pos.x() < LEFT - 6:          # property names
             if rid not in (ACTIVE, MASK):
                 doc.select_param(rid, shift, toggle)
+            else:
+                doc.clear_params()
             return
         item = self.key_near(pos)
         if item:
             keyops.click(doc, item, toggle or shift)
             if rid != MASK and not toggle and not shift:
-                doc.select_param(rid)
+                doc.focus_param(rid)
             doc.set_time(item[2].t)
             if keyops.is_selected(doc, item[2]):
                 doc.interacting = True
@@ -295,7 +312,7 @@ class DopeSheet(TimeView):
             if not self.range_near(pos, rid)[0]:
                 self.add_ranges(rid, self.t_of(pos.x()))
         elif rid != MASK:
-            doc.select_param(rid)
+            doc.focus_param(rid)
             t = self.t_of(pos.x())
             new = []
             for layer, q in doc.pairs([p for p in doc.common_params() if p.id == rid]):

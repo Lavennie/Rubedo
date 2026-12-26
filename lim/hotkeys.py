@@ -8,12 +8,13 @@ DEFAULTS = {
     "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "export": "Ctrl+E",
     "quit": "Ctrl+Q",
     "undo": "Ctrl+Z", "redo": ["Ctrl+Y", "Ctrl+Shift+Z"],
-    "add_keyframe": "K", "delete_keyframes": "Delete", "select_all_keyframes": "Ctrl+A",
+    "delete": "Delete",
+    "add_keyframe": "K", "delete_keyframes": "", "select_all_keyframes": "Ctrl+A",
     "previous_keyframe": "J", "next_keyframe": "L",
     "both_smooth": "F9", "both_linear": "F10", "both_hold": "F11", "both_free": "F12",
     "left_smooth": "", "left_linear": "", "left_hold": "", "left_free": "",
     "right_smooth": "", "right_linear": "", "right_hold": "", "right_free": "",
-    "rename_effect": "F2", "duplicate_effect": "Ctrl+D", "remove_effect": "Shift+Delete",
+    "rename_effect": "F2", "duplicate_effect": "Ctrl+D", "remove_effect": "",
     "move_effect_up": "Ctrl+Up", "move_effect_down": "Ctrl+Down",
     "paint_mask": "B", "eraser": "E", "smaller_brush": "[", "larger_brush": "]",
     "mask_keyframe": "M",
@@ -36,6 +37,10 @@ def load(path):
                 raise ValueError("it must contain { \"action\": \"key\" } pairs")
         except (ValueError, OSError) as e:
             return keys, [f"{path.name} could not be read, using defaults: {e}"]
+    if "delete" not in user:       # a shortcut file from the previous version
+        for old, key in (("delete_keyframes", "Delete"), ("remove_effect", "Shift+Delete")):
+            if user.get(old) == key:
+                del user[old]
     for action, value in user.items():
         if action.startswith("_"):
             continue

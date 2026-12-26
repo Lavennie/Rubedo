@@ -90,10 +90,21 @@ def set_mode(doc, mode, sides=("left", "right")):
     doc.commit()
 
 
-def set_transition(doc, transition):
-    for _, pid, key in doc.keys:
-        if pid == MASK:
-            key.transition = transition
+MASK_OPTIONS = (
+    ("transition", "Change", (("shift", "Shift into next shape"),
+                              ("teleport", "Teleport to next shape"))),
+    ("easing", "Speed", (("flow", "Flow (no stopping at keyframes)"), ("linear", "Linear"),
+                         ("ease_in", "Ease in"), ("ease_out", "Ease out"),
+                         ("ease_in_out", "Ease in and out"), ("overshoot", "Overshoot"),
+                         ("bounce", "Bounce"))),
+    ("path", "Path", (("smooth", "Smooth curve through keyframes"), ("straight", "Straight lines"),
+                      ("arc_left", "Arc to the left"), ("arc_right", "Arc to the right"))),
+)
+
+
+def set_mask_option(doc, attr, value, keys=None):
+    for key in keys if keys is not None else [k for _, pid, k in doc.keys if pid == MASK]:
+        setattr(key, attr, value)
     doc.changed.emit()
     doc.commit()
 
