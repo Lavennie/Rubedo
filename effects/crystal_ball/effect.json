@@ -1,0 +1,82 @@
+{
+ "name": "Crystal Ball",
+ "category": "Reflections",
+ "icon": "🔮",
+ "order": 19,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "min": 0.05,
+   "max": 1,
+   "default": 0.34,
+   "step": 0.01
+  },
+  {
+   "id": "mist",
+   "label": "Magic mist",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Mist color",
+   "type": "color",
+   "default": "#a66bff"
+  },
+  {
+   "id": "speed",
+   "label": "Mist speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "outside",
+   "label": "Darken outside",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

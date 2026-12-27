@@ -20,6 +20,13 @@
    "min": 0,
    "max": 0.5,
    "default": 0.05
+  },
+  {
+   "id": "angle",
+   "label": "Extra tilt",
+   "min": -45,
+   "max": 45,
+   "default": 0
   }
  ]
 }

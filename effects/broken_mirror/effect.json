@@ -1,0 +1,75 @@
+{
+ "name": "Broken Mirror",
+ "category": "Reflections",
+ "icon": "🪞",
+ "order": 22,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "pieces",
+   "label": "Pieces",
+   "type": "int",
+   "min": 3,
+   "max": 40,
+   "default": 12,
+   "step": 1
+  },
+  {
+   "id": "offset",
+   "label": "Displacement",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "tilt",
+   "label": "Tilt (deg)",
+   "min": 0,
+   "max": 40,
+   "default": 8,
+   "step": 0.5
+  },
+  {
+   "id": "edge",
+   "label": "Edges",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Drift",
+   "min": 0,
+   "max": 2,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  }
+ ]
+}

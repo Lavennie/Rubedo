@@ -1,0 +1,72 @@
+{
+ "name": "Shockwave",
+ "category": "Distort",
+ "icon": "💥",
+ "order": 32,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Waves per second",
+   "min": 0,
+   "max": 4,
+   "default": 0.7,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "strength_px",
+   "label": "Push (px)",
+   "min": 0,
+   "max": 150,
+   "default": 40,
+   "step": 1
+  },
+  {
+   "id": "width",
+   "label": "Ring width",
+   "min": 0.01,
+   "max": 0.4,
+   "default": 0.08,
+   "step": 0.01
+  },
+  {
+   "id": "flash",
+   "label": "Ring light",
+   "min": 0,
+   "max": 1,
+   "default": 0.25,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Ring color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  }
+ ]
+}

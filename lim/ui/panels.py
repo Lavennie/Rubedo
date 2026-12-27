@@ -10,7 +10,9 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, Q
 from .. import themes
 from ..curves import add_range, set_range
 from . import keyops
+from .color_picker import ColorButton
 from .document import MASK
+from .handles import WARP_TOOLS
 from .widgets import ScrubLabel, spin, scrub_for
 
 
@@ -82,8 +84,11 @@ class ParamRow:
     """Draggable name, slider, number box and keyframe button for one property."""
     TICKS = 1000
 
-    def __init__(self, doc, param, grid, row):
-        self.doc, self.param = doc, param
+    def __init__(self, doc, param, grid, row, canvas=None):
+        self.doc, self.param, self.canvas = doc, param, canvas
+        if param.painted:
+            self.painted_row(grid, row)
+            return
         self.label = ScrubLabel(param.label)
         self.label.clicked.connect(lambda mods: doc.select_param(
             param.id, bool(mods & Qt.ShiftModifier), bool(mods & Qt.ControlModifier)))
@@ -103,7 +108,14 @@ class ParamRow:
         grid.addLayout(name, row, 0, 1, 2)
         grid.addWidget(self.key, row, 2)
         self.slider = None
-        if param.type == "bool":
+        self.before = None
+        if param.type == "color":
+            self.editor = ColorButton()
+            self.editor.started.connect(self.color_started)
+            self.editor.previewed.connect(self.edit)
+            self.editor.cancelled.connect(lambda _: self.color_finished(None))
+            self.editor.picked.connect(self.color_finished)
+        elif param.type == "bool":
             self.editor = QCheckBox("On")
             self.editor.clicked.connect(lambda _: self.edit(int(self.editor.checkState() != Qt.Unchecked)))
         elif param.type == "choice":
@@ -128,6 +140,88 @@ class ParamRow:
 
     def targets(self):
         return self.doc.pairs([self.param])
+
+    # -- colours: the picker previews live, and Cancel puts everything back ----
+    def color_started(self):
+        self.doc.focus_param(self.param.id)
+        tracks = [l.track(p) for l, p in self.targets()]
+        self.before = [(t, t.value, [(k, k.v) for k in t.keys]) for t in tracks]
+        self.doc.interacting = True
+
+    def color_finished(self, value):
+        if self.before is not None:
+            for track, fixed, keys in self.before:
+                track.value = fixed
+                track.keys[:] = [k for k, _ in keys]
+                for k, v in keys:
+                    k.v = v
+            self.before = None
+            self.doc.interacting = False
+        if value is None:
+            self.doc.changed.emit()
+        else:
+            self.edit(value)
+
+    # -- painted properties: tools for working on the picture -----------------------
+    def painted_row(self, grid, row):
+        overlay = self.canvas.overlay
+        box = QWidget()
+        form = QFormLayout(box)
+        form.setContentsMargins(0, 0, 0, 0)
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        form.addRow(self.info)
+
+        def tool(label, lo, hi, step, attr):
+            widget = spin(lo, hi, getattr(overlay, attr), step, 2)
+            widget.valueChanged.connect(lambda v: (setattr(overlay, attr, v), self.canvas.update()))
+            form.addRow(label, widget)
+            self.tools.append((widget, attr))
+
+        self.tools = []
+        if self.param.type == "field":
+            tool("Dot size", 0.02, 1.0, 0.02, "node_radius")
+            tool("Dot strength", 0.05, 1.0, 0.05, "node_strength")
+        else:
+            combo = QComboBox()
+            for value, name in WARP_TOOLS:
+                combo.addItem(name, value)
+            combo.setCurrentIndex(combo.findData(overlay.warp_tool))
+            combo.currentIndexChanged.connect(lambda _: setattr(overlay, "warp_tool", combo.currentData()))
+            form.addRow("Tool", combo)
+            tool("Brush size", 0.02, 0.6, 0.02, "warp_radius")
+            tool("Brush strength", 0.05, 1.5, 0.05, "warp_strength")
+        buttons = QHBoxLayout()
+        self.remove_last = QPushButton("Remove last")
+        self.clear = QPushButton("Clear")
+        self.remove_last.clicked.connect(lambda _=False: self.trim(-1))
+        self.clear.clicked.connect(lambda _=False: self.trim(0))
+        buttons.addWidget(self.remove_last)
+        buttons.addWidget(self.clear)
+        form.addRow(buttons)
+        grid.addWidget(QLabel(f"<b>{self.param.label}</b>"), row, 0, 1, 3)
+        grid.addWidget(box, row + 1, 0, 1, 3)
+
+    def trim(self, end):
+        for layer, param in self.targets():
+            track = layer.track(param)
+            track.value = list(track.value[:end]) if end else []
+        self.doc.changed.emit()
+        self.doc.commit()
+
+    def refresh_painted(self):
+        items = self.doc.layer.track(self.doc.effect.param(self.param.id)).value
+        if self.param.type == "field":
+            self.info.setText(f"{len(items)} dot(s). Click or drag on the picture." if items
+                              else "Nothing placed: applies everywhere. Click or drag on the picture.")
+        else:
+            self.info.setText(f"{len(items)} brush stamp(s). Drag on the picture." if items
+                              else "Drag on the picture to liquify.")
+        self.clear.setEnabled(bool(items))
+        self.remove_last.setEnabled(bool(items))
+        for widget, attr in self.tools:
+            with QSignalBlocker(widget):
+                widget.setValue(getattr(self.canvas.overlay, attr))
 
     def slid(self, tick):
         p = self.param
@@ -176,6 +270,10 @@ class ParamRow:
     def refresh(self):
         doc = self.doc
         targets = self.targets()
+        if self.param.painted:
+            if doc.layer:
+                self.refresh_painted()
+            return
         if not targets:
             return
         values = [l.value(p, doc.time) for l, p in targets]
@@ -186,7 +284,10 @@ class ParamRow:
             v = doc.effect.param(self.param.id).clamp(values[0])
         mixed = max(values) - min(values) > 1e-6
         with QSignalBlocker(self.editor):
-            if self.param.type == "bool":
+            if self.param.type == "color":
+                if self.before is None:
+                    self.editor.set_value(v, mixed)
+            elif self.param.type == "bool":
                 self.editor.setTristate(mixed)
                 self.editor.setCheckState(Qt.PartiallyChecked if mixed else
                                           Qt.Checked if v else Qt.Unchecked)
@@ -421,7 +522,7 @@ class PropertyPanel(QScrollArea):
         group.setToolTip("Click a name to select it; Ctrl/Shift+click selects several.")
         grid = QGridLayout(group)
         for i, param in enumerate(doc.common_params()):
-            self.rows.append(ParamRow(doc, param, grid, i * 2))
+            self.rows.append(ParamRow(doc, param, grid, i * 2, self.canvas))
         box.addWidget(group)
 
     def _loop_groups(self, box):

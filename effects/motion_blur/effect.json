@@ -1,25 +1,32 @@
 {
-  "name": "Motion Blur",
-  "category": "Blur & Sharpen",
-  "icon": "💨",
-  "toolbar": true,
-  "order": 43,
-  "params": [
-    {
-      "id": "length",
-      "label": "Length (px)",
-      "min": 0,
-      "max": 150,
-      "default": 20,
-      "step": 1
-    },
-    {
-      "id": "angle",
-      "label": "Angle (deg)",
-      "min": 0,
-      "max": 360,
-      "default": 0,
-      "step": 1
-    }
-  ]
+ "name": "Motion Blur",
+ "category": "Blur & Sharpen",
+ "icon": "💨",
+ "order": 43,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "length",
+   "label": "Length (px)",
+   "min": 0,
+   "max": 150,
+   "default": 20,
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": 0,
+   "max": 360,
+   "default": 0,
+   "step": 1
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Direction"
+  }
+ ]
 }

@@ -1,25 +1,44 @@
 {
-  "name": "Light Leak",
-  "category": "Light",
-  "icon": "🌅",
-  "toolbar": true,
-  "order": 53,
-  "params": [
-    {
-      "id": "speed",
-      "label": "Speed",
-      "min": 0,
-      "max": 3,
-      "default": 0.3,
-      "step": 0.01
-    },
-    {
-      "id": "intensity",
-      "label": "Intensity",
-      "min": 0,
-      "max": 2,
-      "default": 0.8,
-      "step": 0.01
-    }
-  ]
+ "name": "Light Leak",
+ "category": "Light",
+ "icon": "🌅",
+ "order": 53,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.3,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff6e28"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff2878"
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffc850"
+  }
+ ]
 }

@@ -1,0 +1,34 @@
+{
+ "name": "Bounce",
+ "category": "Motion",
+ "icon": "🏀",
+ "order": 65,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Bounces per second",
+   "min": 0,
+   "max": 5,
+   "default": 1.2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "min": 0,
+   "max": 0.3,
+   "default": 0.06,
+   "step": 0.01
+  },
+  {
+   "id": "squash",
+   "label": "Squash",
+   "min": 0,
+   "max": 0.5,
+   "default": 0.08,
+   "step": 0.01
+  }
+ ]
+}

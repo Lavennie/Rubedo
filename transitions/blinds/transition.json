@@ -1,0 +1,24 @@
+{
+ "name": "Blinds",
+ "order": 140,
+ "params": [
+  {
+   "id": "count",
+   "label": "Strips",
+   "min": 2,
+   "max": 60,
+   "default": 12,
+   "type": "int"
+  },
+  {
+   "id": "direction",
+   "label": "Strips run",
+   "type": "choice",
+   "options": [
+    "Upright",
+    "Across"
+   ],
+   "default": 0
+  }
+ ]
+}

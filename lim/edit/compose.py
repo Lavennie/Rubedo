@@ -1,4 +1,4 @@
-"""Draws the timeline at a moment in time. Layers are premultiplied: (rgb, alpha or None)."""
+"""Draws the timeline at a moment in time, on the graphics card."""
 import os
 from collections import OrderedDict
 
@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QPointF
 from PySide6.QtGui import (QImage, QImageReader, QPainter, QPainterPath, QPen, QColor, QFont,
                            QFontMetricsF)
 
+from .. import gpu as gpus
 from ..media import VideoSource
 from . import transitions as transition_plugins
 from .model import TEXT_STYLE
@@ -28,9 +29,28 @@ def read_picture(path):
     return rgba[..., :3].copy() if rgba[..., 3].min() == 255 else rgba
 
 
-def _times(rgb, alpha):
-    """rgb * alpha / 255 for a one-channel alpha."""
-    return cv2.multiply(rgb, cv2.merge([alpha] * rgb.shape[2]), scale=1 / 255)
+PLACE = """#version 330
+uniform sampler2D u_media;
+uniform vec2 u_res, u_center, u_extent;
+uniform float u_angle, u_opacity;
+uniform int u_premultiplied;
+in vec2 v_uv; out vec4 f_color;
+void main() {
+    vec2 d = v_uv * u_res - u_center;
+    float c = cos(u_angle), s = sin(u_angle);
+    vec2 uv = vec2(c * d.x + s * d.y, -s * d.x + c * d.y) / u_extent + 0.5;
+    vec2 edge = min(uv, 1.0 - uv) * u_extent;
+    float cover = clamp(edge.x + 0.5, 0.0, 1.0) * clamp(edge.y + 0.5, 0.0, 1.0);
+    vec4 m = texture(u_media, clamp(uv, 0.0, 1.0));
+    if (u_premultiplied == 0) m.rgb *= m.a;
+    f_color = m * cover * u_opacity;
+}
+"""
+COPY = """#version 330
+uniform sampler2D u_layer;
+in vec2 v_uv; out vec4 f_color;
+void main() { f_color = texture(u_layer, v_uv); }
+"""
 
 
 class Composer:
@@ -42,7 +62,6 @@ class Composer:
         self.transitions = transition_plugins.discover()[0] if transitions is None else transitions
         self.errors = {}
         self._videos = OrderedDict()
-        self._small = OrderedDict()
         self._text = OrderedDict()
 
     @property
@@ -64,44 +83,57 @@ class Composer:
         self._videos.move_to_end(key)
         return source
 
-    def _frame(self, clip, local):
+    def _media(self, gpu, clip, local, size):
+        """(texture, width, height, premultiplied) of what the clip shows."""
+        if clip.children:
+            canvas = gpu.filled(size, (0, 0, 0, 0))
+            self._lane(gpu, None, clip.children, clip.source_time(local), size, canvas)
+            return canvas.tex, *self.size, 1
         if clip.kind == "image":
-            return clip.image
+            image = clip.image
+            tex = gpu.upload(image, ("image", id(image)), keep=image, mipmaps=True)
+            return tex, image.shape[1], image.shape[0], 0
         if not os.path.isfile(clip.path):
             raise FileNotFoundError(f"Missing file: {clip.path}")
-        source = self._video(clip)
-        return source.frame(max(0.0, clip.source_time(local)))
+        frame = self._video(clip).frame(max(0.0, clip.source_time(local)))
+        tex = gpu.upload(frame, ("video", clip.uid), mipmaps=True)
+        return tex, frame.shape[1], frame.shape[0], 0
 
-    def _scaled(self, image, size, still):
-        if not still:
-            return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
-        key = (id(image), size)
-        hit = self._small.get(key)
-        if hit is None or hit[0] is not image:
-            hit = self._small[key] = (image, cv2.resize(image, size, interpolation=cv2.INTER_AREA))
-            while len(self._small) > 16:
-                self._small.popitem(last=False)
-        return hit[1]
+    def _place(self, gpu, tex, size, center, extent, angle, opacity, premultiplied):
+        layer = gpu.filled(size, (0, 0, 0, 0))
+        gpu.draw(PLACE, layer, {"u_res": (float(size[0]), float(size[1])), "u_center": center,
+                                "u_extent": extent, "u_angle": float(np.radians(angle)),
+                                "u_opacity": float(opacity), "u_premultiplied": premultiplied},
+                 {"u_media": tex})
+        return layer
 
     # -- one clip ------------------------------------------------------------------
-    def layer(self, track, clip, local, size):
-        """The clip as a canvas-sized layer, or None when nothing is visible."""
+    def layer(self, gpu, track, clip, local, size):
+        """The clip as a canvas-sized premultiplied texture, or None when nothing is visible."""
         if local > clip.duration:           # held beyond its end, during a transition
             opacity = clip.value("opacity", clip.duration) / 100
         else:
             opacity = clip.value("opacity", local) / 100 * clip.fade(local)
-        if opacity <= 0:
+        scale = clip.value("scale", local) / 100
+        if opacity <= 0 or scale <= 0:
             return None
-        if clip.kind == "text":
-            return self._text_layer(track, clip, local, size, opacity)
-        return self._media_layer(clip, local, size, opacity)
-
-    def _media_layer(self, clip, local, size, opacity):
-        image = self._frame(clip, local)
         cw, ch = self.project.timeline.size
         out_w, out_h = size
         sx, sy = out_w / cw, out_h / ch
-        mh, mw = image.shape[:2]
+        x, y = clip.value("x", local), clip.value("y", local)
+        angle = clip.value("rotation", local)
+        if clip.kind == "text" and not clip.children:
+            if not clip.text.strip():
+                return None
+            style = self.text_style(track, clip)
+            if track is not None and track.kind == "lyrics" and track.singers:
+                y += track.singers[min(clip.lane, len(track.singers) - 1)]["y"]
+            image = self.text_image(clip.text, style, sy)
+            tex = gpu.upload(image, ("text", id(image)), keep=image)
+            extent = (image.shape[1] * scale, image.shape[0] * scale)
+            center = (out_w / 2 + x / 100 * out_w, out_h / 2 + y / 100 * out_h)
+            return self._place(gpu, tex, size, center, extent, angle, opacity, 1)
+        tex, mw, mh, premultiplied = self._media(gpu, clip, local, size)
         if clip.fit == "fit":
             fx = fy = min(cw / mw, ch / mh)
         elif clip.fit == "fill":
@@ -110,127 +142,142 @@ class Composer:
             fx, fy = cw / mw, ch / mh
         else:
             fx = fy = 1.0
+        extent = (mw * fx * scale * sx, mh * fy * scale * sy)
+        center = (out_w / 2 + x / 100 * out_w, out_h / 2 + y / 100 * out_h)
+        return self._place(gpu, tex, size, center, extent, angle, opacity, premultiplied)
+
+    def bounds(self, track, clip, local):
+        """Where a clip sits: (centre, size) as fractions of the canvas, and its angle."""
+        cw, ch = self.project.timeline.size
+        x, y = clip.value("x", local), clip.value("y", local)
         scale = clip.value("scale", local) / 100
-        fx, fy = fx * scale * sx, fy * scale * sy      # media pixels -> output pixels
-        if fx <= 0 or fy <= 0:
-            return None
-        x, y = clip.value("x", local) / 100 * out_w, clip.value("y", local) / 100 * out_h
         angle = clip.value("rotation", local)
-        width, height = mw * fx, mh * fy
-        plain = not angle and not x and not y and abs(width - out_w) < 0.6 and abs(height - out_h) < 0.6
-        if plain:
-            if (mw, mh) != size:
-                image = self._scaled(image, size, clip.kind == "image")
-        elif fx < 0.75 or fy < 0.75:      # shrink first, warping alone would alias
-            w, h = max(1, round(width)), max(1, round(height))
-            image = self._scaled(image, (w, h), clip.kind == "image")
-            mw, mh, fx, fy = w, h, width / w, height / h
-        rgb, alpha = image[..., :3], image[..., 3] if image.shape[2] == 4 else None
-        if not plain:
-            c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-            linear = np.array([[c * fx, -s * fy], [s * fx, c * fy]])
-            middle = np.array([out_w / 2 + x, out_h / 2 + y])
-            shift = middle - linear @ np.array([mw / 2, mh / 2]) + linear @ np.array([0.5, 0.5]) - 0.5
-            m = np.float32(np.column_stack([linear, shift]))
-            rgb = cv2.warpAffine(rgb, m, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            alpha = cv2.warpAffine(np.full((mh, mw), 255, np.uint8) if alpha is None else alpha,
-                                   m, size, flags=cv2.INTER_LINEAR)
-        if alpha is None:
-            if opacity >= 1:
-                return np.ascontiguousarray(rgb), None
-            alpha = np.full((out_h, out_w), 255, np.uint8)
-        if opacity < 1:
-            alpha = cv2.convertScaleAbs(alpha, alpha=opacity)
-        alpha = np.ascontiguousarray(alpha)
-        return _times(np.ascontiguousarray(rgb), alpha), alpha
+        if clip.kind == "text" and not clip.children:
+            if track is not None and track.kind == "lyrics" and track.singers:
+                y += track.singers[min(clip.lane, len(track.singers) - 1)]["y"]
+            if not clip.text.strip():
+                return None
+            image = self.text_image(clip.text, self.text_style(track, clip), 1.0)
+            w, h = image.shape[1] * scale, image.shape[0] * scale
+        else:
+            if clip.children:
+                mw, mh = cw, ch
+            elif clip.kind == "image":
+                mh, mw = clip.image.shape[:2]
+            else:
+                mw, mh = self._video(clip).size
+            fx, fy = {"fit": (min(cw / mw, ch / mh),) * 2, "fill": (max(cw / mw, ch / mh),) * 2,
+                      "stretch": (cw / mw, ch / mh)}.get(clip.fit, (1.0, 1.0))
+            w, h = mw * fx * scale, mh * fy * scale
+        return (0.5 + x / 100, 0.5 + y / 100), (w / cw, h / ch), angle
 
     def text_style(self, track, clip):
         style = dict(TEXT_STYLE)
-        if track.kind == "lyrics":
+        if track is not None and track.kind == "lyrics":
             style.update(track.style)
             if track.singers:
                 style["color"] = track.singers[min(clip.lane, len(track.singers) - 1)]["color"]
         style.update(clip.style)
         return style
 
-    def _text_layer(self, track, clip, local, size, opacity):
-        if not clip.text.strip():
-            return None
-        cw, ch = self.project.timeline.size
-        style = self.text_style(track, clip)
-        x, y = clip.value("x", local), clip.value("y", local)
-        if track.kind == "lyrics" and track.singers:
-            y += track.singers[min(clip.lane, len(track.singers) - 1)]["y"]
-        scale, angle = clip.value("scale", local) / 100, clip.value("rotation", local)
-        if scale <= 0:
-            return None
-        key = (clip.text, tuple(sorted(style.items())), x, y, scale, angle, size, (cw, ch))
+    def text_image(self, text, style, output_scale):
+        canvas = self.project.timeline.size
+        key = (text, tuple(sorted(style.items())), round(output_scale, 5), canvas)
         image = self._text.get(key)
         if image is None:
-            image = self._text[key] = draw_text(clip.text, style, size, size[1] / ch,
-                                                (cw, ch), x, y, scale, angle)
-            while len(self._text) > 24:
+            image = self._text[key] = draw_text(text, style, output_scale, canvas)
+            while len(self._text) > 48:
                 self._text.popitem(last=False)
-        if opacity < 1:
-            image = cv2.convertScaleAbs(image, alpha=opacity)
-        return np.ascontiguousarray(image[..., :3]), np.ascontiguousarray(image[..., 3])
+        self._text.move_to_end(key)
+        return image
 
-    # -- the whole picture ------------------------------------------------------------
-    def frame(self, t, size=None):
-        tl, fps = self.project.timeline, self.project.fps
-        size = size or tl.size
+    # -- transitions -------------------------------------------------------------------
+    def blend(self, gpu, name, params, old, new, progress, size, label):
+        effect = self.transitions.get(name)
+        if effect is None:
+            self.errors[label] = f"transition '{name}' is missing"
+            return new if progress >= 0.5 else old
+        old = old or gpu.filled(size, (0, 0, 0, 0))
+        new = new or gpu.filled(size, (0, 0, 0, 0))
+        out = gpu.acquire(size)
+        progress = float(min(1.0, max(0.0, progress)))
+        values = effect.values(params)
+        if effect.shader:
+            uniforms = {"u_res": (float(size[0]), float(size[1])), "u_progress": progress}
+            for p in effect.params:
+                v = values[p.id]
+                if p.type == "color":
+                    uniforms[f"p_{p.id}"] = tuple(((v >> s) & 255) / 255 for s in (16, 8, 0))
+                else:
+                    uniforms[f"p_{p.id}"] = float(v) if p.type == "float" else int(v)
+            gpu.draw(effect.shader, out, uniforms, {"u_from": old, "u_to": new})
+        else:
+            a, b = gpu.read(old, 4), gpu.read(new, 4)
+            result = effect.apply(a, b, progress, values)
+            if result.shape != a.shape or result.dtype != np.uint8:
+                raise ValueError("apply() must return an RGBA image of the same size")
+            out.tex.write(np.ascontiguousarray(result))
+        gpu.free(old, new)
+        return out
+
+    # -- a row of clips and the whole picture ---------------------------------------------
+    def _lane(self, gpu, track, clips, t, size, target):
+        """Draws the clips of one lane that are visible at t over the target."""
+        active = sorted((c for c in clips if c.start - 1e-6 <= t < c.end - 1e-6), key=lambda c: c.start)
+        if not active:
+            return
+        fps = self.project.fps
+        try:
+            if len(active) >= 2:            # covering each other: blend across the covered time
+                a, b = active[-2], active[-1]
+                covered = max(1e-6, min(a.end, b.end) - b.start)
+                old = self.layer(gpu, track, a, t - a.start, size)
+                new = self.layer(gpu, track, b, t - b.start, size)
+                out = self.blend(gpu, b.transition or "cross_dissolve", b.transition_params, old, new,
+                                 (t - b.start) / covered, size, b.name or b.kind)
+            else:
+                clip = active[0]
+                local = max(0.0, t - clip.start)
+                out = self.layer(gpu, track, clip, local, size)
+                length = min(clip.transition_len, clip.duration)
+                left = clip.duration - local
+                leaving = min(clip.transition_out_len, clip.duration)
+                if clip.transition and length > 0 and local < length:
+                    before = next((c for c in clips if c is not clip
+                                   and abs(c.end - clip.start) <= 1.5 / fps), None)
+                    old = self.layer(gpu, track, before, before.duration + local, size) if before else None
+                    out = self.blend(gpu, clip.transition, clip.transition_params, old, out,
+                                     local / length, size, clip.name or clip.kind)
+                elif clip.transition_out and leaving > 0 and left < leaving:
+                    out = self.blend(gpu, clip.transition_out, clip.transition_out_params, out, None,
+                                     1 - left / leaving, size, clip.name or clip.kind)
+        except Exception as e:
+            self.errors[active[-1].name or active[-1].kind] = str(e)
+            return
+        if out is not None:
+            gpu.draw(COPY, target, textures={"u_layer": out}, blend=True)
+            gpu.free(out)
+
+    def render_texture(self, gpu, t, size):
+        tl = self.project.timeline
         t = max(0.0, min(t, self.project.duration - 1e-4))
         self.errors = {}
         color = QColor(tl.background)
-        out = None
+        out = gpu.filled(size, (color.redF(), color.greenF(), color.blueF(), 1.0))
         for track in reversed(tl.tracks):
             if track.hidden or track.kind == "audio":
                 continue
-            for clip in track.clips:
-                if not clip.start - 1e-6 <= t < clip.end - 1e-6:
-                    continue
-                local = max(0.0, t - clip.start)
-                try:
-                    layer = self.layer(track, clip, local, size)
-                    layer = self._transition(track, clip, local, size, layer, fps)
-                except Exception as e:
-                    self.errors[clip.name or clip.kind] = str(e)
-                    continue
-                if layer is None:
-                    continue
-                rgb, alpha = layer
-                if alpha is None:
-                    out = rgb
-                    continue
-                if out is None:
-                    out = np.full((size[1], size[0], 3), (color.red(), color.green(), color.blue()), np.uint8)
-                out = cv2.add(rgb, _times(out, cv2.bitwise_not(alpha)))
-        if out is None:
-            out = np.full((size[1], size[0], 3), (color.red(), color.green(), color.blue()), np.uint8)
+            for lane in range(track.lanes()):
+                clips = [c for c in track.clips if c.lane == lane]
+                self._lane(gpu, track, clips, t, size, out)
         return out
 
-    def _transition(self, track, clip, local, size, layer, fps):
-        effect = self.transitions.get(clip.transition)
-        length = min(clip.transition_len, clip.duration)
-        if effect is None or length <= 0 or local >= length:
-            if clip.transition and effect is None:
-                self.errors[clip.name or clip.kind] = f"transition '{clip.transition}' is missing"
-            return layer
-        before = track.previous(clip, 1.5 / fps)
-        old = self.layer(track, before, before.duration + local, size) if before else None
-        result = effect.apply(_rgba(old, size), _rgba(layer, size), local / length,
-                              effect.values(clip.transition_params))
-        if result.shape != (size[1], size[0], 4) or result.dtype != np.uint8:
-            raise ValueError("apply() must return an RGBA image of the same size")
-        return np.ascontiguousarray(result[..., :3]), np.ascontiguousarray(result[..., 3])
-
-
-def _rgba(layer, size):
-    out = np.zeros((size[1], size[0], 4), np.uint8)
-    if layer:
-        out[..., :3] = layer[0]
-        out[..., 3] = 255 if layer[1] is None else layer[1]
-    return out
+    def frame(self, t, size=None):
+        gpu = gpus.get()
+        try:
+            return gpu.read(self.render_texture(gpu, t, size or self.size))
+        finally:
+            gpu.end_frame()
 
 
 def wrap_lines(text, metrics, width):
@@ -248,12 +295,8 @@ def wrap_lines(text, metrics, width):
     return lines
 
 
-def draw_text(text, style, size, scale_to_output, canvas, x, y, scale, angle):
-    """Premultiplied RGBA picture of the text on an empty canvas."""
-    image = QImage(size[0], size[1], QImage.Format_RGBA8888_Premultiplied)
-    image.fill(Qt.transparent)
-    p = QPainter(image)
-    p.setRenderHint(QPainter.Antialiasing)
+def draw_text(text, style, output_scale, canvas):
+    """Premultiplied RGBA picture of just the text (and its box), centred."""
     font = QFont(style["font"]) if style["font"] else QFont()
     pixels = max(2.0, style["size"] / 100 * canvas[1])
     font.setPixelSize(int(round(pixels)))
@@ -261,13 +304,20 @@ def draw_text(text, style, size, scale_to_output, canvas, x, y, scale, angle):
     font.setItalic(bool(style["italic"]))
     metrics = QFontMetricsF(font)
     lines = wrap_lines(text, metrics, canvas[0] * 0.92)
-    p.translate(size[0] / 2 + x / 100 * size[0], size[1] / 2 + y / 100 * size[1])
-    p.rotate(angle)
-    p.scale(scale * scale_to_output, scale * scale_to_output)
     height = metrics.lineSpacing() * len(lines)
     widest = max(metrics.horizontalAdvance(line) for line in lines)
+    pad = pixels * 0.3
+    outline = style["outline"] / 100 * pixels
+    margin = pad + outline + pixels * 0.2
+    size = (max(2, min(8192, int((widest + 2 * margin) * output_scale) + 1)),
+            max(2, min(8192, int((height + 2 * margin) * output_scale) + 1)))
+    image = QImage(size[0], size[1], QImage.Format_RGBA8888_Premultiplied)
+    image.fill(Qt.transparent)
+    p = QPainter(image)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.translate(size[0] / 2, size[1] / 2)
+    p.scale(output_scale, output_scale)
     if style["box"]:
-        pad = pixels * 0.3
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(style["box_color"]))
         p.drawRoundedRect(int(-widest / 2 - pad), int(-height / 2 - pad / 2),
@@ -276,7 +326,6 @@ def draw_text(text, style, size, scale_to_output, canvas, x, y, scale, angle):
     for i, line in enumerate(lines):
         baseline = -height / 2 + i * metrics.lineSpacing() + metrics.ascent()
         path.addText(QPointF(-metrics.horizontalAdvance(line) / 2, baseline), font, line)
-    outline = style["outline"] / 100 * pixels
     if outline > 0:
         p.strokePath(path, QPen(QColor(style["outline_color"]), outline * 2, Qt.SolidLine,
                                 Qt.RoundCap, Qt.RoundJoin))

@@ -1,0 +1,113 @@
+{
+ "name": "Smoke",
+ "category": "Fire Water Wind",
+ "icon": "💨",
+ "order": 15,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "density",
+   "label": "Density",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "rise",
+   "label": "Rise height",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.7,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "size",
+   "label": "Puff size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "curl",
+   "label": "Curl",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Smoke color",
+   "type": "color",
+   "default": "#c9c9d2"
+  },
+  {
+   "id": "shade",
+   "label": "Shadow color",
+   "type": "color",
+   "default": "#55565f"
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.85,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Source width",
+   "min": 0.01,
+   "max": 0.6,
+   "default": 0.06,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Source width",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

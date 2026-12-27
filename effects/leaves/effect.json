@@ -1,0 +1,109 @@
+{
+ "name": "Autumn Leaves",
+ "category": "Weather",
+ "icon": "🍂",
+ "order": 87,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "type",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Maple",
+    "Leaf",
+    "Mixed"
+   ],
+   "default": 0
+  },
+  {
+   "id": "count",
+   "label": "Count",
+   "type": "int",
+   "min": 0,
+   "max": 1500,
+   "default": 60,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Size (px)",
+   "min": 1,
+   "max": 80,
+   "default": 22,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 5,
+   "default": 1.0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "angle",
+   "label": "Direction (deg)",
+   "min": -180,
+   "max": 180,
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "sway",
+   "label": "Sway",
+   "min": 0,
+   "max": 0.2,
+   "default": 0.07,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#d9701e"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#8a2f10"
+  },
+  {
+   "id": "rainbow",
+   "label": "Random colors",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

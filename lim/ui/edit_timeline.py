@@ -75,16 +75,17 @@ class TimelineView(QWidget):
         if not row or pos.x() < HEADER:
             return None, None, None
         track, lane = row[0], row[1]
-        for clip in reversed(track.clips):
-            if clip.lane != lane:
-                continue
+        clips = sorted((c for c in track.clips if c.lane == lane), key=lambda c: c.start, reverse=True)
+        for clip in clips:                  # ends first: they stay reachable under a covering clip
             rect = self.clip_rect(clip, row)
-            if rect.left() - 2 <= pos.x() <= rect.right() + 2:
-                edge = min(EDGE, rect.width() / 3)
-                if pos.x() <= rect.left() + edge:
-                    return clip, track, "start"
-                if pos.x() >= rect.right() - edge:
-                    return clip, track, "end"
+            edge = min(EDGE, rect.width() / 3)
+            if rect.left() - 2 <= pos.x() <= rect.left() + edge:
+                return clip, track, "start"
+            if rect.right() - edge <= pos.x() <= rect.right() + 2:
+                return clip, track, "end"
+        for clip in clips:
+            rect = self.clip_rect(clip, row)
+            if rect.left() <= pos.x() <= rect.right():
                 return clip, track, "body"
         return None, None, None
 
@@ -144,17 +145,20 @@ class TimelineView(QWidget):
 
     # -- painting -----------------------------------------------------------------------
     def waveform(self, clip):
-        samples = sound.cached(clip.path)
+        samples = sound.peek(clip)
         if samples is None or not len(samples):
             return None
-        if clip.path not in self.peaks:
+        key = (clip.path, id(samples))
+        if key not in self.peaks:
             block = sound.RATE // 50
             n = len(samples) // block
             if not n:
                 return None
             data = abs(samples[:n * block, 0].astype("int32")).reshape(n, block)
-            self.peaks[clip.path] = data.max(axis=1) / 32768
-        return self.peaks[clip.path]
+            if len(self.peaks) > 64:
+                self.peaks.clear()
+            self.peaks[key] = data.max(axis=1) / 32768
+        return self.peaks[key]
 
     def paint_clip(self, p, clip, track, row):
         rect = self.clip_rect(clip, row)
@@ -195,7 +199,15 @@ class TimelineView(QWidget):
             p.setPen(Qt.NoPen)
             p.drawPolygon(QPolygonF([QPointF(rect.left(), rect.top()), QPointF(rect.left() + w, rect.top()),
                                      QPointF(rect.left(), rect.bottom())]))
+        if clip.transition_out:
+            w = min(clip.transition_out_len, clip.duration) * self.scale
+            p.setBrush(QColor(255, 255, 255, 70))
+            p.setPen(Qt.NoPen)
+            p.drawPolygon(QPolygonF([QPointF(rect.right(), rect.top()), QPointF(rect.right() - w, rect.top()),
+                                     QPointF(rect.right(), rect.bottom())]))
         text = clip.text.replace("\n", " ") if clip.kind == "text" else clip.name
+        if clip.children:
+            text = "⛓ " + text
         if clip.tracks.get("speed") is not None and (clip.tracks["speed"].animated
                                                      or abs(clip.tracks["speed"].value - 100) > 0.5):
             text = "⏩ " + text
@@ -204,6 +216,25 @@ class TimelineView(QWidget):
             p.setPen(QColor("#ffffff") if color.lightness() < 170 else QColor("#111111"))
             p.drawText(space, Qt.AlignVCenter | Qt.AlignLeft,
                        p.fontMetrics().elidedText(text, Qt.ElideRight, int(space.width())))
+
+    def paint_overlap(self, p, first, second, top, h):
+        """The covered part of two clips: the transition between them."""
+        area = QRectF(self.x_of(second.start), top + 1,
+                      (min(first.end, second.end) - second.start) * self.scale, h - 2)
+        p.setBrush(QColor(255, 255, 255, 55))
+        p.setPen(QPen(QColor(255, 255, 255, 220), 1))
+        p.drawRect(area)
+        p.drawLine(area.topLeft(), area.bottomRight())
+        p.drawLine(area.bottomLeft(), area.topRight())
+        if area.width() > 50 and second.kind != "audio":
+            effect = self.page.transitions.get(second.transition or "cross_dissolve")
+            if effect:
+                label = p.fontMetrics().elidedText(effect.name, Qt.ElideRight, int(area.width()) - 6)
+                box = QRectF(0, 0, p.fontMetrics().horizontalAdvance(label) + 8, p.fontMetrics().height())
+                box.moveCenter(area.center())
+                p.fillRect(box, QColor(0, 0, 0, 150))
+                p.setPen(QColor("#ffffff"))
+                p.drawText(box, Qt.AlignCenter, label)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -246,9 +277,12 @@ class TimelineView(QWidget):
                            fm.elidedText(singer["name"], Qt.ElideRight, 92))
         p.setClipRect(QRectF(HEADER, self.ruler, self.width() - HEADER, self.height() - self.ruler))
         for track, lane, top, h in rows:
-            for clip in track.clips:
-                if clip.lane == lane:
-                    self.paint_clip(p, clip, track, (track, lane, top, h))
+            ordered = sorted((c for c in track.clips if c.lane == lane), key=lambda c: c.start)
+            for clip in ordered:
+                self.paint_clip(p, clip, track, (track, lane, top, h))
+            for first, second in zip(ordered, ordered[1:]):
+                if second.start < first.end - 1e-6:
+                    self.paint_overlap(p, first, second, top, h)
         p.restore()
         # ruler
         p.fillRect(QRectF(0, 0, self.width(), self.ruler), themes.c("panel"))

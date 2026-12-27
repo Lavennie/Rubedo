@@ -1,0 +1,31 @@
+{
+ "name": "Sepia",
+ "category": "Color",
+ "icon": "🟤",
+ "order": 14,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Tone",
+   "type": "color",
+   "default": "#c89b63"
+  },
+  {
+   "id": "fade",
+   "label": "Faded blacks",
+   "min": 0,
+   "max": 1,
+   "default": 0.1,
+   "step": 0.01
+  }
+ ]
+}

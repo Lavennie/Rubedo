@@ -1,0 +1,53 @@
+{
+ "name": "Pencil Sketch",
+ "category": "Paint & Paper",
+ "icon": "📝",
+ "order": 14,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "lines",
+   "label": "Line strength",
+   "min": 0,
+   "max": 3,
+   "default": 1.4,
+   "step": 0.01
+  },
+  {
+   "id": "shading",
+   "label": "Shading",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "boil",
+   "label": "Redraw speed",
+   "min": 0,
+   "max": 12,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "ink",
+   "label": "Pencil color",
+   "type": "color",
+   "default": "#2f2b33"
+  },
+  {
+   "id": "paper",
+   "label": "Paper",
+   "type": "color",
+   "default": "#f6f3ea"
+  },
+  {
+   "id": "color",
+   "label": "Keep color",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

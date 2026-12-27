@@ -1,0 +1,45 @@
+{
+ "name": "Woodcut",
+ "category": "Stylize",
+ "icon": "🪵",
+ "order": 41,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "spacing",
+   "label": "Line spacing (px)",
+   "min": 4,
+   "max": 40,
+   "default": 10,
+   "step": 0.5
+  },
+  {
+   "id": "waviness",
+   "label": "Waviness",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "min": 0.3,
+   "max": 3,
+   "default": 1.4,
+   "step": 0.01
+  },
+  {
+   "id": "ink",
+   "label": "Ink",
+   "type": "color",
+   "default": "#241710"
+  },
+  {
+   "id": "paper",
+   "label": "Paper",
+   "type": "color",
+   "default": "#ead9bb"
+  }
+ ]
+}

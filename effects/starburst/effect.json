@@ -1,0 +1,57 @@
+{
+ "name": "Star Glints",
+ "category": "Light",
+ "icon": "✴",
+ "order": 61,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "length",
+   "label": "Ray length (px)",
+   "min": 5,
+   "max": 200,
+   "default": 50,
+   "step": 1
+  },
+  {
+   "id": "rays",
+   "label": "Rays",
+   "type": "int",
+   "min": 2,
+   "max": 8,
+   "default": 4,
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": 0,
+   "max": 180,
+   "default": 45,
+   "step": 1
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 6,
+   "default": 2,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Ray angle"
+  }
+ ]
+}

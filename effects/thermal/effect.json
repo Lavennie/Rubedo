@@ -1,0 +1,25 @@
+{
+ "name": "Thermal Camera",
+ "category": "Color",
+ "icon": "🌡",
+ "order": 26,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "min": 0.3,
+   "max": 3,
+   "default": 1.2,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

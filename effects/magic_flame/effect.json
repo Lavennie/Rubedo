@@ -1,0 +1,113 @@
+{
+ "name": "Magic Aura",
+ "category": "Fire Water Wind",
+ "icon": "🟣",
+ "order": 11,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 3,
+   "default": 1.3,
+   "step": 0.01
+  },
+  {
+   "id": "reach",
+   "label": "Reach",
+   "min": 0.02,
+   "max": 0.8,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "scale",
+   "label": "Wisp size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "core",
+   "label": "Core",
+   "type": "color",
+   "default": "#f2e8ff"
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#9b4dff"
+  },
+  {
+   "id": "sparks",
+   "label": "Sparks",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Source radius",
+   "min": 0.01,
+   "max": 0.8,
+   "default": 0.15,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

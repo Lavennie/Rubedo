@@ -1,0 +1,96 @@
+{
+ "name": "Wind",
+ "category": "Fire Water Wind",
+ "icon": "🍃",
+ "order": 14,
+ "toolbar": true,
+ "description": "Paint energy and drag to set which way the wind blows.",
+ "params": [
+  {
+   "id": "strength_px",
+   "label": "Bend (px)",
+   "min": 0,
+   "max": 120,
+   "default": 25,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 5,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "angle",
+   "label": "Direction",
+   "min": -180,
+   "max": 180,
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "gusts",
+   "label": "Gust size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "streaks",
+   "label": "Visible streaks",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "smear",
+   "label": "Smear",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Streak color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "leaves",
+   "label": "Flying bits",
+   "type": "int",
+   "min": 0,
+   "max": 200,
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "bits",
+   "label": "Bit color",
+   "type": "color",
+   "default": "#8fb34a"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Wind"
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

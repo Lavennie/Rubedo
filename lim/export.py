@@ -8,6 +8,7 @@ import cv2
 import imageio_ffmpeg
 
 from .edit import sound
+from .edit.model import walk
 
 FORMATS = {
     "MP4 (H.264)": (".mp4", ["-c:v", "libx264", "-preset", "medium", "-crf", "{crf}",
@@ -73,7 +74,7 @@ def export(project, renderer, path, fmt, quality="High", percent=100,
     path = path.with_suffix(ext)
     sources = [project.source.path] if project.source.path else []
     if project.timeline:
-        sources = [c.path for c in project.timeline.clips() if c.path and os.path.isfile(c.path)]
+        sources = [c.path for c in walk(project.timeline.clips()) if c.path and os.path.isfile(c.path)]
     if path.exists() and any(os.path.samefile(path, s) for s in sources):
         raise ValueError("Choose another name: this would overwrite one of the source files.")
     fd, tmp = tempfile.mkstemp(suffix=ext, dir=path.parent)

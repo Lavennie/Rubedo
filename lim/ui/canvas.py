@@ -1,7 +1,7 @@
 """Preview with zoom, pan and mask painting."""
 import cv2
 import numpy as np
-from PySide6.QtCore import Qt, QPointF, QRectF, Signal
+from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QTimer, QElapsedTimer
 from PySide6.QtGui import QImage, QPainter, QPen, QColor
 from PySide6.QtWidgets import QWidget
 
@@ -40,6 +40,12 @@ class Canvas(QWidget):
         self._pan_from = None
         self._mouse = None
         self._error = ""
+        self.overlay = None         # draggable handles, set by the page that owns the canvas
+        self._cost = 0.0            # ms a full quality preview takes on this computer
+        self._reduced = False
+        self._since = QElapsedTimer()
+        self._sharpen = QTimer(self, singleShot=True, interval=220)
+        self._sharpen.timeout.connect(self._render_sharp)
         self.setMouseTracking(True)
         self.setAcceptDrops(True)
         self.setFocusPolicy(Qt.ClickFocus)
@@ -73,10 +79,39 @@ class Canvas(QWidget):
         s = self.doc.project.size[0] / r.width()
         return ((pos.x() - r.left()) * s - 0.5, (pos.y() - r.top()) * s - 0.5)
 
+    def _render_sharp(self):
+        if self._reduced and not self._moving():
+            self.refresh()
+        elif self._reduced:
+            self._sharpen.start()
+
+    def _moving(self):
+        """Playing, scrubbing or dragging: speed matters more than the last bit of detail."""
+        return (self.doc.interacting or self.doc.scrubbing or self._stroke is not None
+                or (self._since.isValid() and self._since.elapsed() < 200))
+
     def _render(self):
         live = self._stroke["masks"] if self._stroke else None
         size = self.preview_size()
-        frame = self.renderer.render(self.doc.project, self.doc.time, size, live)
+        factor = 1.0
+        if self._moving() and self._cost > 33:           # aim for 30 pictures a second
+            factor = max(0.4, (33 / self._cost) ** 0.5)
+            size = max(1, round(size[0] * factor)), max(1, round(size[1] * factor))
+        self._reduced = factor < 1.0
+        if self._reduced:
+            self._sharpen.start()
+        watch = QElapsedTimer()
+        watch.start()
+        try:
+            frame = self.renderer.render(self.doc.project, self.doc.time, size, live)
+        except Exception as e:                  # no usable graphics card, out of memory...
+            self._image = None
+            self._error = str(e)
+            self.errors_changed.emit(self._error)
+            return
+        cost = watch.nsecsElapsed() / 1e6 / factor ** 2
+        self._cost = cost if not self._cost else self._cost * 0.6 + cost * 0.4
+        self._since.start()
         layer = self.doc.layer
         if self.painting and self.show_mask and layer:
             mask = live[layer] if live and layer in live else layer.mask_at(self.doc.time)
@@ -101,8 +136,15 @@ class Canvas(QWidget):
         if self._dirty or self._image is None:
             self._dirty = False
             self._render()
+        if self._image is None:
+            p.setPen(themes.c("text"))
+            p.drawText(self.rect().adjusted(20, 20, -20, -20), Qt.AlignCenter | Qt.TextWordWrap,
+                       f"The preview could not be drawn:\n{self._error}")
+            return
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         p.drawImage(self.target_rect(), self._image)
+        if self.overlay and not self.painting:
+            self.overlay.paint(p)
         if self.painting and self.doc.layer and len(self.doc.layer.mask_keys) > 1:
             self.draw_mask_path(p)
         if self.painting and self.doc.layer and self._mouse is not None:
@@ -181,6 +223,8 @@ class Canvas(QWidget):
                 and e.button() in (Qt.LeftButton, Qt.RightButton):
             erase = self.erase or e.button() == Qt.RightButton
             self.begin_stroke(self.to_image(e.position()), erase)
+        elif self.overlay and not self.painting:
+            self.overlay.press(e)
 
     def mouseMoveEvent(self, e):
         self._mouse = e.position()
@@ -188,6 +232,8 @@ class Canvas(QWidget):
             self.pan = e.position() - self._pan_from
         if self._stroke:
             self.extend_stroke(self.to_image(e.position()))
+        elif self.overlay and self._pan_from is None and not self.painting:
+            self.overlay.move(e)
         self.update()
 
     def mouseReleaseEvent(self, e):
@@ -195,13 +241,23 @@ class Canvas(QWidget):
             self._pan_from = None
         else:
             self.end_stroke()
+            if self.overlay:
+                self.overlay.release(e)
+
+    def mouseDoubleClickEvent(self, e):
+        if not (self.overlay and not self.painting and self.overlay.double_click(e)):
+            self.mousePressEvent(e)
 
     def leaveEvent(self, _):
         self._mouse = None
+        if self.overlay:
+            self.overlay.leave()
         self.update()
 
     def wheelEvent(self, e):
         if self.doc.project.source is None:
+            return
+        if self.overlay and not self.painting and self.overlay.wheel(e):
             return
         factor = 1.0015 ** e.angleDelta().y()
         if e.modifiers() & Qt.ControlModifier and self.painting:

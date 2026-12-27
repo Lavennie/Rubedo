@@ -1,0 +1,57 @@
+{
+ "name": "Brush Strokes",
+ "category": "Paint & Paper",
+ "icon": "🖌",
+ "order": 16,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Brush size (px)",
+   "min": 5,
+   "max": 120,
+   "default": 28,
+   "step": 1
+  },
+  {
+   "id": "length",
+   "label": "Stroke length",
+   "min": 1,
+   "max": 5,
+   "default": 2.6,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Direction",
+   "min": 0,
+   "max": 180,
+   "default": 30,
+   "step": 1
+  },
+  {
+   "id": "follow",
+   "label": "Follow shapes",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "bristles",
+   "label": "Bristles",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "boil",
+   "label": "Repaint speed",
+   "min": 0,
+   "max": 8,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

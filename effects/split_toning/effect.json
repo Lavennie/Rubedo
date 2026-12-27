@@ -1,0 +1,37 @@
+{
+ "name": "Split Toning",
+ "category": "Color",
+ "icon": "🎭",
+ "order": 20,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "shadow",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#1f6f8b"
+  },
+  {
+   "id": "highlight",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ffa552"
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "balance",
+   "label": "Balance",
+   "min": -0.5,
+   "max": 0.5,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

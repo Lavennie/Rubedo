@@ -1,12 +1,36 @@
 {
-  "name": "Pixelate",
-  "category": "Stylize",
-  "description": "Blocky mosaic.",
-  "icon": "icon.svg",
-  "toolbar": true,
-  "order": 30,
-  "params": [
-    {"id": "size", "label": "Block size (px)", "type": "int", "min": 1, "max": 200, "default": 16, "step": 1},
-    {"id": "smooth", "label": "Average colors", "type": "bool", "default": 1}
-  ]
+ "name": "Pixelate",
+ "category": "Retro",
+ "icon": "icon.svg",
+ "order": 30,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "size",
+   "label": "Block size (px)",
+   "type": "int",
+   "min": 1,
+   "max": 200,
+   "default": 16,
+   "step": 1
+  },
+  {
+   "id": "smooth",
+   "label": "Average colors",
+   "type": "bool",
+   "default": 1
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Squares",
+    "Hexagons",
+    "Circles",
+    "Triangles"
+   ],
+   "default": 0
+  }
+ ]
 }

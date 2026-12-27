@@ -1,0 +1,39 @@
+{
+ "name": "Charcoal",
+ "category": "Paint & Paper",
+ "icon": "⬛",
+ "order": 19,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "strength_c",
+   "label": "Darkness",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "grain",
+   "label": "Grain",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "smear",
+   "label": "Smear (px)",
+   "min": 0,
+   "max": 30,
+   "default": 6,
+   "step": 0.5
+  },
+  {
+   "id": "paper",
+   "label": "Paper",
+   "type": "color",
+   "default": "#e9e4da"
+  }
+ ]
+}

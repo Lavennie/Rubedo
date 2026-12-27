@@ -1,0 +1,90 @@
+{
+ "name": "Water Flood",
+ "category": "Fire Water Wind",
+ "icon": "🌊",
+ "order": 12,
+ "toolbar": true,
+ "description": "Fills the picture with water; or paint exactly where the water is.",
+ "params": [
+  {
+   "id": "level",
+   "label": "Water level",
+   "min": 0,
+   "max": 1,
+   "default": 0.65,
+   "step": 0.01
+  },
+  {
+   "id": "waves",
+   "label": "Wave height",
+   "min": 0,
+   "max": 0.1,
+   "default": 0.015,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": -3,
+   "max": 3,
+   "default": 0.6,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "refraction",
+   "label": "Refraction",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tint_amount",
+   "label": "Tint",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "caustics",
+   "label": "Caustics",
+   "min": 0,
+   "max": 2,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "foam",
+   "label": "Foam line",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Water color",
+   "type": "color",
+   "default": "#1b7fb8"
+  },
+  {
+   "id": "light",
+   "label": "Light color",
+   "type": "color",
+   "default": "#bff4ff"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

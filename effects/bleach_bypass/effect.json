@@ -1,0 +1,17 @@
+{
+ "name": "Bleach Bypass",
+ "category": "Color",
+ "icon": "🧂",
+ "order": 29,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  }
+ ]
+}

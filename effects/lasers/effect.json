@@ -1,0 +1,148 @@
+{
+ "name": "Laser Beams",
+ "category": "Lasers & Neon",
+ "icon": "🔺",
+ "order": 10,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "count",
+   "label": "Beams",
+   "type": "int",
+   "min": 1,
+   "max": 40,
+   "default": 8,
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Aim",
+   "min": 0,
+   "max": 360,
+   "default": 90,
+   "step": 1
+  },
+  {
+   "id": "spread",
+   "label": "Spread (deg)",
+   "min": 0,
+   "max": 360,
+   "default": 100,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Sweep speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.25,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "width",
+   "label": "Width (px)",
+   "min": 0.5,
+   "max": 30,
+   "default": 3,
+   "step": 0.5
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "haze",
+   "label": "Smoke in the beam",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#35ff6a"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#ff2fb0"
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Aim",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

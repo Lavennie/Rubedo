@@ -3,10 +3,10 @@
  "order": 20,
  "params": [
   {
-   "id": "white",
-   "label": "Through white",
-   "type": "bool",
-   "default": 0
+   "id": "tint",
+   "label": "Colour",
+   "type": "color",
+   "default": "#000000"
   }
  ]
 }

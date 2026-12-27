@@ -5,11 +5,12 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QKeySequence, QPixmap, QIcon
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QWidget,
                                QTabWidget, QDialogButtonBox, QComboBox, QPushButton, QSpinBox,
-                               QLabel, QColorDialog, QFileDialog, QInputDialog, QMessageBox,
+                               QLabel, QFileDialog, QListWidget, QListWidgetItem, QInputDialog, QMessageBox,
                                QScrollArea, QTableWidget, QTableWidgetItem, QKeySequenceEdit,
                                QHeaderView, QTreeWidget, QTreeWidgetItem, QLineEdit, QApplication)
 
 from .. import themes, hotkeys
+from .color_picker import pick_color, pick_hex, named_colors, store_named
 
 
 def swatch(color):
@@ -46,6 +47,7 @@ class SettingsDialog(QDialog):
         tabs = QTabWidget()
         tabs.addTab(self._general(), "General")
         tabs.addTab(self._themes(), "Themes")
+        tabs.addTab(self._colors(), "Saved colours")
         tabs.addTab(self._shortcuts(), "Shortcuts")
         tabs.addTab(self._favorites(), "Favorite effects")
         box.addWidget(tabs)
@@ -65,6 +67,7 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(self, "Theme", str(e))
             return False
         self.data["theme"] = self.theme["name"]
+        self.data["colors"] = self.window_.settings["colors"]     # saved as they are edited
         self.data["text_size"] = self.size.value()
         self.data["favorites"] = self.read_favorites()
         self.window_.settings.data = copy.deepcopy(self.data)
@@ -83,6 +86,64 @@ class SettingsDialog(QDialog):
         where.setWordWrap(True)
         form.addRow(where)
         return page
+
+    # -- named colours ---------------------------------------------------------
+    def _colors(self):
+        page = QWidget()
+        box = QVBoxLayout(page)
+        note = QLabel("Named colours appear in every colour field and in the colour picker. "
+                      "Changes here are kept right away.")
+        note.setWordWrap(True)
+        box.addWidget(note)
+        self.color_list = QListWidget()
+        self.color_list.itemDoubleClicked.connect(lambda _: self.edit_named())
+        box.addWidget(self.color_list, 1)
+        box.addLayout(row(button("Add…", self.add_named), button("Change colour…", self.edit_named),
+                          button("Rename…", self.rename_named), button("Delete", self.delete_named)))
+        self.show_named()
+        return page
+
+    def show_named(self):
+        current = self.color_list.currentRow()
+        self.color_list.clear()
+        for name, value in named_colors():
+            self.color_list.addItem(QListWidgetItem(swatch(f"#{value:06x}"), f"{name}   #{value:06x}"))
+        self.color_list.setCurrentRow(min(current, self.color_list.count() - 1))
+
+    def add_named(self):
+        value = pick_color(self, 0xB48CF2)
+        if value is None:
+            return
+        name, ok = QInputDialog.getText(self, "Save colour", "Name:")
+        if ok and name.strip():
+            store_named([c for c in named_colors() if c[0] != name.strip()] + [(name.strip(), value)])
+        self.show_named()
+
+    def edit_named(self):
+        colors, i = named_colors(), self.color_list.currentRow()
+        if 0 <= i < len(colors):
+            value = pick_color(self, colors[i][1])
+            if value is not None:
+                colors = named_colors()
+                colors[i] = (colors[i][0], value)
+                store_named(colors)
+            self.show_named()
+
+    def rename_named(self):
+        colors, i = named_colors(), self.color_list.currentRow()
+        if 0 <= i < len(colors):
+            name, ok = QInputDialog.getText(self, "Rename", "Name:", text=colors[i][0])
+            if ok and name.strip():
+                colors[i] = (name.strip(), colors[i][1])
+                store_named(colors)
+            self.show_named()
+
+    def delete_named(self):
+        colors, i = named_colors(), self.color_list.currentRow()
+        if 0 <= i < len(colors):
+            del colors[i]
+            store_named(colors)
+            self.show_named()
 
     # -- themes ------------------------------------------------------------------
     def _themes(self):
@@ -197,24 +258,23 @@ class SettingsDialog(QDialog):
         self.show_theme()
 
     def pick_color(self, key):
-        color = QColorDialog.getColor(QColor(self.theme["colors"][key]), self, key,
-                                      QColorDialog.ShowAlphaChannel)
-        if color.isValid():
-            self.theme["colors"][key] = color.name(QColor.HexArgb if color.alpha() < 255
-                                                   else QColor.HexRgb)
+        color = pick_hex(self, self.theme["colors"][key])
+        if color is not None:
+            self.theme["colors"][key] = color
             self.show_theme()
 
     def pick_curve(self, i):
         curves = self.theme["curves"]
-        color = QColorDialog.getColor(QColor(curves[i % len(curves)]), self)
-        if color.isValid():
-            curves[i % len(curves)] = color.name()
+        value = pick_color(self, QColor(curves[i % len(curves)]).rgb() & 0xFFFFFF)
+        if value is not None:
+            curves[i % len(curves)] = f"#{value:06x}"
             self.show_theme()
 
     def generate(self):
-        base = QColorDialog.getColor(QColor(self.theme["curves"][0]), self, "Base color")
-        if base.isValid():
-            self.theme["curves"] = themes.generate_palette(self.palette_kind.currentText(), base.name())
+        value = pick_color(self, QColor(self.theme["curves"][0]).rgb() & 0xFFFFFF)
+        if value is not None:
+            self.theme["curves"] = themes.generate_palette(self.palette_kind.currentText(),
+                                                           f"#{value:06x}")
             self.show_theme()
 
     def set_styles(self):

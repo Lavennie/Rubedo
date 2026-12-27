@@ -1,0 +1,52 @@
+{
+ "name": "Gradient Map",
+ "category": "Color",
+ "icon": "🌅",
+ "order": 19,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "low",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#12063a"
+  },
+  {
+   "id": "mid",
+   "label": "Middle",
+   "type": "color",
+   "default": "#c2427a"
+  },
+  {
+   "id": "high",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ffe59a"
+  },
+  {
+   "id": "balance",
+   "label": "Middle position",
+   "min": 0.05,
+   "max": 0.95,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "cycle",
+   "label": "Flow speed",
+   "min": -2,
+   "max": 2,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

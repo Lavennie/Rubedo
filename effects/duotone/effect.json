@@ -1,23 +1,36 @@
 {
-  "name": "Duotone",
-  "category": "Color",
-  "icon": "🎭",
-  "toolbar": true,
-  "order": 12,
-  "params": [
-    {
-      "id": "style",
-      "label": "Colors",
-      "type": "choice",
-      "options": [
-        "Sepia",
-        "Lavender",
-        "Slime",
-        "Sunset",
-        "Ocean",
-        "Noir"
-      ],
-      "default": 1
-    }
-  ]
+ "name": "Duotone",
+ "category": "Color",
+ "icon": "🎨",
+ "order": 12,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Sepia",
+    "Lavender",
+    "Slime",
+    "Sunset",
+    "Ocean",
+    "Noir",
+    "Custom"
+   ],
+   "default": 1
+  },
+  {
+   "id": "dark",
+   "label": "Custom dark",
+   "type": "color",
+   "default": "#1a0b33"
+  },
+  {
+   "id": "light",
+   "label": "Custom light",
+   "type": "color",
+   "default": "#e8d6ff"
+  }
+ ]
 }

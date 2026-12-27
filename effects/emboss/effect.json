@@ -1,17 +1,46 @@
 {
-  "name": "Emboss",
-  "category": "Stylize",
-  "icon": "🗿",
-  "toolbar": true,
-  "order": 33,
-  "params": [
-    {
-      "id": "depth",
-      "label": "Depth",
-      "min": 0,
-      "max": 4,
-      "default": 1,
-      "step": 0.01
-    }
-  ]
+ "name": "Emboss",
+ "category": "Stylize",
+ "icon": "🗿",
+ "order": 33,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Depth",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Light angle",
+   "min": 0,
+   "max": 360,
+   "default": 45,
+   "step": 1
+  },
+  {
+   "id": "gray",
+   "label": "Stone",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Stone color",
+   "type": "color",
+   "default": "#9a9a9a"
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Light"
+  }
+ ]
 }

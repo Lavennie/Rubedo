@@ -1,0 +1,91 @@
+{
+ "name": "Broken Glass",
+ "category": "Explosions & Impact",
+ "icon": "🪟",
+ "order": 14,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "shift",
+   "label": "Shift (px)",
+   "min": 0,
+   "max": 120,
+   "default": 22,
+   "step": 0.5
+  },
+  {
+   "id": "shards",
+   "label": "Shards",
+   "type": "int",
+   "min": 4,
+   "max": 60,
+   "default": 18,
+   "step": 1
+  },
+  {
+   "id": "rings",
+   "label": "Rings",
+   "type": "int",
+   "min": 1,
+   "max": 10,
+   "default": 4,
+   "step": 1
+  },
+  {
+   "id": "edges",
+   "label": "Crack lines",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Damage radius",
+   "min": 0.05,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Crack color",
+   "type": "color",
+   "default": "#eaf6ff"
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

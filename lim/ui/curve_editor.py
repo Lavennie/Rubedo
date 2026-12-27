@@ -1,4 +1,6 @@
 """Curves of all selected properties and layers."""
+from contextlib import contextmanager
+
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QPainter, QPen, QColor, QPainterPath
 from PySide6.QtWidgets import QStyle
@@ -13,6 +15,8 @@ LINE = 18
 
 def ticks(param):
     """[(value, label)] for the vertical axis."""
+    if param.type == "color":
+        return []
     if param.type == "bool":
         return [(0, "Off"), (1, "On")]
     if param.type == "choice":
@@ -32,9 +36,22 @@ class CurveEditor(TimeView):
     effect list) and a line style per property."""
 
     def __init__(self, doc):
+        self._legend = None
         super().__init__(doc)
         self.setMinimumHeight(130)
         self.extra_right = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
+
+    @contextmanager
+    def _laid_out(self):
+        """Works the legend out once for a whole drawing or mouse event, not per pixel."""
+        if self._legend is not None:
+            yield
+            return
+        self._legend = self.legend()
+        try:
+            yield
+        finally:
+            self._legend = None
 
     def curves(self):
         """(layer, param, color), the primary one last so it is on top."""
@@ -56,6 +73,8 @@ class CurveEditor(TimeView):
 
     def legend(self):
         """[(x, y, text, color, style)] wrapped over as many lines as needed."""
+        if self._legend is not None:
+            return self._legend
         pairs = self.doc.pairs() if self.doc.param else []
         if len(pairs) < 2:
             return []
@@ -77,6 +96,8 @@ class CurveEditor(TimeView):
         return max(1, self.height() - 12 - self.top())
 
     def y_of(self, v, param):
+        if param.type == "color":            # colours have no height: a row in the middle
+            return self.height() - 12 - self.plot_height() / 2
         span = (param.max - param.min) or 1
         return self.height() - 12 - (v - param.min) / span * self.plot_height()
 
@@ -101,6 +122,8 @@ class CurveEditor(TimeView):
 
     def handles(self):
         for layer, param, _ in self.curves():
+            if param.type == "color":
+                continue
             for key in layer.track(param).keys:
                 if keyops.is_selected(self.doc, key):
                     for side in ("left", "right"):
@@ -108,6 +131,10 @@ class CurveEditor(TimeView):
                             yield layer, param, key, side
 
     def paintEvent(self, _):
+        with self._laid_out():
+            self._paintEvent(_)
+
+    def _paintEvent(self, _):
         doc = self.doc
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -147,6 +174,13 @@ class CurveEditor(TimeView):
         self.draw_mark(p)
         for layer, q, color in curves:
             track = layer.track(q)
+            if q.type == "color":
+                y = self.y_of(0, q)
+                for x in range(self.left, self.left + self.span() + 1, 3):
+                    t = layer.local_time(self.raw_t(x))
+                    p.fillRect(QRectF(x, y - 8, 3, 16),
+                               QColor.fromRgb(0xFF000000 | track.eval_color(track.local(t))))
+                continue
             path = QPainterPath()
             for x in range(self.left, self.left + self.span() + 1, 2):
                 t = layer.local_time(self.raw_t(x))
@@ -188,6 +222,10 @@ class CurveEditor(TimeView):
         return None, None
 
     def mousePressEvent(self, e):
+        with self._laid_out():
+            self._mousePressEvent(e)
+
+    def _mousePressEvent(self, e):
         doc, pos = self.doc, e.position()
         if self.common_press(e):
             return
@@ -213,18 +251,30 @@ class CurveEditor(TimeView):
             self.drag = ("box", pos, pos, toggle)
 
     def mouseDoubleClickEvent(self, e):
+        with self._laid_out():
+            self._mouseDoubleClickEvent(e)
+
+    def _mouseDoubleClickEvent(self, e):
         doc = self.doc
         if e.button() != Qt.LeftButton or not doc.param or self.key_near(e.position())[0]:
             return
         param = doc.param
         t, value = self.t_of(e.position().x()), self.v_of(e.position().y(), param)
         mode = "hold" if param.type in ("bool", "choice") else None
-        doc.keys = [(layer, q.id, layer.track(q).set_key(t, q.clamp(value), mode, tol=doc.tol))
-                    for layer, q in doc.pairs([param])]
+        new = []
+        for layer, q in doc.pairs([param]):
+            track = layer.track(q)
+            v = track.eval_color(track.local(t)) if q.type == "color" else q.clamp(value)
+            new.append((layer, q.id, track.set_key(t, v, mode, tol=doc.tol)))
+        doc.keys = new
         doc.changed.emit()
         doc.commit()
 
     def mouseMoveEvent(self, e):
+        with self._laid_out():
+            self._mouseMoveEvent(e)
+
+    def _mouseMoveEvent(self, e):
         if self.common_move(e):
             return
         if not self.drag:
@@ -250,7 +300,7 @@ class CurveEditor(TimeView):
 
             def value(layer, pid, v0):
                 q = doc.effects[layer.effect_id].param(pid)
-                return q.clamp(v0 + change * (q.max - q.min))
+                return v0 if q.type == "color" else q.clamp(v0 + change * (q.max - q.min))
 
             self.drag[1].to(self.t_of(pos.x()) - self.drag[2], value)
         else:
@@ -267,6 +317,10 @@ class CurveEditor(TimeView):
         doc.changed.emit()
 
     def mouseReleaseEvent(self, e):
+        with self._laid_out():
+            self._mouseReleaseEvent(e)
+
+    def _mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton and self.drag and self.drag[0] == "box":
             _, a, b, add = self.drag
             if (b - a).manhattanLength() < 4:
@@ -286,6 +340,10 @@ class CurveEditor(TimeView):
             super().mouseReleaseEvent(e)
 
     def contextMenuEvent(self, e):
+        with self._laid_out():
+            self._contextMenuEvent(e)
+
+    def _contextMenuEvent(self, e):
         item, _ = self.key_near(QPointF(e.pos()))
         if item and not self.drag:
             keyops.click(self.doc, item, False)

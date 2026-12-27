@@ -4,12 +4,17 @@ Makes videos from pictures, video and sound. It has two tabs (buttons at the top
 **Video editing** puts the material together, **Post processing** adds animated effects on top.
 
 ## Run
-Needs 64-bit Python 3.10 or newer (python.org).
+Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3.3 (any from the last
+ten years; update the driver if the preview says it cannot draw).
 
 - **Windows:** double-click `run.bat`. The first start installs the libraries (needs internet).
 - **Manually:** `python -m pip install -r requirements.txt`, then `python main.py`
 
 The app itself does not connect to the internet.
+
+Pictures, effects and transitions are computed on the graphics card. Video decoding and encoding use
+the processor. When the preview cannot keep up it draws at lower resolution while things move, and
+sharpens when they stop. Export is always full quality.
 
 ## Video editing (Alt+1)
 - **New project** (Ctrl+N): pick a template (YouTube HD, Shorts, TikTok, square, cinema...) or set the
@@ -18,13 +23,18 @@ The app itself does not connect to the internet.
 - **Tracks:** video/pictures/text, audio and lyrics. Higher tracks are drawn on top. H hides,
   M mutes. Right-click for track commands, double-click a name to rename.
 - **Edit:** drag clips to move them, drag their ends to trim. **Split** (S) cuts at the playhead.
-  **Join** (Ctrl+J) merges pieces of the same file, or closes the gap between different clips.
-  Ctrl+click selects several. Delete removes, Ctrl+D duplicates.
+  **Join** (Ctrl+J) turns the selected clips into one clip, whatever they came from (Ctrl+Shift+J takes
+  it apart again). Ctrl+click selects several. Delete removes, Shift+Delete also closes the gap,
+  Ctrl+D duplicates. Q / W cut off the start / end at the playhead, Alt+Left/Right nudges by a frame.
+- **Overlap** two clips on one track (drag one partly over the other) to get a transition lasting as
+  long as they cover each other. Pick which one in "Comes in with" of the later clip.
+- **On the preview:** drag the selected clip to move it, a corner to resize, the round knob to turn
+  it (Shift: 15 degree steps, Alt: no snapping). H hides the handles.
 - **Clip panel:** position, size, rotation, opacity, volume and speed. Each can be keyframed, with the
   curves under the timeline (same controls as for effects). A constant speed change makes the clip
   shorter or longer. Sound speeds up with it and changes pitch.
-- **Fades and transitions** are set on the clip. A transition blends from the clip that ends where
-  this one begins. Right-click a video to move its sound to an audio track.
+- **Fades and transitions** are set on the clip. "Comes in with" and "Leaves with" also work at the
+  start or end of a clip that covers no other. Right-click a video to move its sound to an audio track.
 - **Zoom:** Ctrl+wheel. Shift+wheel or middle-drag pans. Shift+drag on the ruler marks a section.
 
 ### Lyrics
@@ -51,8 +61,11 @@ Timing methods:
 
 ### Add a transition
 Make `transitions/my_transition/` with `transition.json` (`name`, `order`, `params` like for effects)
-and `transition.py` with `apply(a, b, progress, p)`. `a` and `b` are the old and new picture as
-premultiplied RGBA uint8 arrays; return one of the same shape. F5 reloads.
+and `transition.glsl`, then press F5:
+```glsl
+vec4 transition(vec2 uv) { return mix(from_(uv), to_(uv), u_progress); }
+```
+(See the shipped ones. A Python `transition.py` with `apply(a, b, progress, p)` also still works.)
 
 ## Post processing (Alt+2)
 Effects apply to the whole edited video.
@@ -63,6 +76,23 @@ Effects apply to the whole edited video.
 3. Change properties on the right: slider, number box, or **drag the name** left/right
    (Shift: fine, Ctrl: fast). Press the diamond to add a keyframe.
 4. Export with Ctrl+E (MP4, WebM, MOV, AVI, GIF, PNG sequence).
+
+### Handles, energy fields and liquify
+Many effects put handles on the picture: centres, radius circles, direction and twist arrows, the
+mirror line. Drag them; double-click resets one; Shift snaps angles. H hides them.
+- **Fire, water, wind, fog, smoke and others** have an *energy field*: click or drag on the picture to
+  say where they act (dragging also gives a direction). Drag a dot to move it, Shift+drag to aim it,
+  wheel over it to size it, right-click to remove it. With nothing placed the effect is everywhere.
+- **Liquify:** drag on the picture (push, twirl, bloat, pinch, restore). Keyframe Amount or Strength, or
+  set Play to loop it.
+
+Fields and brush strokes themselves do not take keyframes; everything else about those effects does.
+
+### Colours
+Every colour field opens a picker with a wheel, 2D boxes and sliders in HSV, HSL, RGB, OKLCH, CIE Lab
+or CMYK. The star button lists your **saved colours** (also managed in Settings). The drop button is
+an **eyedropper** for any pixel on any screen, including other programs: click to take it, Esc cancels.
+Colours can be keyframed like numbers.
 
 ### Selecting several things
 - **Effects:** Ctrl/Shift+click in the list. Shared properties, timing, loops and mask painting
@@ -105,36 +135,64 @@ video and sound files. Projects from earlier versions still open.
 Your settings and themes are stored in the `userdata/` folder. Updating the app does not touch it
 (add `userdata/` to `.gitignore`). An old `hotkeys.json` is imported once as the scheme "Imported".
 
+## More shortcuts
+Ctrl+X / C / V copies keyframes, clips or effects (whatever you clicked last). V turns the selected
+effects on and off. I / O mark the start and end of a section. All of them can be changed in Settings.
+
 ## Add an effect
 Create `effects/my_effect/` with two files, then press F5 in the app.
-Effect files are ordinary Python code that runs with your permissions, so only add ones you trust.
 
 `effect.json`
 ```json
 {
-  "name": "Invert",
-  "category": "Color",
-  "description": "Inverts the colors.",
-  "icon": "icon.svg",
+  "name": "Spot",
+  "category": "Light",
+  "description": "A coloured spot.",
+  "icon": "🔦",
   "order": 40,
   "params": [
-    {"id": "amount", "label": "Amount", "min": 0, "max": 1, "default": 1}
+    {"id": "color", "label": "Color", "type": "color", "default": "#ffcc66"},
+    {"id": "radius", "label": "Radius", "min": 0.02, "max": 1, "default": 0.25},
+    {"id": "x", "label": "Center X", "min": 0, "max": 1, "default": 0.5},
+    {"id": "y", "label": "Center Y", "min": 0, "max": 1, "default": 0.5}
+  ],
+  "handles": [
+    {"type": "point", "x": "x", "y": "y", "label": "Center"},
+    {"type": "radius", "param": "radius", "center": ["x", "y"], "label": "Radius"}
   ]
 }
 ```
-- `category`: submenu in the Effects menu. `order`: position in the menu.
-- `icon`: image file in the folder, or an emoji.
-- Parameter `type`: `float` (default), `int`, `bool`, or `choice` (with `options`).
+- `category`: submenu in the Effects menu (a new name makes a new group). `icon`: emoji or image file.
+- Parameter `type`: `float` (default), `int`, `bool`, `choice` (with `options`), `color`, `field`, `warp`.
+  `"integrate": true` also gives the shader `t_<id>`, the running total, for speeds.
 - Every effect also gets `strength`, a mask, timing and looping automatically.
 
-`effect.py`
-```python
-def apply(image, p, ctx):
-    # image: RGB uint8 numpy array. p: parameter values at this moment.
-    # ctx.time: seconds since the active range began (loops). ctx.scale: multiply pixel sizes by this.
-    # ctx.integrate("speed"): use for speeds that may be animated.
-    return (image * (1 - p["amount"]) + (255 - image) * p["amount"]).astype("uint8")
+`effect.glsl`
+```glsl
+vec3 effect(vec2 uv) {                 // uv: (0,0) is the top left corner
+    float d = length((uv - vec2(p_x, p_y)) * vec2(u_res.x / u_res.y, 1.0));
+    return tex(uv) + p_color * smoothstep(p_radius, 0.0, d);
+}
 ```
+Each parameter is a uniform `p_<id>`. Helper functions are in `lim/shaders.py`. A Python `effect.py`
+with `apply(image, p, ctx)` still works too, but runs on the processor; it runs with your permissions,
+so only add ones you trust.
+
+### Handles
+Any numeric property can get a handle by naming it in `handles`:
+
+| type | keys | drags |
+|---|---|---|
+| `point` | `x`, `y` | a spot |
+| `radius` | `param`, `center`, `unit` | a circle |
+| `distance` | `param`, `center`, `unit` | a dashed circle |
+| `angle` | `param`, `center`, `zero` | a direction or twist, degrees clockwise |
+| `line` | `start: [x, y]`, `end: [x, y]` | a line with two ends |
+| `field` | `param` | an energy field |
+| `warp` | `param` | liquify strokes |
+
+`center` is `[x id, y id]` (left out: middle of the picture). `unit` is `height` (default), `halfmax`
+or `halfaxes`.
 
 ## Tests
 `python -m unittest discover tests` (run from the app folder)

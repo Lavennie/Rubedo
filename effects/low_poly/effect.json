@@ -1,0 +1,56 @@
+{
+ "name": "Low Poly",
+ "category": "Stylize",
+ "icon": "🔺",
+ "order": 39,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Triangle size (px)",
+   "min": 10,
+   "max": 200,
+   "default": 45,
+   "step": 1
+  },
+  {
+   "id": "jitter",
+   "label": "Irregular",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "shade",
+   "label": "Facet shading",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "wire",
+   "label": "Wireframe",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Wire color",
+   "type": "color",
+   "default": "#c9a8ff"
+  },
+  {
+   "id": "speed",
+   "label": "Movement",
+   "min": 0,
+   "max": 2,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  }
+ ]
+}

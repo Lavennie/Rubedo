@@ -1,0 +1,39 @@
+{
+ "name": "Matte Fade",
+ "category": "Color",
+ "icon": "🕯",
+ "order": 31,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "lift",
+   "label": "Lifted blacks",
+   "min": 0,
+   "max": 0.4,
+   "default": 0.12,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Soft whites",
+   "min": 0,
+   "max": 0.3,
+   "default": 0.05,
+   "step": 0.01
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "min": 0,
+   "max": 2,
+   "default": 0.85,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Black tint",
+   "type": "color",
+   "default": "#2a2440"
+  }
+ ]
+}

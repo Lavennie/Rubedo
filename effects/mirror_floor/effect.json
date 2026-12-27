@@ -1,0 +1,47 @@
+{
+ "name": "Glossy Floor",
+ "category": "Reflections",
+ "icon": "⬜",
+ "order": 18,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "horizon",
+   "label": "Floor line",
+   "min": 0.2,
+   "max": 0.95,
+   "default": 0.72,
+   "step": 0.01
+  },
+  {
+   "id": "gloss",
+   "label": "Gloss",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Blur (px)",
+   "min": 0,
+   "max": 60,
+   "default": 8,
+   "step": 0.5
+  },
+  {
+   "id": "color",
+   "label": "Floor color",
+   "type": "color",
+   "default": "#15101f"
+  },
+  {
+   "id": "size",
+   "label": "Picture size",
+   "min": 0.3,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

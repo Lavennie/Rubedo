@@ -1,0 +1,105 @@
+{
+ "name": "Energy Surge",
+ "category": "Fire Water Wind",
+ "icon": "⚡",
+ "order": 16,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 3,
+   "default": 1.3,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "scale",
+   "label": "Arc size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#3ad2ff"
+  },
+  {
+   "id": "core",
+   "label": "Core",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "warp_px",
+   "label": "Distortion (px)",
+   "min": 0,
+   "max": 50,
+   "default": 8,
+   "step": 0.5
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

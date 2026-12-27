@@ -16,6 +16,7 @@ DEFAULTS = {
         {"group": "Weather", "effects": ["snow", "rain", "fog", "fireflies"]},
     ],
     "templates": [],
+    "colors": [],                  # [{"name", "color": "#rrggbb"}] saved in any colour picker
 }
 
 

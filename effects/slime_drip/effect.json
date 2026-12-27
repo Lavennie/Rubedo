@@ -1,45 +1,62 @@
 {
-  "name": "Slime Drip",
-  "category": "Fun",
-  "icon": "🟢",
-  "toolbar": true,
-  "order": 90,
-  "params": [
-    {
-      "id": "amount",
-      "label": "Coverage",
-      "min": 0,
-      "max": 1,
-      "default": 0.35,
-      "step": 0.01
-    },
-    {
-      "id": "drips",
-      "label": "Drips",
-      "min": 2,
-      "max": 40,
-      "default": 14,
-      "step": 1
-    },
-    {
-      "id": "speed",
-      "label": "Wobble speed",
-      "min": 0,
-      "max": 3,
-      "default": 0.5,
-      "step": 0.01
-    },
-    {
-      "id": "color",
-      "label": "Color",
-      "type": "choice",
-      "options": [
-        "Green",
-        "Lavender",
-        "Pink",
-        "Blue"
-      ],
-      "default": 0
-    }
-  ]
+ "name": "Slime Drip",
+ "category": "Fun",
+ "icon": "🟢",
+ "order": 90,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Coverage",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "drips",
+   "label": "Drips",
+   "type": "int",
+   "min": 2,
+   "max": 40,
+   "default": 14,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Wobble speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "choice",
+   "options": [
+    "Green",
+    "Lavender",
+    "Pink",
+    "Blue",
+    "Custom"
+   ],
+   "default": 0
+  },
+  {
+   "id": "custom",
+   "label": "Custom color",
+   "type": "color",
+   "default": "#ff8a1f"
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
 }

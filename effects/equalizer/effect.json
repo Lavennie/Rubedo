@@ -1,0 +1,103 @@
+{
+ "name": "Sound Bars",
+ "category": "Lasers & Neon",
+ "icon": "📊",
+ "order": 14,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "bars",
+   "label": "Bars",
+   "type": "int",
+   "min": 4,
+   "max": 128,
+   "default": 40,
+   "step": 1
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "min": 0.02,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Tempo",
+   "min": 0,
+   "max": 8,
+   "default": 2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Bars",
+    "Mirrored",
+    "Blocks",
+    "Around a circle"
+   ],
+   "default": 0
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "base",
+   "label": "Baseline",
+   "min": 0,
+   "max": 1,
+   "default": 0.95,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Low color",
+   "type": "color",
+   "default": "#7b4bff"
+  },
+  {
+   "id": "color2",
+   "label": "High color",
+   "type": "color",
+   "default": "#ff6ad5"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

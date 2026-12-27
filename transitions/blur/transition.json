@@ -1,0 +1,13 @@
+{
+ "name": "Blur dissolve",
+ "order": 15,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Blur",
+   "min": 0,
+   "max": 0.2,
+   "default": 0.05
+  }
+ ]
+}

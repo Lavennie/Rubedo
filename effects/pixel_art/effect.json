@@ -1,0 +1,49 @@
+{
+ "name": "8-bit",
+ "category": "Retro",
+ "icon": "👾",
+ "order": 75,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Pixel size (px)",
+   "type": "int",
+   "min": 2,
+   "max": 40,
+   "default": 8,
+   "step": 1
+  },
+  {
+   "id": "palette",
+   "label": "Palette",
+   "type": "choice",
+   "options": [
+    "Reduced colors",
+    "Game Boy",
+    "CGA",
+    "Pico",
+    "Slime",
+    "Mono amber"
+   ],
+   "default": 0
+  },
+  {
+   "id": "dither",
+   "label": "Dithering",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "levels",
+   "label": "Levels per color",
+   "type": "int",
+   "min": 2,
+   "max": 8,
+   "default": 4,
+   "step": 1
+  }
+ ]
+}

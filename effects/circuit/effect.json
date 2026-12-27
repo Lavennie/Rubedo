@@ -1,0 +1,90 @@
+{
+ "name": "Circuit Board",
+ "category": "Shapes & Grids",
+ "icon": "🔌",
+ "order": 22,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Cell size (px)",
+   "min": 15,
+   "max": 200,
+   "default": 45,
+   "step": 1
+  },
+  {
+   "id": "width",
+   "label": "Trace width (px)",
+   "min": 0.5,
+   "max": 12,
+   "default": 2,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Signal speed",
+   "min": 0,
+   "max": 4,
+   "default": 0.8,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Trace color",
+   "type": "color",
+   "default": "#1fbf8f"
+  },
+  {
+   "id": "color2",
+   "label": "Signal color",
+   "type": "color",
+   "default": "#e8fff6"
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

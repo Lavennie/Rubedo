@@ -1,0 +1,52 @@
+{
+ "name": "Cross Stitch",
+ "category": "Stylize",
+ "icon": "🧶",
+ "order": 43,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Stitch size (px)",
+   "min": 6,
+   "max": 60,
+   "default": 16,
+   "step": 0.5
+  },
+  {
+   "id": "thread",
+   "label": "Thread",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "colors",
+   "label": "Thread colors per channel",
+   "type": "int",
+   "min": 2,
+   "max": 10,
+   "default": 6,
+   "step": 1
+  },
+  {
+   "id": "cloth",
+   "label": "Cloth",
+   "type": "color",
+   "default": "#e9e2d2"
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Cross stitch",
+    "Knit",
+    "Toy bricks",
+    "Diamond beads"
+   ],
+   "default": 0
+  }
+ ]
+}

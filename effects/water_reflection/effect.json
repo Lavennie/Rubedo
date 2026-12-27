@@ -1,0 +1,70 @@
+{
+ "name": "Water Mirror",
+ "category": "Reflections",
+ "icon": "🌊",
+ "order": 10,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "horizon",
+   "label": "Water line",
+   "min": 0.05,
+   "max": 0.95,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "ripple",
+   "label": "Ripple (px)",
+   "min": 0,
+   "max": 60,
+   "default": 10,
+   "step": 0.5
+  },
+  {
+   "id": "waves",
+   "label": "Wave size (px)",
+   "min": 5,
+   "max": 200,
+   "default": 40,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": -4,
+   "max": 4,
+   "default": 0.8,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "fade",
+   "label": "Fade with depth",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "tint_amount",
+   "label": "Tint",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Water color",
+   "type": "color",
+   "default": "#2a6f9e"
+  },
+  {
+   "id": "squeeze",
+   "label": "Keep whole picture above",
+   "type": "bool",
+   "default": 0
+  }
+ ]
+}

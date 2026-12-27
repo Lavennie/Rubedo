@@ -1,0 +1,39 @@
+{
+ "name": "Keep One Color",
+ "category": "Color",
+ "icon": "🎯",
+ "order": 21,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "keep",
+   "label": "Color to keep",
+   "type": "color",
+   "default": "#d03030"
+  },
+  {
+   "id": "range",
+   "label": "Range",
+   "min": 0.01,
+   "max": 0.5,
+   "default": 0.08,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0.001,
+   "max": 0.3,
+   "default": 0.05,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 {
-  "name": "Invert",
-  "category": "Color",
-  "icon": "🔄",
-  "toolbar": true,
-  "order": 13,
-  "params": []
+ "name": "Invert",
+ "category": "Color",
+ "icon": "◐",
+ "order": 13,
+ "toolbar": true,
+ "params": []
 }

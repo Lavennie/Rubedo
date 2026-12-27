@@ -1,0 +1,66 @@
+{
+ "name": "Liquify",
+ "category": "Distort",
+ "icon": "👆",
+ "order": 26,
+ "toolbar": true,
+ "description": "Push, twirl, bloat and pinch the picture with a brush; keyframe the amount or let it loop.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "wobble",
+   "label": "Wobble",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Wobble speed",
+   "min": 0,
+   "max": 5,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "play",
+   "label": "Play",
+   "type": "choice",
+   "options": [
+    "As painted",
+    "Grow in loop",
+    "Back and forth"
+   ],
+   "default": 0
+  },
+  {
+   "id": "rate",
+   "label": "Play speed",
+   "min": 0,
+   "max": 4,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "warp",
+   "label": "Liquify strokes",
+   "type": "warp"
+  }
+ ],
+ "handles": [
+  {
+   "type": "warp",
+   "param": "warp"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "Code Rain",
+ "category": "Shapes & Grids",
+ "icon": "💻",
+ "order": 18,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Character size (px)",
+   "min": 6,
+   "max": 60,
+   "default": 16,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 5,
+   "default": 0.8,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "length",
+   "label": "Trail",
+   "min": 2,
+   "max": 60,
+   "default": 18,
+   "step": 1
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#35ff6a"
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 2,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

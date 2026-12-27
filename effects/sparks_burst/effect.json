@@ -1,0 +1,112 @@
+{
+ "name": "Sparks",
+ "category": "Explosions & Impact",
+ "icon": "🎇",
+ "order": 13,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "count",
+   "label": "Sparks",
+   "type": "int",
+   "min": 0,
+   "max": 300,
+   "default": 120,
+   "step": 1
+  },
+  {
+   "id": "rate",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1.2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "spread",
+   "label": "Spread (deg)",
+   "min": 5,
+   "max": 360,
+   "default": 120,
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Direction",
+   "min": -180,
+   "max": 180,
+   "default": -90,
+   "step": 1
+  },
+  {
+   "id": "power",
+   "label": "Power",
+   "min": 0.05,
+   "max": 2,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "length",
+   "label": "Streak",
+   "min": 0,
+   "max": 0.2,
+   "default": 0.05,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffb13c"
+  },
+  {
+   "id": "core",
+   "label": "Hot color",
+   "type": "color",
+   "default": "#fff5d0"
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Aim",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "name": "Water ripple",
+ "order": 120,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Height",
+   "min": 0,
+   "max": 0.1,
+   "default": 0.03
+  },
+  {
+   "id": "waves",
+   "label": "Waves",
+   "min": 2,
+   "max": 40,
+   "default": 12
+  }
+ ]
+}

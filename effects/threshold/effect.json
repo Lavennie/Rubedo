@@ -1,0 +1,37 @@
+{
+ "name": "Threshold",
+ "category": "Color",
+ "icon": "◼",
+ "order": 24,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "level",
+   "label": "Level",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0.001,
+   "max": 0.3,
+   "default": 0.02,
+   "step": 0.01
+  },
+  {
+   "id": "dark",
+   "label": "Dark",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "light",
+   "label": "Light",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ]
+}

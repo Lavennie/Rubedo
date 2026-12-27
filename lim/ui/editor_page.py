@@ -17,6 +17,7 @@ from .clipdoc import ClipDocument
 from .curve_editor import CurveEditor
 from .edit_dialogs import ProjectDialog, LyricsDialog, run_busy
 from .edit_timeline import TimelinePanel
+from .handles import ClipHandles
 from .timeline import DopeSheet
 
 
@@ -52,6 +53,7 @@ class EditorPage(QWidget):
         self.preview_renderer = EditorRenderer(window.renderer)
         self.canvas = Canvas(self.doc, self.preview_renderer)
         self.canvas.setMinimumSize(240, 160)
+        self.canvas.overlay = ClipHandles(self.canvas, self)
         self.panel = ClipPanel(self)
         self.timeline_panel = TimelinePanel(self)
         self.timeline = self.timeline_panel.view
@@ -223,7 +225,8 @@ class EditorPage(QWidget):
             self.doc.clip_sel = [c.uid for c in made]
             self.done()
         else:
-            self.window.statusBar().showMessage("Move the playhead inside a clip to split it", 4000)
+            self.window.statusBar().showMessage(
+                "Move the playhead inside a clip (outside a transition between two) to split it", 4000)
 
     def join(self):
         clips = self.selected()
@@ -236,14 +239,28 @@ class EditorPage(QWidget):
             earlier = [c for c in track.in_lane(clips[0].lane) if c.start < clips[0].start]
             clips = clips + (later[:1] or earlier[-1:])
         groups = {}
-        for c in clips:
-            groups.setdefault((id(tl.find(c.uid)[0]), c.lane), []).append(c)
+        for c in clips:        # any clips of one kind join, wherever they came from
+            track = tl.find(c.uid)[0]
+            kind = ("lyrics", id(track), c.lane) if track.kind == "lyrics" else (track.kind,)
+            groups.setdefault(kind, []).append(c)
         result = []
         for group in groups.values():
-            result += tl.join(group, self.project.fps)
+            if len(group) > 1:
+                result += tl.join(group, self.project.fps)
         if result:
             self.doc.clip_sel = [c.uid for c in result]
             self.done()
+        else:
+            self.window.statusBar().showMessage("Select two or more clips of the same kind to join them", 4000)
+
+    def unjoin(self, clip=None):
+        clips = [clip] if clip else self.selected()
+        made = [c for x in clips if x.children for c in self.project.timeline.unjoin(x)]
+        if made:
+            self.doc.clip_sel = [c.uid for c in made]
+            self.done()
+        else:
+            self.window.statusBar().showMessage("Select a joined clip to take it apart", 4000)
 
     def delete(self):
         clips = self.selected()
@@ -266,12 +283,12 @@ class EditorPage(QWidget):
             self.done()
 
     def separate_audio(self, clip):
-        samples = run_busy(self, "Reading the sound…", lambda: sound.decode(clip.path))
+        samples = run_busy(self, "Reading the sound…", lambda: sound.samples(clip))
         if not len(samples):
             QMessageBox.information(self, "No sound", "This video has no sound.")
             return
         twin = clip.copy()
-        twin.kind, twin.transition = "audio", ""
+        twin.kind, twin.transition, twin.transition_out = "audio", "", ""
         twin.tracks = {k: v for k, v in twin.tracks.items() if k in ("volume", "speed")}
         self.project.timeline.place(twin, None, clip.start)
         clip.track(self.clip_doc.effects["clip.video"].param("volume")).keys = []
@@ -280,7 +297,7 @@ class EditorPage(QWidget):
 
     def move_to(self, clip, start):
         track = self.project.timeline.find(clip.uid)[0]
-        clip.start = track.free_start(clip, clip.lane, max(0.0, start))
+        clip.start = track.free_start(clip, clip.lane, max(0.0, start), overlap=True)
         track.sort()
 
     def set_singer(self, clip, lane):
@@ -291,23 +308,39 @@ class EditorPage(QWidget):
             track.sort()
 
     def settle(self, clips):
-        """After dragging: nothing may overlap, and the moved clips keep their order."""
+        """After dragging: clips may cover each other (a transition) but never three, or hide."""
         tl = self.project.timeline
         waiting = sorted(clips, key=lambda c: c.start)
         while waiting:
             clip = waiting.pop(0)
             track = tl.find(clip.uid)[0]
-            clip.start = track.free_start(clip, clip.lane, clip.start, ignore=waiting)
+            clip.start = track.free_start(clip, clip.lane, clip.start, ignore=waiting, overlap=True)
         for track in tl.tracks:
             track.sort()
 
     def limits(self, clip):
-        """(earliest start, latest end) that the neighbours allow."""
+        """(earliest start, latest end, latest start, earliest end) that the neighbours allow.
+
+        Neighbours may be covered partly (that is a transition), never completely."""
         track = self.project.timeline.find(clip.uid)[0]
-        others = [c for c in track.in_lane(clip.lane) if c is not clip]
-        lo = max((c.end for c in others if c.end <= clip.start + 1e-6), default=0.0)
-        hi = min((c.start for c in others if c.start >= clip.end - 1e-6), default=float("inf"))
-        return lo, hi
+        others = track.in_lane(clip.lane)
+        others = sorted((c for c in others if c is not clip), key=lambda c: c.start)
+        before = [c for c in others if c.start < clip.start]
+        after = [c for c in others if c.start >= clip.start]
+        gap = 1 / self.project.fps
+        inf = float("inf")
+        if track.kind == "lyrics":
+            return (max((c.end for c in before), default=0.0), min((c.start for c in after), default=inf),
+                    inf, 0.0)
+        lo = max(before[-1].start + gap if before else 0.0, before[-2].end if len(before) > 1 else 0.0)
+        hi = min(after[0].end - gap if after else inf, after[1].start if len(after) > 1 else inf)
+        latest_start = after[0].start - gap if after and after[0].start < clip.end - 1e-6 else inf
+        earliest_end = before[-1].end + gap if before and before[-1].end > clip.start + 1e-6 else 0.0
+        if before and after:            # the two transitions may not run into each other
+            lo = max(lo, min(before[-1].end, clip.start) if after[0].start < before[-1].end else lo)
+            if before[-1].end > after[0].start:
+                lo, hi = max(lo, clip.start), min(hi, clip.end)
+        return lo, hi, latest_start, earliest_end
 
     def trim_state(self, clip):
         return (clip.start, clip.duration, clip.src_in, self.limits(clip),
@@ -315,7 +348,7 @@ class EditorPage(QWidget):
 
     def trim(self, clip, edge, t, state):
         """Drags one end of a clip; `state` is how it was when the drag began."""
-        start, duration, src_in, (lo, hi), times = state
+        start, duration, src_in, (lo, hi, latest_start, earliest_end), times = state
         speed = clip.tracks.get("speed")
         rate = (speed.value if speed and not speed.animated else 100) / 100
         shortest = max(MIN_LEN, 1 / self.project.fps)
@@ -323,7 +356,7 @@ class EditorPage(QWidget):
             end = start + duration
             if clip.media_duration:
                 lo = max(lo, start - src_in / rate)
-            new = max(lo, min(t, end - shortest))
+            new = max(lo, min(t, end - shortest, latest_start))
             clip.start, clip.duration = new, end - new
             if clip.media_duration:
                 clip.src_in = max(0.0, src_in + (new - start) * rate)
@@ -333,7 +366,7 @@ class EditorPage(QWidget):
         else:
             if clip.media_duration:
                 hi = min(hi, clip.start + max(shortest, (clip.media_duration - clip.src_in) / rate))
-            clip.duration = max(shortest, min(t, hi) - clip.start)
+            clip.duration = max(shortest, min(max(t, earliest_end), hi) - clip.start)
         self.doc.project.sync_duration()
         self.doc.changed.emit()
 
@@ -348,14 +381,18 @@ class EditorPage(QWidget):
 
     def retime(self, clip, factor):
         """The speed changed: the clip gets longer or shorter, later clips make room."""
-        clip.duration = max(MIN_LEN, clip.duration * factor)
         track = self.project.timeline.find(clip.uid)[0]
-        end = clip.end
-        for other in track.in_lane(clip.lane):
-            if other is not clip and other.start >= clip.start:
-                if other.start < end - 1e-6:
-                    other.start = end
-                end = other.end
+        later = sorted((c for c in track.in_lane(clip.lane) if c is not clip and c.start >= clip.start),
+                       key=lambda c: c.start)
+        previous, was_end = clip, clip.end
+        clip.duration = max(MIN_LEN, clip.duration * factor)
+        for other in later:
+            covered = max(0.0, was_end - other.start)
+            was_end = other.end
+            wanted = previous.end - min(covered, previous.duration / 2, other.duration / 2)
+            if covered > 0 or other.start < wanted:
+                other.start = wanted
+            previous = other
         self.doc.project.sync_duration()
         self.clip_doc.project.duration = clip.duration
 
@@ -393,16 +430,21 @@ class EditorPage(QWidget):
     def clip_menu(self, pos, clip):
         menu = QMenu(self)
         act = self.window.actions_by_id
-        for i in ("split", "join", "duplicate_effect", "delete"):
+        for i in ("split", "join", "cut", "copy", "paste", "duplicate_effect", "delete",
+                  "ripple_delete"):
             menu.addAction(act[i])
+        if clip.children:
+            menu.addAction(act["unjoin"])
         menu.addSeparator()
         chosen = self.selected()
         if clip.kind != "audio":
-            sub = menu.addMenu("Transition into this clip")
-            for tid, name in [("", "None")] + [(t.id, t.name) for t in self.transitions.values()]:
-                a = sub.addAction(name, lambda v=tid: self.set_all(chosen, "transition", v))
-                a.setCheckable(True)
-                a.setChecked(clip.transition == tid)
+            for attr, title in (("transition", "Transition into this clip"),
+                                ("transition_out", "Transition out of this clip")):
+                sub = menu.addMenu(title)
+                for tid, name in [("", "None")] + [(t.id, t.name) for t in self.transitions.values()]:
+                    a = sub.addAction(name, lambda v=tid, attr=attr: self.set_all(chosen, attr, v))
+                    a.setCheckable(True)
+                    a.setChecked(getattr(clip, attr) == tid)
         for attr, name in (("fade_in", "Fade in"), ("fade_out", "Fade out")):
             a = menu.addAction(name, lambda attr=attr: self.set_all(
                 chosen, attr, 0.0 if getattr(clip, attr) else 1.0))
@@ -414,6 +456,8 @@ class EditorPage(QWidget):
 
     def set_all(self, clips, attr, value):
         for c in clips:
+            if attr.startswith("transition") and getattr(c, attr) != value:
+                setattr(c, attr + "_params", {})
             setattr(c, attr, min(value, c.duration) if attr.startswith("fade") else value)
         self.done()
         self.panel.rebuild()

@@ -12,7 +12,7 @@ from .curves import Track, Range, find_range
 from .media import ImageSource, VideoSource, VIDEO_EXT
 from .edit import sound
 from .edit.compose import Composer, read_picture
-from .edit.model import Timeline, Clip, AUDIO_EXT
+from .edit.model import Timeline, Clip, AUDIO_EXT, walk, walk_dicts
 from . import easing
 from .morph import morph, travel, trajectories
 
@@ -55,6 +55,10 @@ class Layer:
 
     def value(self, param, t):
         track = self.track(param)
+        if param.painted:
+            return track.value
+        if param.type == "color":
+            return track.eval_color(track.local(self.local_time(t)))
         return param.clamp(track.eval(track.local(self.local_time(t))))
 
     def mask_time(self, t):
@@ -153,10 +157,27 @@ class Layer:
             layer.mask = masks.pop(0)
         layer.mask_keys = [MaskKey(mask=m, **k) for k, m in zip(d["mask_keys"], masks)]
         layer.mask_loops = [Range(**r) for r in d["mask_loops"]]
+        if layer.effect_id == "mirror":
+            _upgrade_mirror(layer)
         return layer
 
     def copy(self):
         return Layer.from_dict(json.loads(json.dumps(self.to_dict())), self.masks())
+
+
+def _upgrade_mirror(layer):
+    """Projects made before the mirror had its own line: Top and Bottom become a level line."""
+    side = layer.tracks.get("side")
+    if side is None or "x1" in layer.tracks:
+        return
+    values = [k.v for k in side.keys] or [side.value]
+    if max(values) < 2:
+        return
+    for pid, value in (("x1", 0.05), ("y1", 0.5), ("x2", 0.95), ("y2", 0.5)):
+        layer.tracks[pid] = Track(value)
+    for key in side.keys:
+        key.v = 1 if key.v == 2 else 0
+    side.value = 1 if side.value == 2 else 0
 
 
 class Project:
@@ -281,7 +302,7 @@ class Project:
         d = self.timeline.to_dict()
         stored = {}
         for track, out in zip(self.timeline.tracks, d["tracks"]):
-            for clip, cd in zip(track.clips, out["clips"]):
+            for clip, cd in zip(walk(track.clips), walk_dicts(out["clips"])):
                 if clip.image is not None:
                     name = stored.get(id(clip.image))
                     if name is None:
@@ -319,7 +340,7 @@ class Project:
             if "timeline" in data:
                 images, pictures = [], {}
                 for track in data["timeline"]["tracks"]:
-                    for clip in track["clips"]:
+                    for clip in walk_dicts(track["clips"]):
                         name = clip.get("embedded")
                         if name:
                             if name not in pictures:

@@ -1,7 +1,7 @@
 """Timeline rows: active ranges, mask keys, and keys and loop ranges per property."""
 import math
 
-from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtCore import Qt, QPointF, QRectF, QEvent
 from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
 from PySide6.QtWidgets import QWidget, QMenu
 
@@ -42,6 +42,7 @@ class TimeView(QWidget):
         self.hover = None
         self._pan = None
         self.menu_actions = {}
+        self._left = None
         self.setMouseTracking(True)
         for s in (doc.changed, doc.structure, doc.time_changed):
             s.connect(self.on_change)
@@ -52,7 +53,14 @@ class TimeView(QWidget):
     # -- geometry (follows the text size) --------------------------------------
     @property
     def left(self):
-        return max(130, int(self.fontMetrics().height() * 8.2))
+        if self._left is None:           # asked for at every pixel of a curve
+            self._left = max(130, int(self.fontMetrics().height() * 8.2))
+        return self._left
+
+    def changeEvent(self, e):
+        if e.type() in (QEvent.FontChange, QEvent.StyleChange, QEvent.ApplicationFontChange):
+            self._left = None
+        super().changeEvent(e)
 
     @property
     def ruler(self):

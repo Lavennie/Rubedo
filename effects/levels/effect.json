@@ -1,0 +1,49 @@
+{
+ "name": "Levels",
+ "category": "Color",
+ "icon": "📶",
+ "order": 16,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "black",
+   "label": "Black point",
+   "min": 0,
+   "max": 1,
+   "default": 0.05,
+   "step": 0.01
+  },
+  {
+   "id": "white",
+   "label": "White point",
+   "min": 0,
+   "max": 1,
+   "default": 0.95,
+   "step": 0.01
+  },
+  {
+   "id": "gamma",
+   "label": "Midtone gamma",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "out_black",
+   "label": "Output black",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "out_white",
+   "label": "Output white",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

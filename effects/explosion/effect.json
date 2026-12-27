@@ -1,0 +1,111 @@
+{
+ "name": "Explosion",
+ "category": "Explosions & Impact",
+ "icon": "💥",
+ "order": 10,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress (when not looping)",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Blasts per second (0 = use progress)",
+   "min": 0,
+   "max": 3,
+   "default": 0.6,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 0.05,
+   "max": 2,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "smoke",
+   "label": "Smoke",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "sparks",
+   "label": "Sparks",
+   "type": "int",
+   "min": 0,
+   "max": 200,
+   "default": 80,
+   "step": 1
+  },
+  {
+   "id": "shake",
+   "label": "Shake (px)",
+   "min": 0,
+   "max": 80,
+   "default": 18,
+   "step": 0.5
+  },
+  {
+   "id": "core",
+   "label": "Core color",
+   "type": "color",
+   "default": "#fff6c8"
+  },
+  {
+   "id": "color",
+   "label": "Fire color",
+   "type": "color",
+   "default": "#ff7b16"
+  },
+  {
+   "id": "dark",
+   "label": "Smoke color",
+   "type": "color",
+   "default": "#2b2220"
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "size",
+   "unit": "height",
+   "label": "Size",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

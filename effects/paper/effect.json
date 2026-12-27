@@ -1,0 +1,54 @@
+{
+ "name": "Paper",
+ "category": "Paint & Paper",
+ "icon": "📄",
+ "order": 17,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "kind",
+   "label": "Paper",
+   "type": "choice",
+   "options": [
+    "Watercolor",
+    "Old parchment",
+    "Notebook",
+    "Graph",
+    "Crumpled",
+    "Cardboard",
+    "Newsprint"
+   ],
+   "default": 0
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "ink",
+   "label": "Picture as ink",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Paper color",
+   "type": "color",
+   "default": "#f4ecd8"
+  },
+  {
+   "id": "scale",
+   "label": "Texture size",
+   "min": 0.3,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  }
+ ]
+}

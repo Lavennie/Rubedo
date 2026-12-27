@@ -1,0 +1,83 @@
+{
+ "name": "Droplets on Screen",
+ "category": "Bubbles & Drops",
+ "icon": "💧",
+ "order": 12,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "amount",
+   "label": "How many",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Size (px)",
+   "min": 10,
+   "max": 200,
+   "default": 55,
+   "step": 1
+  },
+  {
+   "id": "running",
+   "label": "Running drops",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Run speed",
+   "min": 0,
+   "max": 2,
+   "default": 0.3,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "refraction",
+   "label": "Refraction",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Fogged glass (px)",
+   "min": 0,
+   "max": 30,
+   "default": 4,
+   "step": 0.5
+  },
+  {
+   "id": "highlight",
+   "label": "Highlights",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Water tint",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

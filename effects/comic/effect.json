@@ -1,0 +1,50 @@
+{
+ "name": "Comic Book",
+ "category": "Stylize",
+ "icon": "💬",
+ "order": 35,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "levels",
+   "label": "Color steps",
+   "type": "int",
+   "min": 2,
+   "max": 8,
+   "default": 4,
+   "step": 1
+  },
+  {
+   "id": "outline",
+   "label": "Outline",
+   "min": 0,
+   "max": 3,
+   "default": 1.4,
+   "step": 0.01
+  },
+  {
+   "id": "dots",
+   "label": "Shadow dots",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Dot size (px)",
+   "min": 3,
+   "max": 30,
+   "default": 8,
+   "step": 0.5
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "min": 0,
+   "max": 3,
+   "default": 1.4,
+   "step": 0.01
+  }
+ ]
+}

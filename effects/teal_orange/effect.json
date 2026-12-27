@@ -1,0 +1,29 @@
+{
+ "name": "Teal & Orange",
+ "category": "Color",
+ "icon": "🍊",
+ "order": 28,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "cool",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#0f7c8c"
+  },
+  {
+   "id": "warm",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ff9a3d"
+  }
+ ]
+}

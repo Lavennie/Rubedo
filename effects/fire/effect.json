@@ -1,0 +1,96 @@
+{
+ "name": "Fire",
+ "category": "Fire Water Wind",
+ "icon": "🔥",
+ "order": 10,
+ "toolbar": true,
+ "description": "Paint where it burns; drag while painting to lean the flames.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 3,
+   "default": 1.05,
+   "step": 0.01
+  },
+  {
+   "id": "height",
+   "label": "Flame height",
+   "min": 0.02,
+   "max": 1,
+   "default": 0.34,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1.2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "scale",
+   "label": "Flame size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "turbulence",
+   "label": "Turbulence",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "core",
+   "label": "Core color",
+   "type": "color",
+   "default": "#ffdf7a"
+  },
+  {
+   "id": "color",
+   "label": "Flame color",
+   "type": "color",
+   "default": "#ff7a12"
+  },
+  {
+   "id": "edge",
+   "label": "Edge color",
+   "type": "color",
+   "default": "#b0140a"
+  },
+  {
+   "id": "heat",
+   "label": "Heat shimmer",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "light",
+   "label": "Light on picture",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

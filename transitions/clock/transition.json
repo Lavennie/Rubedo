@@ -1,0 +1,16 @@
+{
+ "name": "Clock wipe",
+ "order": 130,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Clockwise",
+    "Counter clockwise"
+   ],
+   "default": 0
+  }
+ ]
+}

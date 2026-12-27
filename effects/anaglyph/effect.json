@@ -1,0 +1,44 @@
+{
+ "name": "3D Glasses",
+ "category": "Retro",
+ "icon": "🕶",
+ "order": 80,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Separation (px)",
+   "min": 0,
+   "max": 60,
+   "default": 14,
+   "step": 0.5
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": 0,
+   "max": 360,
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "radial",
+   "label": "Radial",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Glasses",
+   "type": "choice",
+   "options": [
+    "Red / Cyan",
+    "Green / Magenta",
+    "Amber / Blue"
+   ],
+   "default": 0
+  }
+ ]
+}

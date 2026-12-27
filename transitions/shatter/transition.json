@@ -1,0 +1,13 @@
+{
+ "name": "Shatter",
+ "order": 160,
+ "params": [
+  {
+   "id": "pieces",
+   "label": "Pieces",
+   "min": 3,
+   "max": 30,
+   "default": 9
+  }
+ ]
+}

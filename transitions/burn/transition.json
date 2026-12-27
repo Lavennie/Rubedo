@@ -1,0 +1,19 @@
+{
+ "name": "Burn away",
+ "order": 100,
+ "params": [
+  {
+   "id": "tint",
+   "label": "Fire colour",
+   "type": "color",
+   "default": "#ff7a18"
+  },
+  {
+   "id": "scale",
+   "label": "Pattern size",
+   "min": 1,
+   "max": 20,
+   "default": 5
+  }
+ ]
+}

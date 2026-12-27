@@ -1,0 +1,96 @@
+{
+ "name": "Plasma",
+ "category": "Shapes & Grids",
+ "icon": "🌈",
+ "order": 19,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.3,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "min": 0.3,
+   "max": 4,
+   "default": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#2a0a5e"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#e0408a"
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffd36b"
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "lines",
+   "label": "Contour lines",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ]
+}

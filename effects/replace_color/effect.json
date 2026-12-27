@@ -1,0 +1,37 @@
+{
+ "name": "Replace Color",
+ "category": "Color",
+ "icon": "🔁",
+ "order": 22,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "from",
+   "label": "Color to replace",
+   "type": "color",
+   "default": "#d03030"
+  },
+  {
+   "id": "to",
+   "label": "New color",
+   "type": "color",
+   "default": "#7d4be0"
+  },
+  {
+   "id": "range",
+   "label": "Range",
+   "min": 0.01,
+   "max": 0.5,
+   "default": 0.08,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0.001,
+   "max": 0.3,
+   "default": 0.05,
+   "step": 0.01
+  }
+ ]
+}

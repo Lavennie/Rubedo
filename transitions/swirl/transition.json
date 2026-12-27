@@ -1,0 +1,13 @@
+{
+ "name": "Swirl",
+ "order": 110,
+ "params": [
+  {
+   "id": "turns",
+   "label": "Turns",
+   "min": -4,
+   "max": 4,
+   "default": 1.5
+  }
+ ]
+}

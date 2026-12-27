@@ -1,0 +1,63 @@
+{
+ "name": "Old Film",
+ "category": "Retro",
+ "icon": "🎞",
+ "order": 74,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "sepia",
+   "label": "Sepia",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "scratches",
+   "label": "Scratches",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "dust",
+   "label": "Dust",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "jitter",
+   "label": "Jitter (px)",
+   "min": 0,
+   "max": 20,
+   "default": 3,
+   "step": 0.5
+  },
+  {
+   "id": "vignette",
+   "label": "Vignette",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Tone",
+   "type": "color",
+   "default": "#d9b98a"
+  }
+ ]
+}

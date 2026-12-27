@@ -1,11 +1,12 @@
 """Right-hand panel of the video editor: what the selected clips are."""
 from PySide6.QtCore import Qt, QSignalBlocker
-from PySide6.QtGui import QColor, QFontDatabase
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QComboBox,
-                               QPushButton, QCheckBox, QPlainTextEdit, QColorDialog)
+                               QPushButton, QCheckBox, QPlainTextEdit)
 
 from .. import themes
 from ..edit.model import FITS
+from .color_picker import HexColorButton
 from .panels import Group, Body, ParamRow, WheelGuard
 from .widgets import spin, scrub_for
 
@@ -14,23 +15,7 @@ FIT_NAMES = {"fit": "Fit inside the picture", "fill": "Fill the picture (crops)"
 
 
 def color_button(get, set_):
-    button = QPushButton()
-
-    def show():
-        color = QColor(get())
-        button.setText(color.name())
-        button.setStyleSheet(f"background: {color.name()}; "
-                             f"color: {'#000' if color.lightness() > 128 else '#fff'};")
-
-    def pick():
-        color = QColorDialog.getColor(QColor(get()), button, "Colour", QColorDialog.ShowAlphaChannel)
-        if color.isValid():
-            set_(color.name(QColor.HexArgb if color.alpha() < 255 else QColor.HexRgb))
-            show()
-    button.clicked.connect(pick)
-    button.refresh = show
-    show()
-    return button
+    return HexColorButton(get, set_)
 
 
 class ClipPanel(QScrollArea):
@@ -182,32 +167,48 @@ class ClipPanel(QScrollArea):
         self.number(form, "Fade out", 0, 60, 0.1, 2, " s", lambda c: c.fade_out,
                     lambda c, v: setattr(c, "fade_out", min(v, c.duration)), "fade-out")
         if all(c.kind != "audio" for c in clips):
-            options = [("", "None")] + [(t.id, t.name) for t in self.page.transitions.values()]
-
-            def pick(c, v):
-                if c.transition != v:
-                    c.transition, c.transition_params = v, {}
-            combo = self.choice(form, "Comes in with", options, lambda c: c.transition, pick, "transition")
-            combo.currentIndexChanged.connect(lambda _: self.rebuild_later())
-            ids = {c.transition for c in clips}
-            effect = self.page.transitions.get(ids.pop()) if len(ids) == 1 else None
-            if effect:
-                self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: c.transition_len,
-                            lambda c, v: setattr(c, "transition_len", v), "transition-length")
-                for param in effect.params:
-                    def get(c, p=param):
-                        return p.clamp(c.transition_params.get(p.id, p.default))
-
-                    def set_(c, v, p=param):
-                        c.transition_params = {**c.transition_params, p.id: p.clamp(v)}
-                    if param.type == "choice":
-                        self.choice(form, param.label, list(enumerate(param.options)), get, set_, param.id)
-                    elif param.type == "bool":
-                        self.choice(form, param.label, [(0, "No"), (1, "Yes")], get, set_, param.id)
-                    else:
-                        self.number(form, param.label, param.min, param.max, param.step or 0.05,
-                                    0 if param.type == "int" else 2, "", get, set_, param.id)
+            self.transition_rows(form, clips, "transition", "transition_len", "transition_params",
+                                 "Comes in with",
+                                 "Where this clip covers the one before it, this runs over the covered part.")
+            self.transition_rows(form, clips, "transition_out", "transition_out_len", "transition_out_params",
+                                 "Leaves with", "Used where nothing covers the end of this clip.")
         box.addWidget(group)
+
+    def transition_rows(self, form, clips, attr, length, params, title, tip):
+        options = [("", "None")] + [(t.id, t.name) for t in self.page.transitions.values()]
+
+        def pick(c, v):
+            if getattr(c, attr) != v:
+                setattr(c, attr, v)
+                setattr(c, params, {})
+        combo = self.choice(form, title, options, lambda c: getattr(c, attr), pick, attr)
+        combo.setToolTip(tip)
+        combo.currentIndexChanged.connect(lambda _: self.rebuild_later())
+        ids = {getattr(c, attr) for c in clips}
+        effect = self.page.transitions.get(ids.pop()) if len(ids) == 1 else None
+        if not effect:
+            return
+        self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: getattr(c, length),
+                    lambda c, v: setattr(c, length, v), length)
+        for param in effect.params:
+            def get(c, p=param):
+                return p.clamp(getattr(c, params).get(p.id, p.default))
+
+            def set_(c, v, p=param):
+                setattr(c, params, {**getattr(c, params), p.id: p.clamp(v)})
+            merge = attr + param.id
+            if param.type == "choice":
+                self.choice(form, param.label, list(enumerate(param.options)), get, set_, merge)
+            elif param.type == "bool":
+                self.choice(form, param.label, [(0, "No"), (1, "Yes")], get, set_, merge)
+            elif param.type == "color":
+                button = color_button(lambda g=get: f"#{g(self.clips()[-1]):06x}",
+                                      lambda v, s=set_, m=merge: self.change(
+                                          lambda c: s(c, int(v.lstrip("#")[-6:], 16)), (m,)))
+                form.addRow(param.label, button)
+            else:
+                self.number(form, param.label, param.min, param.max, param.step or 0.05,
+                            0 if param.type == "int" else 3 if param.step < 0.01 else 2, "", get, set_, merge)
 
     def rebuild_later(self):
         from PySide6.QtCore import QTimer

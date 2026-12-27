@@ -5,19 +5,29 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import shaders
+
 
 @dataclass
 class Param:
     id: str
     label: str
-    type: str = "float"      # float, int, bool, choice
+    type: str = "float"      # float, int, bool, choice, color, field, warp
     default: float = 0.0
     min: float = 0.0
     max: float = 1.0
     step: float = 0.01
     options: list = field(default_factory=list)
+    integrate: bool = False  # shaders also get the running total (for speeds)
+
+    @property
+    def painted(self):
+        """Edited on the picture instead of with a number."""
+        return self.type in ("field", "warp")
 
     def clamp(self, v):
+        if self.painted:
+            return v
         v = max(self.min, min(self.max, v))
         return v if self.type == "float" else int(round(v))
 
@@ -36,14 +46,23 @@ class Effect:
     icon: str = ""
     toolbar: bool = True
     order: int = 100
+    shader: str = ""             # complete fragment shader (effect.glsl)
+    passes: int = 1
+    handles: list = field(default_factory=list)
 
     def param(self, pid):
         return next((p for p in self.params if p.id == pid), None)
 
 
+def parse_color(value):
+    if isinstance(value, str):
+        return int(value.lstrip("#")[-6:], 16)
+    return int(value) & 0xFFFFFF
+
+
 def _make_param(d):
     p = Param(**d)
-    if p.type not in ("float", "int", "bool", "choice"):
+    if p.type not in ("float", "int", "bool", "choice", "color", "field", "warp"):
         raise ValueError(f"unknown parameter type '{p.type}'")
     if p.type == "bool":
         p.min, p.max, p.step = 0, 1, 1
@@ -51,30 +70,72 @@ def _make_param(d):
         if not p.options:
             raise ValueError(f"'{p.id}' needs options")
         p.min, p.max, p.step = 0, len(p.options) - 1, 1
+    if p.type == "color":
+        p.min, p.max, p.step = 0, 0xFFFFFF, 1
+        p.default = parse_color(p.default or "#ffffff")
+    if p.painted:
+        p.default = []
     if p.id == "strength" or p.min > p.max:
         raise ValueError(f"bad parameter '{p.id}'")
-    p.default = p.clamp(p.default)
+    if not p.painted:
+        p.default = p.clamp(p.default)
     return p
+
+
+HANDLE_KEYS = {          # handle type -> {key: how many parameter ids it names}
+    "point": {"x": 1, "y": 1},
+    "radius": {"center": 2, "param": 1},
+    "angle": {"center": 2, "param": 1},
+    "line": {"start": 2, "end": 2},
+    "distance": {"center": 2, "param": 1},
+    "field": {"param": 1},
+    "warp": {"param": 1},
+}
+
+
+def _check_handles(handles, params):
+    ids = {p.id for p in params}
+    for h in handles:
+        keys = HANDLE_KEYS.get(h.get("type"))
+        if keys is None:
+            raise ValueError(f"unknown handle type '{h.get('type')}'")
+        for key, count in keys.items():
+            value = h.get(key)
+            if value is None:
+                if key == "center":
+                    continue                      # middle of the picture
+                raise ValueError(f"handle '{h['type']}' needs '{key}'")
+            names = value if isinstance(value, list) else [value]
+            for name in names:
+                if isinstance(name, str) and name not in ids:
+                    raise ValueError(f"handle refers to unknown parameter '{name}'")
+    return handles
 
 
 def load_effect(folder: Path):
     meta = json.loads((folder / "effect.json").read_text(encoding="utf-8-sig"))
-    name = f"lim_effect_{folder.name}"
-    spec = importlib.util.spec_from_file_location(name, folder / "effect.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    if not callable(getattr(module, "apply", None)):
-        raise ValueError("effect.py has no apply() function")
     params = [STRENGTH] + [_make_param(p) for p in meta.get("params", [])]
     if len({p.id for p in params}) != len(params):
         raise ValueError("two parameters share the same id")
+    apply, shader = None, ""
+    if (folder / "effect.glsl").is_file():
+        shader = shaders.effect_source(params, (folder / "effect.glsl").read_text(encoding="utf-8-sig"))
+    else:
+        name = f"lim_effect_{folder.name}"
+        spec = importlib.util.spec_from_file_location(name, folder / "effect.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        apply = getattr(module, "apply", None)
+        if not callable(apply):
+            raise ValueError("effect.py has no apply() function")
     icon = meta.get("icon", "")
     if icon and (folder / icon).is_file():
         icon = str(folder / icon)
-    return Effect(folder.name, meta.get("name", folder.name), module.apply, params,
+    return Effect(folder.name, meta.get("name", folder.name), apply, params,
                   meta.get("category", "Effects"), meta.get("description", ""), icon,
-                  meta.get("toolbar", True), meta.get("order", 100))
+                  meta.get("toolbar", True), meta.get("order", 100), shader,
+                  max(1, int(meta.get("passes", 1))), _check_handles(meta.get("handles", []), params))
 
 
 def discover(root: Path):

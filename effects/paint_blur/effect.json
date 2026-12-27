@@ -1,0 +1,29 @@
+{
+ "name": "Painted Blur",
+ "category": "Blur & Sharpen",
+ "icon": "🖌",
+ "order": 51,
+ "toolbar": false,
+ "description": "Blurs only where you paint energy on the picture.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Blur (px)",
+   "min": 0,
+   "max": 60,
+   "default": 20,
+   "step": 0.5
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

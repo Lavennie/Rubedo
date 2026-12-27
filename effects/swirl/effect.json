@@ -1,41 +1,68 @@
 {
-  "name": "Swirl",
-  "category": "Distort",
-  "icon": "🌀",
-  "toolbar": true,
-  "order": 21,
-  "params": [
-    {
-      "id": "angle",
-      "label": "Twist (deg)",
-      "min": -720,
-      "max": 720,
-      "default": 120,
-      "step": 1
-    },
-    {
-      "id": "radius",
-      "label": "Radius",
-      "min": 0.05,
-      "max": 1.5,
-      "default": 0.6,
-      "step": 0.01
-    },
-    {
-      "id": "center_x",
-      "label": "Center X",
-      "min": 0,
-      "max": 1,
-      "default": 0.5,
-      "step": 0.01
-    },
-    {
-      "id": "center_y",
-      "label": "Center Y",
-      "min": 0,
-      "max": 1,
-      "default": 0.5,
-      "step": 0.01
-    }
-  ]
+ "name": "Swirl",
+ "category": "Distort",
+ "icon": "🌀",
+ "order": 21,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Twist (deg)",
+   "min": -720,
+   "max": 720,
+   "default": 120,
+   "step": 1
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "min": 0.05,
+   "max": 1.5,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "halfmax",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Twist",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
 }

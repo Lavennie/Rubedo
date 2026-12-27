@@ -1,0 +1,47 @@
+{
+ "name": "Mosaic",
+ "category": "Stylize",
+ "icon": "🔷",
+ "order": 36,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Tile size (px)",
+   "min": 6,
+   "max": 150,
+   "default": 28,
+   "step": 1
+  },
+  {
+   "id": "gap",
+   "label": "Grout",
+   "min": 0,
+   "max": 0.4,
+   "default": 0.1,
+   "step": 0.01
+  },
+  {
+   "id": "irregular",
+   "label": "Irregular",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "bevel",
+   "label": "Bevel",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "grout",
+   "label": "Grout color",
+   "type": "color",
+   "default": "#1c1a22"
+  }
+ ]
+}

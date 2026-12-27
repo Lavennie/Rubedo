@@ -53,15 +53,21 @@ class Document(QObject):
         others = [self.effects.get(l.effect_id) for l in self.layers]
         if None in others:
             return []
+        key = (id(self.effect), *map(id, others))     # asked for constantly while drawing
+        cached = self.__dict__.get("_common")
+        if cached and cached[0] == key:
+            return cached[1]
 
         def same(p, q):
             return q is not None and (p.type, p.options) == (q.type, q.options)
 
-        return [p for p in self.effect.params if all(same(p, e.param(p.id)) for e in others)]
+        found = [p for p in self.effect.params if all(same(p, e.param(p.id)) for e in others)]
+        self._common = (key, found)
+        return found
 
     def params(self):
         """Selected properties (may be none)."""
-        return [p for p in self.common_params() if p.id in self.param_ids]
+        return [p for p in self.common_params() if p.id in self.param_ids and not p.painted]
 
     @property
     def param(self):

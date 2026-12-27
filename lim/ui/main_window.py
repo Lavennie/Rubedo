@@ -4,13 +4,15 @@ import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
-from PySide6.QtGui import QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter
+from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter,
+                           QPixmap, QFont)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
                                QProgressDialog, QCheckBox, QWidget, QMenu, QToolButton, QScrollBar,
                                QVBoxLayout, QHBoxLayout, QStackedWidget, QButtonGroup)
 
 from .. import export as exporter
+from .. import gpu as gpus
 from .. import hotkeys, themes
 from ..audio import AudioPlayer
 from ..edit import sound, transitions as transition_plugins
@@ -20,11 +22,12 @@ from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
 from ..render import Renderer
-from . import keyops
+from . import color_picker, commands, keyops
 from .canvas import Canvas
 from .curve_editor import CurveEditor
 from .document import Document
 from .edit_dialogs import ProjectDialog, run_busy
+from .handles import EffectHandles
 from .editor_page import EditorPage
 from .layer_list import LayerPanel
 from .panels import PropertyPanel
@@ -34,6 +37,23 @@ from .timeline import DopeSheet
 ROOT = Path(__file__).resolve().parents[2]
 EFFECTS_DIR = ROOT / "effects"
 DATA_DIR = ROOT / "userdata"
+
+
+def effect_icon(icon):
+    """A menu icon from an image file or an emoji, always the same size."""
+    if icon and Path(icon).is_file():
+        return QIcon(icon)
+    pm = QPixmap(64, 64)
+    pm.fill(Qt.transparent)
+    if icon:
+        painter = QPainter(pm)
+        font = QFont()
+        font.setPixelSize(48)
+        painter.setFont(font)
+        painter.setPen(themes.c("text"))
+        painter.drawText(pm.rect(), Qt.AlignCenter, icon)
+        painter.end()
+    return QIcon(pm)
 
 
 class ExportThread(QThread):
@@ -58,6 +78,8 @@ class ExportThread(QThread):
             self.done.emit("")
         except Exception as e:
             self.failed.emit(str(e))
+        finally:
+            gpus.release()          # this thread's share of the graphics card
 
 
 class Page(QWidget):
@@ -72,6 +94,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.effects_dir = Path(effects_dir)
         self.settings = Settings(data_dir)
+        color_picker.configure(self.settings)
         themes.set_folder(data_dir)
         self._import_old_hotkeys()
         themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
@@ -83,11 +106,13 @@ class MainWindow(QMainWindow):
         self.transitions, transition_errors = transition_plugins.discover()
         errors += transition_errors
         self.mode = "effects"
+        self.clipboard = None
         self._sound = (None, None)         # (signature, wav file) of the preview sound
         self._sound_dir = None
         self.doc = Document(effects)
         self.renderer = Renderer(effects)
         self.canvas = Canvas(self.doc, self.renderer)
+        self.canvas.overlay = EffectHandles(self.canvas, self.doc)
         self.layers = LayerPanel(self.doc)
         self.props = PropertyPanel(self.doc, self.canvas)
         self.sheet = DopeSheet(self.doc)
@@ -327,7 +352,7 @@ class MainWindow(QMainWindow):
         for effect in self.doc.effects.values():
             sub = categories.get(effect.category)
             if sub is None:
-                sub = categories[effect.category] = menu.addMenu(effect.category)
+                sub = categories[effect.category] = menu.addMenu(effect.category.replace("&", "&&"))
             sub.addAction(self.actions_by_id[f"effect.{effect.id}"])
 
     # -- view ----------------------------------------------------------------------
@@ -431,6 +456,10 @@ class MainWindow(QMainWindow):
         act(e, "undo", "Undo", lambda: doc.step_history(-1), True)
         act(e, "redo", "Redo", lambda: doc.step_history(1), True)
         act(e, "delete", "Delete (effects or keyframes)", self.delete_in_area)
+        e.addSeparator()
+        act(e, "cut", "Cut", lambda: commands.cut(self))
+        act(e, "copy", "Copy", lambda: commands.copy_selection(self))
+        act(e, "paste", "Paste", lambda: commands.paste(self))
 
         k = bar.addMenu("&Keyframes")
         act(k, "add_keyframe", "Add keyframe for selected properties",
@@ -456,8 +485,17 @@ class MainWindow(QMainWindow):
             act(t, "add_text", "Add text", ed.add_text, True),
             act(t, "split", "Split at playhead", ed.split, True),
             act(t, "join", "Join clips", ed.join, True),
+            act(t, "unjoin", "Take joined clip apart", ed.unjoin),
             act(t, "import_lyrics", "Import lyrics…", ed.import_lyrics, True),
             act(t, "project_settings", "Project settings…", ed.project_settings, True)]
+        self.edit_actions += [
+            act(t, "trim_start", "Cut off the start at the playhead",
+                lambda: commands.trim_to_playhead(self, "start")),
+            act(t, "trim_end", "Cut off the end at the playhead",
+                lambda: commands.trim_to_playhead(self, "end")),
+            act(t, "ripple_delete", "Delete and close the gap", lambda: commands.ripple_delete(self)),
+            act(t, "nudge_left", "Move clip one frame earlier", lambda: commands.nudge(self, -1)),
+            act(t, "nudge_right", "Move clip one frame later", lambda: commands.nudge(self, 1))]
         t.addSeparator()
         for kind, name in (("video", "Add video track"), ("audio", "Add audio track"),
                            ("lyrics", "Add lyrics track")):
@@ -475,6 +513,8 @@ class MainWindow(QMainWindow):
         act(m, "mask_keyframe", "Add mask keyframe", self.add_mask_key)
 
         v = bar.addMenu("&View")
+        act(v, "toggle_handles", "Show/hide handles on the picture",
+            lambda: commands.toggle_handles(self))
         act(v, "fit_view", "Fit picture", self.canvas.fit)
         act(v, "zoom_in", "Zoom into timeline", lambda: self.zoom_timeline(1.5))
         act(v, "zoom_out", "Zoom out of timeline", lambda: self.zoom_timeline(1 / 1.5))
@@ -483,6 +523,8 @@ class MainWindow(QMainWindow):
         act(v, "effects_mode", "Post processing", lambda: self.set_mode("effects"))
         act(k, "loop_mark", "Loop the marked section", lambda: keyops.loop_mark(self.key_doc(), "properties"))
         act(k, "clear_mark", "Clear the marked section", self.clear_mark)
+        act(k, "mark_in", "Mark section start at playhead", lambda: commands.mark(self, "in"))
+        act(k, "mark_out", "Mark section end at playhead", lambda: commands.mark(self, "out"))
         act(k, "generate_curve", "Generate curve…", self.generate_curve)
         self.toolbar.addSeparator()
         p = bar.addMenu("&Playback")
@@ -500,16 +542,11 @@ class MainWindow(QMainWindow):
         for effect in self.doc.effects.values():
             sub = categories.get(effect.category)
             if sub is None:
-                sub = categories[effect.category] = menu.addMenu(effect.category)
+                sub = categories[effect.category] = menu.addMenu(effect.category.replace("&", "&&"))
             a = self.action(sub, f"effect.{effect.id}", effect.name.replace("&", "&&"),
                             lambda e=effect: self.add_effect(e.id))
             a.setToolTip(effect.description or effect.name)
-            if effect.icon:
-                if Path(effect.icon).is_file():
-                    a.setIcon(QIcon(effect.icon))
-                else:
-                    a.setText(f"{effect.icon}  {a.text()}")
-                    a.setIconText(a.text())
+            a.setIcon(effect_icon(effect.icon))
             self.effect_actions.append(a)
         menu.addSeparator()
         old = getattr(self, "layer_actions", [])
@@ -522,7 +559,8 @@ class MainWindow(QMainWindow):
                 self.action(menu, "duplicate_effect", "Duplicate", self.duplicate),
                 self.action(menu, "remove_effect", "Remove", self.layers.remove),
                 self.action(menu, "move_effect_up", "Move up", lambda: self.layers.move(-1)),
-                self.action(menu, "move_effect_down", "Move down", lambda: self.layers.move(1))]
+                self.action(menu, "move_effect_down", "Move down", lambda: self.layers.move(1)),
+                self.action(menu, "toggle_effect", "Turn on/off", lambda: commands.toggle_effect(self))]
         menu.addSeparator()
         for action_id, text, fn in (
                 ("open_effects_folder", "Open effects folder", self.open_effects_folder),
@@ -575,7 +613,7 @@ class MainWindow(QMainWindow):
             return
         for a in self.effect_actions:
             a.setEnabled(has and not editing)
-        for i in ("rename_effect", "remove_effect", "move_effect_up", "move_effect_down", "eraser",
+        for i in ("rename_effect", "remove_effect", "move_effect_up", "move_effect_down", "toggle_effect", "eraser",
                   "smaller_brush", "larger_brush", "mask_keyframe", "fit_view"):
             self.actions_by_id[i].setEnabled(not editing)
         for a in self.edit_actions:

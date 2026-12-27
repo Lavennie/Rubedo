@@ -1,0 +1,45 @@
+{
+ "name": "Home Video",
+ "category": "Retro",
+ "icon": "📹",
+ "order": 84,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "soft",
+   "label": "Softness (px)",
+   "min": 0,
+   "max": 8,
+   "default": 1.5,
+   "step": 0.1
+  },
+  {
+   "id": "warm",
+   "label": "Warmth",
+   "min": -1,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "leak",
+   "label": "Edge leak",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "rec",
+   "label": "REC marker",
+   "type": "bool",
+   "default": 1
+  },
+  {
+   "id": "frame",
+   "label": "Viewfinder",
+   "type": "bool",
+   "default": 1
+  }
+ ]
+}

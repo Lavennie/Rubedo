@@ -1,0 +1,45 @@
+{
+ "name": "Chalk Board",
+ "category": "Paint & Paper",
+ "icon": "🧑‍🏫",
+ "order": 20,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "lines",
+   "label": "Chalk",
+   "min": 0,
+   "max": 3,
+   "default": 1.6,
+   "step": 0.01
+  },
+  {
+   "id": "dust",
+   "label": "Dust",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "board",
+   "label": "Board",
+   "type": "color",
+   "default": "#1f4436"
+  },
+  {
+   "id": "chalk",
+   "label": "Chalk color",
+   "type": "color",
+   "default": "#f1f4ea"
+  },
+  {
+   "id": "color",
+   "label": "Colored chalk",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  }
+ ]
+}

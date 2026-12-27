@@ -1,0 +1,126 @@
+{
+ "name": "Lattice",
+ "category": "Shapes & Grids",
+ "icon": "🕸",
+ "order": 10,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "size",
+   "label": "Cell size (px)",
+   "min": 15,
+   "max": 300,
+   "default": 70,
+   "step": 1
+  },
+  {
+   "id": "width",
+   "label": "Line width (px)",
+   "min": 0.5,
+   "max": 12,
+   "default": 1.6,
+   "step": 0.1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": -180,
+   "max": 180,
+   "default": 30,
+   "step": 1
+  },
+  {
+   "id": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Square",
+    "Triangles",
+    "Hexagons",
+    "Diamonds",
+    "3D cubes"
+   ],
+   "default": 0
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "nodes",
+   "label": "Nodes (px)",
+   "min": 0,
+   "max": 20,
+   "default": 4,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Drift",
+   "min": -2,
+   "max": 2,
+   "default": 0.1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "pulse",
+   "label": "Light pulses",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#8f6bff"
+  },
+  {
+   "id": "color2",
+   "label": "Pulse color",
+   "type": "color",
+   "default": "#7affd4"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Angle"
+  }
+ ]
+}

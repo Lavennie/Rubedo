@@ -157,6 +157,26 @@ class Track:
         return ((2 * u3 - 3 * u2 + 1) * a.v + (u3 - 2 * u2 + u) * h * m0
                 + (-2 * u3 + 3 * u2) * b.v + (u3 - u2) * h * m1)
 
+    def eval_color(self, t):
+        """Like eval, for 0xRRGGBB values: each channel is blended on its own."""
+        keys = self.keys
+        if not keys:
+            return int(self.value)
+        if t <= keys[0].t:
+            return int(keys[0].v)
+        if t >= keys[-1].t:
+            return int(keys[-1].v)
+        i = bisect.bisect_right(keys, t, key=lambda k: k.t) - 1
+        a, b = keys[i], keys[i + 1]
+        if a.right == "hold" or b.left == "hold":
+            return int(a.v)
+        u = (t - a.t) / (b.t - a.t)
+        if a.right != "linear" or b.left != "linear":
+            u = u * u * (3 - 2 * u)
+        x, y = int(a.v), int(b.v)
+        return sum(int(round(((x >> s) & 255) * (1 - u) + ((y >> s) & 255) * u)) << s
+                   for s in (16, 8, 0))
+
     def to_dict(self):
         return {"value": self.value, "keys": [asdict(k) for k in self.keys],
                 "loops": [asdict(r) for r in self.loops]}

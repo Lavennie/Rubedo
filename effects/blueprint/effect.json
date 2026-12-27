@@ -1,0 +1,45 @@
+{
+ "name": "Blueprint",
+ "category": "Stylize",
+ "icon": "📘",
+ "order": 42,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "lines",
+   "label": "Line strength",
+   "min": 0,
+   "max": 4,
+   "default": 2,
+   "step": 0.01
+  },
+  {
+   "id": "grid",
+   "label": "Grid",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Grid size (px)",
+   "min": 10,
+   "max": 200,
+   "default": 50,
+   "step": 1
+  },
+  {
+   "id": "paper",
+   "label": "Paper",
+   "type": "color",
+   "default": "#14479c"
+  },
+  {
+   "id": "ink",
+   "label": "Line color",
+   "type": "color",
+   "default": "#e6f1ff"
+  }
+ ]
+}

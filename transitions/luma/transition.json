@@ -1,0 +1,13 @@
+{
+ "name": "Melt by brightness",
+ "order": 150,
+ "params": [
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0.01,
+   "max": 0.5,
+   "default": 0.15
+  }
+ ]
+}

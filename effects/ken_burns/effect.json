@@ -1,0 +1,87 @@
+{
+ "name": "Ken Burns",
+ "category": "Motion",
+ "icon": "🎞",
+ "order": 63,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "zoom1",
+   "label": "Start zoom",
+   "min": 1,
+   "max": 5,
+   "default": 1.6,
+   "step": 0.01
+  },
+  {
+   "id": "zoom2",
+   "label": "End zoom",
+   "min": 1,
+   "max": 5,
+   "default": 1.6,
+   "step": 0.01
+  },
+  {
+   "id": "auto",
+   "label": "Auto seconds (0 = use progress)",
+   "min": 0,
+   "max": 60,
+   "default": 8,
+   "step": 0.1
+  },
+  {
+   "id": "x1",
+   "label": "Start X",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Start Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "End X",
+   "min": 0,
+   "max": 1,
+   "default": 0.65,
+   "step": 0.01
+  },
+  {
+   "id": "y2",
+   "label": "End Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "line",
+   "start": [
+    "x1",
+    "y1"
+   ],
+   "end": [
+    "x2",
+    "y2"
+   ],
+   "label": "Camera path"
+  }
+ ]
+}

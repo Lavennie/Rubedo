@@ -1,33 +1,42 @@
 {
-  "name": "Glitch",
-  "category": "Retro",
-  "icon": "👾",
-  "toolbar": true,
-  "order": 72,
-  "params": [
-    {
-      "id": "amount",
-      "label": "Shift (px)",
-      "min": 0,
-      "max": 200,
-      "default": 40,
-      "step": 1
-    },
-    {
-      "id": "density",
-      "label": "Density",
-      "min": 0,
-      "max": 1,
-      "default": 0.3,
-      "step": 0.01
-    },
-    {
-      "id": "rate",
-      "label": "Changes per second",
-      "min": 0.5,
-      "max": 30,
-      "default": 8,
-      "step": 0.5
-    }
-  ]
+ "name": "Glitch",
+ "category": "Retro",
+ "icon": "▚",
+ "order": 72,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Shift (px)",
+   "min": 0,
+   "max": 200,
+   "default": 40,
+   "step": 1
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Changes per second",
+   "min": 0.5,
+   "max": 30,
+   "default": 8,
+   "step": 0.1,
+   "integrate": true
+  },
+  {
+   "id": "blocks",
+   "label": "Block corruption",
+   "min": 0,
+   "max": 1,
+   "default": 0.2,
+   "step": 0.01
+  }
+ ]
 }

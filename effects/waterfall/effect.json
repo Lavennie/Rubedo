@@ -1,0 +1,83 @@
+{
+ "name": "Water Stream",
+ "category": "Fire Water Wind",
+ "icon": "💦",
+ "order": 13,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Flow speed",
+   "min": 0,
+   "max": 5,
+   "default": 1.2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "scale",
+   "label": "Streak size",
+   "min": 0.2,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "refraction",
+   "label": "Refraction",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Water color",
+   "type": "color",
+   "default": "#9fd8ff"
+  },
+  {
+   "id": "x1",
+   "label": "Left",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "Right",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Top",
+   "min": 0,
+   "max": 1,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

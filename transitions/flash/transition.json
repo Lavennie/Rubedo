@@ -1,0 +1,12 @@
+{
+ "name": "Flash",
+ "order": 170,
+ "params": [
+  {
+   "id": "tint",
+   "label": "Colour",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ]
+}

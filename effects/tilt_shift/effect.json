@@ -1,0 +1,89 @@
+{
+ "name": "Tilt Shift",
+ "category": "Blur & Sharpen",
+ "icon": "🏙",
+ "order": 47,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Blur (px)",
+   "min": 0,
+   "max": 50,
+   "default": 16,
+   "step": 0.5
+  },
+  {
+   "id": "width",
+   "label": "Sharp band",
+   "min": 0,
+   "max": 0.5,
+   "default": 0.1,
+   "step": 0.01
+  },
+  {
+   "id": "falloff",
+   "label": "Falloff",
+   "min": 0.02,
+   "max": 0.6,
+   "default": 0.25,
+   "step": 0.01
+  },
+  {
+   "id": "x1",
+   "label": "Start X",
+   "min": 0,
+   "max": 1,
+   "default": 0.1,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Start Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "End X",
+   "min": 0,
+   "max": 1,
+   "default": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "y2",
+   "label": "End Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "line",
+   "start": [
+    "x1",
+    "y1"
+   ],
+   "end": [
+    "x2",
+    "y2"
+   ],
+   "label": "Sharp line"
+  },
+  {
+   "type": "distance",
+   "param": "width",
+   "unit": "height",
+   "label": "Band",
+   "center": [
+    "x1",
+    "y1"
+   ]
+  }
+ ]
+}

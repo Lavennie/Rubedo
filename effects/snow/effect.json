@@ -1,41 +1,80 @@
 {
-  "name": "Snow",
-  "category": "Particles",
-  "icon": "❄",
-  "toolbar": true,
-  "order": 80,
-  "params": [
-    {
-      "id": "count",
-      "label": "Amount",
-      "type": "int",
-      "min": 0,
-      "max": 2000,
-      "default": 400
-    },
-    {
-      "id": "size",
-      "label": "Size (px)",
-      "min": 1,
-      "max": 20,
-      "default": 4,
-      "step": 0.5
-    },
-    {
-      "id": "speed",
-      "label": "Fall speed",
-      "min": 0,
-      "max": 1,
-      "default": 0.12,
-      "step": 0.01
-    },
-    {
-      "id": "wind",
-      "label": "Wind",
-      "min": -1,
-      "max": 1,
-      "default": 0.03,
-      "step": 0.01
-    }
-  ]
+ "name": "Snow",
+ "category": "Weather",
+ "icon": "❄",
+ "order": 80,
+ "toolbar": true,
+ "params": [
+  {
+   "id": "count",
+   "label": "Flakes",
+   "type": "int",
+   "min": 0,
+   "max": 2000,
+   "default": 400,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Size (px)",
+   "min": 1,
+   "max": 20,
+   "default": 4,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Fall speed",
+   "min": 0,
+   "max": 1,
+   "default": 0.12,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "wind",
+   "label": "Wind",
+   "min": -1,
+   "max": 1,
+   "default": 0.03,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "shape",
+   "label": "Flake",
+   "type": "choice",
+   "options": [
+    "Soft",
+    "Round",
+    "Crystal"
+   ],
+   "default": 0
+  },
+  {
+   "id": "rainbow",
+   "label": "Random colors",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
 }

@@ -177,6 +177,8 @@ def generate(doc, shape, start, end, cycles, low, high, seed=1):
                    "smooth" if shape in ("Sine", "Random") else "linear"))
     doc.keys = []
     for layer, param in doc.pairs():
+        if param.type == "color":           # a wave of numbers makes no sense for a colour
+            continue
         track = layer.track(param)
         track.keys = [k for k in track.keys if not start - 1e-6 <= k.t <= end + 1e-6]
         for t, level, mode in points:

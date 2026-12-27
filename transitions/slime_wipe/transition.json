@@ -5,13 +5,19 @@
   {
    "id": "drips",
    "label": "Drips",
-   "type": "int",
    "min": 3,
    "max": 40,
-   "default": 12
+   "default": 12,
+   "type": "int"
   },
   {
    "id": "tint",
+   "label": "Slime colour",
+   "type": "color",
+   "default": "#69d72d"
+  },
+  {
+   "id": "rim",
    "label": "Slime edge",
    "min": 0,
    "max": 1,

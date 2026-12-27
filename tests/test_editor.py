@@ -81,7 +81,7 @@ class Model(unittest.TestCase):
         self.assertAlmostEqual(int(self.frame(0.5)[0, 0, 0]), 100, delta=3)
         b = self.add(image_clip(20), start=2.0)
         found, errors = transitions.discover()
-        self.assertEqual((len(found), errors), (9, []))
+        self.assertEqual((len(found), errors), (18, []))
         for tid in found:
             b.transition, b.transition_len = tid, 1.0
             for t in (2.0, 2.25, 2.5, 2.75, 2.999):
@@ -106,8 +106,25 @@ class Model(unittest.TestCase):
         b = self.add(image_clip(20), start=1.0)          # occupied: goes to a free place
         self.assertTrue(b.start >= a.end - 1e-6 or b.end <= a.start + 1e-6)
         b.start = 7.0
-        self.tl.join([a, b], 10)                          # different pictures: close the gap
-        self.assertEqual((len(self.video.clips), b.start), (2, 4.0))
+        joined = self.tl.join([a, b], 10)                 # different pictures become one clip
+        self.assertEqual((len(self.video.clips), len(joined)), (1, 1))
+        one = joined[0]
+        self.assertEqual((one.start, one.duration, len(one.children)), (0, 6.0, 2))
+        self.assertEqual(int(self.frame(1.0)[18, 32, 0]), 10)
+        self.assertEqual(int(self.frame(5.0)[18, 32, 0]), 20)
+        parts = self.tl.unjoin(one)
+        self.assertEqual([(c.start, c.duration) for c in self.video.clips], [(0, 4.0), (4.0, 2.0)])
+        self.assertEqual(len(parts), 2)
+
+    def test_overlapping_clips_make_a_transition(self):
+        a = self.add(image_clip(200, duration=3), start=0)
+        b = self.add(image_clip(20, duration=3), start=2.0)
+        b.start, b.transition = 2.0, "cross_dissolve"
+        self.assertAlmostEqual(int(self.frame(1.9)[18, 32, 0]), 200, delta=3)
+        self.assertAlmostEqual(int(self.frame(2.5)[18, 32, 0]), 110, delta=4)
+        self.assertAlmostEqual(int(self.frame(3.1)[18, 32, 0]), 20, delta=3)
+        a.transition_out, a.transition_out_len = "cross_dissolve", 1.0   # the overlap wins
+        self.assertAlmostEqual(int(self.frame(2.5)[18, 32, 0]), 110, delta=4)
 
     def test_speed(self):
         clip = Clip("video", 0, 4, media_duration=20, src_in=1)
@@ -313,7 +330,9 @@ class Editor(unittest.TestCase):
         self.drag(a, a - QPointF(200, 0).toPoint())
         for track in self.timeline.tracks:
             clips = track.in_lane(0)
-            self.assertTrue(all(x.end <= y.start + 1e-6 for x, y in zip(clips, clips[1:])))
+            # clips may cover one another partly (a transition), never completely or three deep
+            self.assertTrue(all(x.start < y.start and x.end < y.end for x, y in zip(clips, clips[1:])))
+            self.assertTrue(all(x.end <= z.start + 1e-6 for x, z in zip(clips, clips[2:])))
 
     def test_clip_properties_and_keyframes(self):
         self.ed.add_text()

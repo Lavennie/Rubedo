@@ -1,0 +1,43 @@
+{
+ "name": "ASCII Art",
+ "category": "Retro",
+ "icon": "🔤",
+ "order": 77,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "size",
+   "label": "Character size (px)",
+   "type": "int",
+   "min": 6,
+   "max": 40,
+   "default": 12,
+   "step": 1
+  },
+  {
+   "id": "mode",
+   "label": "Color",
+   "type": "choice",
+   "options": [
+    "Picture colors",
+    "Terminal green",
+    "Single color"
+   ],
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Single color",
+   "type": "color",
+   "default": "#d7c2ff"
+  },
+  {
+   "id": "background",
+   "label": "Keep picture",
+   "min": 0,
+   "max": 1,
+   "default": 0.08,
+   "step": 0.01
+  }
+ ]
+}

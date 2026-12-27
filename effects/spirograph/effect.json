@@ -1,0 +1,143 @@
+{
+ "name": "Spirograph",
+ "category": "Shapes & Grids",
+ "icon": "➰",
+ "order": 14,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "min": 0.05,
+   "max": 1.5,
+   "default": 0.38,
+   "step": 0.01
+  },
+  {
+   "id": "k",
+   "label": "Loops",
+   "type": "int",
+   "min": 2,
+   "max": 20,
+   "default": 7,
+   "step": 1
+  },
+  {
+   "id": "inner",
+   "label": "Inner size",
+   "min": 0.05,
+   "max": 0.95,
+   "default": 0.42,
+   "step": 0.01
+  },
+  {
+   "id": "pen",
+   "label": "Pen offset",
+   "min": 0,
+   "max": 1.5,
+   "default": 0.85,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Line width (px)",
+   "min": 0.5,
+   "max": 8,
+   "default": 1.5,
+   "step": 0.1
+  },
+  {
+   "id": "speed",
+   "label": "Draw speed",
+   "min": 0,
+   "max": 2,
+   "default": 0.25,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#5ff0ff"
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

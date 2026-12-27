@@ -176,6 +176,8 @@ class Core(unittest.TestCase):
                 self.project.layers = []
                 layer = self.add(eid)
                 for p in effect.params[1:]:
+                    if p.painted:
+                        continue
                     layer.track(p).value = getattr(p, pick)
                 for size in (None, (80, 60), (1, 1)):
                     r.render(self.project, 0.3, size)
@@ -633,7 +635,7 @@ class Interface(unittest.TestCase):
         self.w.reload_effects()
         self.w.reload_effects()
         settle()
-        self.assertEqual(len(self.w.effect_actions), 36)
+        self.assertGreater(len(self.w.effect_actions), 200)
         self.assertEqual(self.w.actions_by_id["effect.pixelate"].shortcut().toString(), "Ctrl+1")
         self.doc.project.duration = 0.3
         out = os.path.join(self.tmp.name, "out.mp4")

@@ -1,0 +1,70 @@
+{
+ "name": "Window Glass",
+ "category": "Reflections",
+ "icon": "🪟",
+ "order": 12,
+ "toolbar": false,
+ "params": [
+  {
+   "id": "reflect",
+   "label": "Reflection",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "glare",
+   "label": "Glare stripes",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "thickness",
+   "label": "Double image (px)",
+   "min": 0,
+   "max": 60,
+   "default": 12,
+   "step": 0.5
+  },
+  {
+   "id": "tint_amount",
+   "label": "Tint",
+   "min": 0,
+   "max": 1,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Glass color",
+   "type": "color",
+   "default": "#9fd9c8"
+  },
+  {
+   "id": "speed",
+   "label": "Glare movement",
+   "min": -1,
+   "max": 1,
+   "default": 0.03,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "room",
+   "label": "Room behind",
+   "type": "color",
+   "default": "#1a1528"
+  },
+  {
+   "id": "room_amount",
+   "label": "See-through",
+   "min": 0,
+   "max": 1,
+   "default": 0.25,
+   "step": 0.01
+  }
+ ]
+}
