@@ -1,0 +1,78 @@
+{
+ "name": "Manga Panels",
+ "category": "Manga & Horror/Frames & Decoration",
+ "icon": "🗯️",
+ "order": 107,
+ "toolbar": false,
+ "description": "Cuts the picture into comic panels.",
+ "params": [
+  {
+   "id": "layout",
+   "label": "Layout",
+   "type": "choice",
+   "options": [
+    "Three strips",
+    "Slanted strips",
+    "Four boxes",
+    "Big and two small",
+    "Diagonal split",
+    "Shattered",
+    "Jigsaw puzzle",
+    "Nine boxes",
+    "Film strip",
+    "Honeycomb",
+    "Round window"
+   ],
+   "default": 0
+  },
+  {
+   "id": "gutter",
+   "label": "Gap",
+   "min": 0,
+   "max": 0.08,
+   "default": 0.018,
+   "step": 0.01
+  },
+  {
+   "id": "shift",
+   "label": "Zoom / offset each panel",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "reveal",
+   "label": "Panels appear over (s, 0: at once)",
+   "min": 0,
+   "max": 5,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "border",
+   "label": "Border line",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Panel color",
+   "type": "choice",
+   "options": [
+    "As it is",
+    "Alternate black & white",
+    "Each its own tint"
+   ],
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Gap color",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ]
+}

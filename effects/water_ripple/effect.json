@@ -1,6 +1,6 @@
 {
  "name": "Water Ripple",
- "category": "Distort",
+ "category": "Blur & Distort/Water & Heat",
  "icon": "icon.svg",
  "order": 20,
  "toolbar": true,

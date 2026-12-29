@@ -1,0 +1,73 @@
+{
+ "name": "Underwater",
+ "category": "Elements/Water",
+ "icon": "🐠",
+ "order": 106,
+ "toolbar": false,
+ "description": "Puts the scene under water with light patterns, rays and bubbles.",
+ "params": [
+  {
+   "id": "depth",
+   "label": "Depth",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "caustics",
+   "label": "Light patterns",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "rays",
+   "label": "Sun rays",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "wobble",
+   "label": "Wobble",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "bubbles",
+   "label": "Bubbles",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "specks",
+   "label": "Floating specks",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Water color",
+   "type": "color",
+   "default": "#0e7fa8"
+  }
+ ]
+}

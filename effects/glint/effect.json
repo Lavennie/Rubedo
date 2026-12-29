@@ -1,0 +1,107 @@
+{
+ "name": "Shine Glint",
+ "category": "Light/Glows & Rays",
+ "icon": "✨",
+ "order": 109,
+ "toolbar": false,
+ "description": "An anime-style shine on a sword, tooth, ring or eye.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.62,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.0,
+   "default": 0.16,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.1,
+   "max": 10,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "every",
+   "label": "Repeat every (s, 0: once)",
+   "min": 0,
+   "max": 20,
+   "default": 2.0,
+   "step": 0.1
+  },
+  {
+   "id": "points",
+   "label": "Points",
+   "type": "int",
+   "min": 2,
+   "max": 12,
+   "default": 4,
+   "step": 1
+  },
+  {
+   "id": "turn",
+   "label": "Turns",
+   "min": -2,
+   "max": 2,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "ring",
+   "label": "Ring flash",
+   "min": 0,
+   "max": 2,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "sweep",
+   "label": "Sheen across picture",
+   "min": 0,
+   "max": 1,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#dff2ff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

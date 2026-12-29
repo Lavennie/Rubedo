@@ -1,6 +1,10 @@
 vec3 combine(vec2 uv, vec3 light, float cover) {
     vec3 c = tex(uv) * (1.0 - p_darken);
     light *= p_opacity; cover = sat(cover) * p_opacity;
+    if (p_blend == 4) return c * sat(vec3(1.0 - cover) + light);                                   // tint
+    if (p_blend == 5) return mix(c, overlay(c, sat(light / max(cover, 0.05))), cover);
+    if (p_blend == 6) return abs(c - sat(light));
+    if (p_blend == 7) return c + light * smoothstep(0.3, 0.75, luma(tex(uv)));
     if (p_blend == 0) return screen(c, light);
     if (p_blend == 1) return c + light;
     if (p_blend == 2) return c * (1.0 - cover) + light;
@@ -16,6 +20,7 @@ vec3 effect(vec2 uv) {
     else if (p_shape == 3) d = sd_heart(q / R) * R;
     else if (p_shape == 4) d = poly(q, 5, R * 0.5) - R * 0.45 * pow(abs(cos(atan(q.x, -q.y) * 2.5)), 5.0);
     else if (p_shape == 5) d = poly(q, 6, R);
+    else if (p_shape >= 7) { int ks[10] = int[](0, 4, 5, 7, 8, 9, 13, 14, 11, 12); d = shape_sd(ks[p_shape - 7], q / R) * R; }
     else { vec2 half_ = vec2(aspect(), 1.0) * 0.5 - 0.05; vec2 e = abs(rel(uv, vec2(0.5))) - half_ + 0.05; d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.05; q = rel(uv, vec2(0.5)); }
     d = abs(d) * u_res.y; float w = p_width * u_scale * 0.5;
     float run = pow(0.5 + 0.5 * sin(atan(q.y, q.x) * 3.0 - t_chase * TAU), 8.0) * step(0.0001, abs(t_chase));

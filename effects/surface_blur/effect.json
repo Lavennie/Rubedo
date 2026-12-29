@@ -1,6 +1,6 @@
 {
  "name": "Surface Blur",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Blur",
  "icon": "🧼",
  "order": 49,
  "toolbar": false,

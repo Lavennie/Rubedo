@@ -1,11 +1,11 @@
 vec3 effect(vec2 uv) {
     vec2 c = vec2(p_center_x, p_center_y), d = rel(uv, c);
     vec2 q = d / p_radius; float r = length(q), a = atan(q.y, q.x), px = 1.5 / (p_radius * u_res.y);
-    float veins = smoothstep(0.035, 0.0, abs(fbm(vec2(a * 6.0, r * 2.5)) - 0.5)) * smoothstep(1.2, 2.4, r);
+    float veins = smoothstep(0.035, 0.0, abs(afbm(a, 6.0, r * 2.5) - 0.5)) * smoothstep(1.2, 2.4, r);
     vec3 col = mix(vec3(0.96, 0.95, 0.94), vec3(0.72, 0.62, 0.66), smoothstep(1.0, 2.6, r));
     col = mix(col, vec3(0.75, 0.25, 0.25), veins * 0.5);
     if (r < 1.0 + px) {
-        float fib = fbm(vec2(a * 22.0 + fbm(vec2(r * 9.0, a * 4.0)) * 2.0, r * 3.5));
+        float fib = fbm3(vec3(vec2(cos(a), sin(a)) * (22.0 + afbm(a, 4.0, r * 9.0) * 0.5), r * 3.5));
         vec3 iris = p_iris * (0.35 + 1.3 * fib) + vec3(0.9, 0.7, 0.3) * smoothstep(p_pupil + 0.3, p_pupil, r) * fib * 0.6;
         iris *= 1.0 - 0.7 * smoothstep(0.82, 1.0, r);
         iris = mix(vec3(0.01), iris, smoothstep(p_pupil - 0.03, p_pupil + 0.03, r + 0.02 * sin(a * 24.0)));

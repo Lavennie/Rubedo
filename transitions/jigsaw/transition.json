@@ -1,0 +1,14 @@
+{
+ "name": "Jigsaw",
+ "order": 19,
+ "params": [
+  {
+   "id": "pieces",
+   "label": "Pieces across",
+   "type": "int",
+   "min": 3,
+   "max": 16,
+   "default": 7
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "name": "Overgrowth & Decay",
+ "category": "Backgrounds & Generators/Ground & Surfaces",
+ "icon": "🍄",
+ "order": 111,
+ "toolbar": false,
+ "description": "Moss, rust, mold, gold, lichen or burnt char creeping over things.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Already covered",
+   "min": 0,
+   "max": 2.0,
+   "default": 0.1,
+   "step": 0.01
+  },
+  {
+   "id": "kind",
+   "label": "Covered by",
+   "type": "choice",
+   "options": [
+    "Moss",
+    "Rust",
+    "Mold",
+    "Gold leaf",
+    "Lichen",
+    "Burnt char",
+    "Frost",
+    "Slime",
+    "Coral",
+    "Crystals"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#4a7a20",
+     "color2": "#9cc23e"
+    },
+    {
+     "color": "#8a3a10",
+     "color2": "#d8741f"
+    },
+    {
+     "color": "#3a4a44",
+     "color2": "#a9bfae"
+    },
+    {
+     "color": "#b8860b",
+     "color2": "#ffe28a"
+    },
+    {
+     "color": "#8a9a6a",
+     "color2": "#e0c23a"
+    },
+    {
+     "color": "#14100e",
+     "color2": "#ff6a10"
+    },
+    {
+     "color": "#9cc8f0",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#3fa818",
+     "color2": "#c8ff5a"
+    },
+    {
+     "color": "#d8506a",
+     "color2": "#ffb08a"
+    },
+    {
+     "color": "#6a3fd0",
+     "color2": "#d8c0ff"
+    }
+   ]
+  },
+  {
+   "id": "spread",
+   "label": "Spread speed",
+   "min": 0,
+   "max": 2,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "patchy",
+   "label": "Patchiness",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "cling",
+   "label": "Cling to edges",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "relief",
+   "label": "Depth",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#4a7a20"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#9cc23e"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

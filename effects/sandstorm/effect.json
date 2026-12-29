@@ -1,6 +1,6 @@
 {
  "name": "Dust Storm",
- "category": "Weather",
+ "category": "Elements/Weather",
  "icon": "🏜",
  "order": 86,
  "toolbar": false,

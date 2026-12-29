@@ -1,0 +1,127 @@
+{
+ "name": "Infinite Tunnel",
+ "category": "Backgrounds & Generators/Shapes & Patterns",
+ "icon": "🕳️",
+ "order": 107,
+ "toolbar": false,
+ "description": "An endless tunnel of circles, squares, stars or hearts.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Keep clear",
+   "min": 0,
+   "max": 1.0,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Circles",
+    "Squares",
+    "Triangles",
+    "Hexagons",
+    "Stars",
+    "Hearts",
+    "Diamonds",
+    "Pentagons",
+    "Octagons",
+    "Flowers",
+    "Crosses",
+    "Wobbly"
+   ],
+   "default": 0
+  },
+  {
+   "id": "speed",
+   "label": "Fly speed",
+   "min": -3,
+   "max": 3,
+   "default": 0.6,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "twist",
+   "label": "Twist",
+   "min": -2,
+   "max": 2,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "min": 0.05,
+   "max": 0.9,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "fade",
+   "label": "Fade in the middle",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff3df0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

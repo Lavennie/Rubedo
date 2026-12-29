@@ -1,6 +1,6 @@
 {
  "name": "Rain",
- "category": "Weather",
+ "category": "Elements/Weather",
  "icon": "🌧",
  "order": 81,
  "toolbar": true,

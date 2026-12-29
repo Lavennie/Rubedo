@@ -4,6 +4,7 @@ import json
 import cv2
 import numpy as np
 
+from . import analysis
 from . import gpu as gpus
 
 STEP = 1 / 60
@@ -12,7 +13,9 @@ STEP = 1 / 60
 class Context:
     """What an effect gets besides the image and parameter values."""
 
-    def __init__(self, layer, effect, t, scale):
+    def __init__(self, layer, effect, t, scale, listen=None):
+        self.when = t                                   # time in the whole video (the sound goes by it)
+        self.listen = listen                            # returns the measured sound when needed
         self._layer, self._effect = layer, effect
         r = layer.active_range(t)
         self._start = r.start if r else 0.0
@@ -123,7 +126,7 @@ def apply_shader(gpu, effect, image, values, ctx, target=None):
     textures = {"u_original": image}
     has_field = 0
     for p in effect.params:
-        if p.id == "strength":
+        if p.id in ("strength", "react"):
             continue
         value = values[p.id]
         if p.type == "field":
@@ -138,6 +141,11 @@ def apply_shader(gpu, effect, image, values, ctx, target=None):
         if p.integrate:
             uniforms[f"t_{p.id}"] = float(ctx.integrate(p.id))
     uniforms["u_has_field"] = has_field
+    if effect.audio and ctx.listen:
+        heard = ctx.listen()
+        for name, value in heard.at(ctx.when).items():
+            uniforms[f"u_{name}"] = value
+        textures["u_audio"] = gpu.upload(heard.picture(ctx.when), "audio")
     current = image
     for i in range(effect.passes):
         output = gpu.acquire(image.size)
@@ -175,6 +183,13 @@ class Renderer:
             gpu.end_frame()
 
     def render_texture(self, gpu, project, t, size, live=None):
+        heard = []
+
+        def listen():
+            if not heard:
+                heard.append(analysis.for_project(project))
+            return heard[0]
+
         composed = getattr(project.source, "render_texture", None)
         if composed:
             out = composed(gpu, t, size)
@@ -182,26 +197,57 @@ class Renderer:
             out = gpu.temporary(project.source.frame(t, size))
         scale = size[0] / project.size[0]
         self.errors = dict(getattr(project.source, "errors", {}))   # missing files and such
+        modifiers = {}                     # effect -> the effects applied onto it
         for layer in project.layers:
+            for uid in layer.targets:
+                modifiers.setdefault(uid, []).append(layer)
+
+        def stage(layer, image, seen, free):
+            """The picture after this effect and everything that is applied onto it."""
             if not layer.enabled or not layer.active_range(t):
-                continue
+                return image
             effect = self.effects.get(layer.effect_id)
             if effect is None:
                 self.errors[layer.name] = "effect folder is missing"
-                continue
+                return image
+            mine = [m for m in modifiers.get(layer.uid, [])
+                    if m not in seen and m.enabled and m.active_range(t)]
             try:
-                out = self.apply_layer(gpu, layer, effect, out, t, scale, size, live)
+                made = self.apply_layer(gpu, layer, effect, image, t, scale, size, live, listen,
+                                        free=free and not mine)
             except Exception as e:
                 self.errors[layer.name] = str(e)
+                return image
+            for other in mine:
+                if made is image:          # nothing was added, so there is nothing to change
+                    break
+                changed = stage(other, made, seen | {other}, False)
+                if changed is made:
+                    continue
+                uniforms = {"u_how": int(other.how), "u_res": (float(size[0]), float(size[1]))}
+                textures = {"u_before": image, "u_made": made, "u_changed": changed}
+                if other.how == 0:          # before + (change of picture with it - change without it)
+                    textures["u_plain"] = stage(other, image, seen | {other}, False)
+                made = gpu.draw(gpus.ONTO, gpu.acquire(size), uniforms, textures)
+            return made
+
+        for layer in project.layers:
+            if not layer.targets:
+                out = stage(layer, out, {layer}, True)
         return out
 
-    def apply_layer(self, gpu, layer, effect, image, t, scale, size, live):
+    def apply_layer(self, gpu, layer, effect, image, t, scale, size, live, listen=None,
+                    free=True):
         values = {p.id: layer.value(p, t) for p in effect.params}
         strength = values.pop("strength")
+        react = values.pop("react", 0)
+        if react and listen and strength > 0:
+            name = ("level", "bass", "mid", "treble", "beat")[react - 1]
+            strength *= 0.1 + 0.9 * listen().at(t)[name]
         if strength <= 0:
             return image
         mask = live[layer] if live and layer in live else layer.mask_at(t)
-        ctx = Context(layer, effect, t, scale)
+        ctx = Context(layer, effect, t, scale, listen)
         if effect.shader:
             result = apply_shader(gpu, effect, image, values, ctx)
         else:                       # a Python effect works on the pixels in main memory
@@ -211,7 +257,8 @@ class Renderer:
                 raise ValueError("apply() must return an image of the same size and type")
             result = gpu.temporary(output)
         if mask is None and strength >= 1:
-            gpu.free(image)
+            if free:
+                gpu.free(image)
             return result
         uniforms = {"u_strength": float(strength), "u_masked": 0}
         textures = {"u_base": image, "u_effect": result}
@@ -219,5 +266,7 @@ class Renderer:
             uniforms["u_masked"] = 1
             textures["u_mask"] = gpu.upload(self.scaled_mask(mask, size), ("mask", id(mask), size), keep=mask)
         mixed = gpu.draw(gpus.MIX, gpu.acquire(size), uniforms, textures)
-        gpu.free(image, result)
+        gpu.free(result)
+        if free:
+            gpu.free(image)
         return mixed

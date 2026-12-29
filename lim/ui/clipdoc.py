@@ -92,7 +92,8 @@ class ClipDocument(Document):
                 layers.append(self._adapters[clip])
             self._adapters = {layer.clip: layer for layer in layers}
             self.project.fps = self.main.project.fps
-            self.project.duration = primary.duration if primary else 5.0
+            # with no clip selected the empty timeline shows the whole video
+            self.project.duration = primary.duration if primary else self.main.project.duration
             rebuild = layers != self.project.layers or primary is not self.clip
             if primary is not self.clip:
                 self.view_start, self.view_length, self.mark = 0.0, None, None
@@ -130,8 +131,8 @@ class ClipDocument(Document):
 
     # -- what differs from the effects document --------------------------------
     def set_time(self, t):
-        if self.clip:
-            self.main.set_time(self.clip.start + max(0.0, min(self.project.duration, t)))
+        start = self.clip.start if self.clip else 0.0
+        self.main.set_time(start + max(0.0, min(self.project.duration, t)))
 
     @property
     def scrubbing(self):

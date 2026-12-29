@@ -1,6 +1,6 @@
 vec3 effect(vec2 uv) {
     vec2 d = rel(uv, vec2(p_center_x, p_center_y)); float r = length(d), a = atan(d.y, d.x) / TAU + 0.5;
-    float wob = (noise(vec2(a * 40.0, r * 6.0)) - 0.5) * 0.04;
+    float wob = (anoise(a * TAU, 40.0 / TAU, r * 6.0) - 0.5) * 0.04;
     float sa = (a + wob * 0.4) * float(p_shards), si = floor(sa);
     float rr = sqrt(r / p_radius + wob) * float(p_rings) + hash11(si) * 0.6, ri = floor(rr);
     float cell = hash21(vec2(mod(si, float(p_shards)), ri));

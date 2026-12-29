@@ -85,7 +85,6 @@ class EditorPage(QWidget):
         self.keyframes.addWidget(scroll)
         self.keyframes.addWidget(self.curve)
         self.keyframes.setSizes([650, 650])
-        self.keyframes.setVisible(False)
 
         main = QSplitter(Qt.Vertical)
         main.addWidget(top)
@@ -116,7 +115,6 @@ class EditorPage(QWidget):
         self.timeline.update()
 
     def refresh(self):
-        self.keyframes.setVisible(self.clip_doc.clip is not None)
         self.update_scrollbars()
         self.timeline.update()
 

@@ -1,0 +1,111 @@
+{
+ "name": "Foreground Plants",
+ "category": "Backgrounds & Generators/Ground & Surfaces",
+ "icon": "🌾",
+ "order": 109,
+ "toolbar": false,
+ "description": "Grass, wheat, reeds or flowers swaying in front.",
+ "params": [
+  {
+   "id": "plant",
+   "label": "Plant",
+   "type": "choice",
+   "options": [
+    "Grass",
+    "Wheat",
+    "Reeds",
+    "Meadow flowers",
+    "Seaweed",
+    "Lavender"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#3f8f2f",
+     "color2": "#9fd45a"
+    },
+    {
+     "color": "#b8862e",
+     "color2": "#f4d57a"
+    },
+    {
+     "color": "#3d6b3a",
+     "color2": "#8a5a2a"
+    },
+    {
+     "color": "#3f8f2f",
+     "color2": "#ff7bb0"
+    },
+    {
+     "color": "#0f6b57",
+     "color2": "#59d6a0"
+    },
+    {
+     "color": "#5a7a48",
+     "color2": "#9a6ae0"
+    }
+   ]
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "min": 0.03,
+   "max": 0.9,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "min": 0.2,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Blade width",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "wind",
+   "label": "Wind speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.8,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "bend",
+   "label": "Wind strength",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shade",
+   "label": "Dark at roots",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Stem color",
+   "type": "color",
+   "default": "#3f8f2f"
+  },
+  {
+   "id": "color2",
+   "label": "Tip color",
+   "type": "color",
+   "default": "#9fd45a"
+  }
+ ]
+}

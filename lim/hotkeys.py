@@ -12,7 +12,7 @@ DEFAULTS = {
     "trim_start": "Q", "trim_end": "W", "ripple_delete": "Shift+Delete",
     "nudge_left": "Alt+Left", "nudge_right": "Alt+Right", "mark_in": "I", "mark_out": "O",
     "toggle_handles": "H", "toggle_effect": "V",
-    "add_keyframe": "K", "delete_keyframes": "", "select_all_keyframes": "Ctrl+A",
+    "find_effect": "Ctrl+F", "add_keyframe": "K", "delete_keyframes": "", "select_all_keyframes": "Ctrl+A",
     "previous_keyframe": "J", "next_keyframe": "L",
     "both_smooth": "F9", "both_linear": "F10", "both_hold": "F11", "both_free": "F12",
     "left_smooth": "", "left_linear": "", "left_hold": "", "left_free": "",

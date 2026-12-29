@@ -8,6 +8,7 @@ Effects say in effect.json which of their properties have handles ("handles": [.
   line      {"start": [x, y], "end": [x, y]} a line with two ends
   field     {"param"}                        a painted energy field
   warp      {"param"}                        liquify brush strokes
+  level     {"param"}                        a horizontal line, such as a horizon
 "unit" is "height" (of the picture height), "halfmax" or "halfaxes"."""
 import math
 
@@ -171,6 +172,11 @@ class EffectHandles(QObject):
                 d = _dist(pos, self.angle_grip(h))
                 if d <= GRAB:
                     found.append((0, d, (i, "angle", None)))
+            elif kind == "level":
+                off = abs(pos.y() - self.screen(0, self.val(h["param"])).y())
+                r = self.canvas.target_rect()
+                if off <= 6 and r.left() - GRAB <= pos.x() <= r.right() + GRAB:
+                    found.append((3, off, (i, "level", None)))
             elif kind == "line":
                 a, b = self.line_ends(h)
                 for name, end in (("start", a), ("end", b)):
@@ -262,6 +268,8 @@ class EffectHandles(QObject):
             else:
                 value = _dist(pos, c) / (max(r.width(), r.height()) / 2 if unit == "halfmax" else r.height())
             self.put(spec["param"], value)
+        elif part == "level":
+            self.put(spec["param"], y)
         elif part == "angle":
             c = self.center(spec)
             now = math.degrees(math.atan2(pos.y() - c.y(), pos.x() - c.x()))
@@ -391,7 +399,7 @@ class EffectHandles(QObject):
             return False
         spec, part = self.specs[found[0]], found[1]
         names = {"point": lambda: [spec["x"], spec["y"]], "radius": lambda: [spec["param"]],
-                 "angle": lambda: [spec["param"]], "start": lambda: spec["start"],
+                 "angle": lambda: [spec["param"]], "level": lambda: [spec["param"]], "start": lambda: spec["start"],
                  "end": lambda: spec["end"], "both": lambda: spec["start"] + spec["end"]}[part]()
         for name in names:
             self.put(name, self.doc.effect.param(name).default)
@@ -430,6 +438,13 @@ class EffectHandles(QObject):
                 _arrow(p, c, at)
                 _dot(p, at, is_hot, 5)
                 label = f"{label} {self.val(h['param']):.0f}°"
+            elif kind == "level":
+                y = self.screen(0, self.val(h["param"])).y()
+                r = self.canvas.target_rect()
+                a, b = QPointF(r.left(), y), QPointF(r.right(), y)
+                _outline(p, lambda: p.drawLine(a, b), width=1.5, style=Qt.DashLine)
+                at = QPointF(r.left() + r.width() * 0.08, y)
+                _dot(p, at, is_hot, 5, True)
             elif kind == "line":
                 a, b = self.line_ends(h)
                 _outline(p, lambda: p.drawLine(a, b), width=2)

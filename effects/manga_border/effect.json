@@ -1,0 +1,204 @@
+{
+ "name": "Manga Borders",
+ "category": "Manga & Horror/Frames & Decoration",
+ "icon": "🖼",
+ "order": 102,
+ "description": "Decorative page borders: torn paper, lace, thorns, chains, hearts, tape, garlands and more.",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Torn paper",
+    "Lace",
+    "Thorn vines",
+    "Chains",
+    "Hearts",
+    "Stars & sparkles",
+    "Ribbons & bows",
+    "Cloud puffs",
+    "Scratchy ink",
+    "Screentone fade",
+    "Flames",
+    "Ocean waves",
+    "Checkers",
+    "Paw prints",
+    "Peeking cat paws",
+    "Washi tape corners",
+    "Icicles",
+    "Bubbles",
+    "Gothic arches",
+    "Curly corners",
+    "Polka dots",
+    "Christmas garland"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#f7f2e6",
+     "color2": "#8a7a66"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#e7a8c4"
+    },
+    {
+     "color": "#2c4426",
+     "color2": "#c8183c"
+    },
+    {
+     "color": "#aab4c4",
+     "color2": "#2a2e38"
+    },
+    {
+     "color": "#ff5c8a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ffe25a",
+     "color2": "#fff8d8"
+    },
+    {
+     "color": "#ff6fa0",
+     "color2": "#fff0f5"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#a8c8ff"
+    },
+    {
+     "color": "#0c0a10",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#14101a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff7a14",
+     "color2": "#ffe25a"
+    },
+    {
+     "color": "#2a7ad8",
+     "color2": "#eaf8ff"
+    },
+    {
+     "color": "#16121c",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#6a4432",
+     "color2": "#ffe6d2"
+    },
+    {
+     "color": "#3a3048",
+     "color2": "#ffb0c4"
+    },
+    {
+     "color": "#ffd060",
+     "color2": "#ff86a8"
+    },
+    {
+     "color": "#bfe6ff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#cfeaff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#120c18",
+     "color2": "#8a62c8"
+    },
+    {
+     "color": "#3a2a1e",
+     "color2": "#d8b060"
+    },
+    {
+     "color": "#ffb0c8",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#1f6a34",
+     "color2": "#e8262e"
+    }
+   ]
+  },
+  {
+   "id": "sides",
+   "label": "Where",
+   "type": "choice",
+   "options": [
+    "All around",
+    "Top and bottom",
+    "Left and right",
+    "Corners",
+    "Top only",
+    "Bottom only"
+   ],
+   "default": 0
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "min": 0.3,
+   "max": 2.5,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Pattern size",
+   "min": 0.4,
+   "max": 2.5,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "appear",
+   "label": "Slides in over (s, 0: at once)",
+   "min": 0,
+   "max": 4,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Movement",
+   "min": 0,
+   "max": 3,
+   "default": 0.3,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shade",
+   "label": "Soft shadow",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#f7f2e6"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#8a7a66"
+  }
+ ]
+}

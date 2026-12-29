@@ -1,0 +1,82 @@
+{
+ "name": "Banknote Engraving",
+ "category": "Art Styles/Drawing",
+ "icon": "💵",
+ "order": 107,
+ "toolbar": false,
+ "description": "Banknote lines or a misprinted two-ink poster.",
+ "params": [
+  {
+   "id": "spacing",
+   "label": "Line spacing",
+   "min": 3,
+   "max": 24,
+   "default": 7,
+   "step": 0.1
+  },
+  {
+   "id": "wave",
+   "label": "Wavy lines",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": -90,
+   "max": 90,
+   "default": 25,
+   "step": 1
+  },
+  {
+   "id": "style",
+   "label": "Ink",
+   "type": "choice",
+   "options": [
+    "Single ink",
+    "Keep colors",
+    "Two-ink print (riso)"
+   ],
+   "default": 0
+  },
+  {
+   "id": "misprint",
+   "label": "Misprint offset",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Animation",
+   "min": 0,
+   "max": 3,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "paper_",
+   "label": "Paper texture",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Ink color",
+   "type": "color",
+   "default": "#1d3b2a"
+  },
+  {
+   "id": "color2",
+   "label": "Paper color",
+   "type": "color",
+   "default": "#efe8d2"
+  }
+ ]
+}

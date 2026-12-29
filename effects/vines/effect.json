@@ -1,0 +1,99 @@
+{
+ "name": "Growing Vines",
+ "category": "Magic & Fantasy/Transformations",
+ "icon": "🌿",
+ "order": 109,
+ "toolbar": false,
+ "description": "Vines with leaves and flowers growing in from the edges.",
+ "params": [
+  {
+   "id": "grow",
+   "label": "Grows over (s)",
+   "min": 0,
+   "max": 10,
+   "default": 3,
+   "step": 0.01
+  },
+  {
+   "id": "count",
+   "label": "Vines",
+   "type": "int",
+   "min": 2,
+   "max": 24,
+   "default": 10,
+   "step": 1
+  },
+  {
+   "id": "length",
+   "label": "Reach",
+   "min": 0.1,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Thickness",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "leaves",
+   "label": "Leaves",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "flowers",
+   "label": "Flowers",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "sway",
+   "label": "Sway",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "edge",
+   "label": "Grow from",
+   "type": "choice",
+   "options": [
+    "All sides",
+    "Bottom",
+    "Top",
+    "Sides",
+    "Corners"
+   ],
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Vine color",
+   "type": "color",
+   "default": "#2f6b2a"
+  },
+  {
+   "id": "leaf",
+   "label": "Leaf color",
+   "type": "color",
+   "default": "#4fa83f"
+  },
+  {
+   "id": "bloom",
+   "label": "Flower color",
+   "type": "color",
+   "default": "#ff8fc4"
+  }
+ ]
+}

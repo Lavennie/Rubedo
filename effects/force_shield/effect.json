@@ -1,0 +1,131 @@
+{
+ "name": "Force Shield",
+ "category": "Magic & Fantasy/Energy",
+ "icon": "🛡️",
+ "order": 108,
+ "toolbar": false,
+ "description": "A hexagon dome that ripples when hit.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.38,
+   "step": 0.01
+  },
+  {
+   "id": "cells",
+   "label": "Hexagon size",
+   "min": 0.04,
+   "max": 0.4,
+   "default": 0.11,
+   "step": 0.01
+  },
+  {
+   "id": "pulse",
+   "label": "Hits",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "bend",
+   "label": "Bending",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "grow",
+   "label": "Raises over (s, 0: at once)",
+   "min": 0,
+   "max": 4,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#3fd0ff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

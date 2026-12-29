@@ -1,0 +1,92 @@
+{
+ "name": "Set Ablaze",
+ "category": "Elements/Fire",
+ "icon": "🧨",
+ "order": 111,
+ "toolbar": false,
+ "description": "Flames rise from the outlines in the picture.",
+ "params": [
+  {
+   "id": "height",
+   "label": "Flame height",
+   "min": 0.2,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "sensitivity",
+   "label": "Edges catch fire",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "spread",
+   "label": "Catches over (s)",
+   "min": 0,
+   "max": 12,
+   "default": 2,
+   "step": 0.01
+  },
+  {
+   "id": "heat",
+   "label": "Heat haze",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tone",
+   "label": "Red hot scene",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Bright areas burn too",
+   "min": 0,
+   "max": 1,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Flame color",
+   "type": "color",
+   "default": "#ff6a0a"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

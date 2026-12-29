@@ -1,10 +1,21 @@
 {
- "name": "Black Hole",
- "category": "Space",
+ "name": "Black & White Hole",
+ "category": "Backgrounds & Generators/Space",
  "icon": "🕳",
  "order": 15,
  "toolbar": false,
  "params": [
+  {
+   "id": "type",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Black hole",
+    "White hole",
+    "Wormhole"
+   ],
+   "default": 0
+  },
   {
    "id": "center_x",
    "label": "Center X",
@@ -68,7 +79,11 @@
     "Screen",
     "Add",
     "Over",
-    "Behind bright areas"
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
    ],
    "default": 0
   },
@@ -106,5 +121,6 @@
     "center_y"
    ]
   }
- ]
+ ],
+ "description": "A black hole, a white hole pouring out light, or a wormhole to another place."
 }

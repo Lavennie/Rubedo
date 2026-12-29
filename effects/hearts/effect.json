@@ -1,10 +1,26 @@
 {
  "name": "Floating Hearts",
- "category": "Particles",
+ "category": "Particles & Objects/Shapes & Creatures",
  "icon": "💗",
  "order": 88,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Hearts",
+    "Paw prints",
+    "Clovers",
+    "Music notes",
+    "Drops",
+    "Clouds",
+    "Moons",
+    "Cat faces"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",

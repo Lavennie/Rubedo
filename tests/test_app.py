@@ -303,7 +303,7 @@ class Interface(unittest.TestCase):
         QTest.mouseClick(lst.viewport(), Qt.LeftButton, Qt.ControlModifier,
                          lst.visualItemRect(lst.item(1)).center())
         settle()
-        self.assertEqual([p.id for p in self.doc.common_params()], ["strength"])
+        self.assertEqual([p.id for p in self.doc.common_params()], ["strength", "react"])
         timing = self.w.props.editors[0]
         timing.loop.setChecked(True)
         timing.period.setValue(1.5)

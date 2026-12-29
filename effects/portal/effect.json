@@ -1,0 +1,113 @@
+{
+ "name": "Portal",
+ "category": "Magic & Fantasy/Circles & Portals",
+ "icon": "🌀",
+ "order": 102,
+ "toolbar": false,
+ "description": "A swirling gate that opens onto another world, the void or the stars.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "inside",
+   "label": "Inside",
+   "type": "choice",
+   "options": [
+    "Another world",
+    "The void",
+    "Twisted picture",
+    "Starry sky",
+    "Inferno",
+    "Deep ocean",
+    "Digital code",
+    "Cloudy sky"
+   ],
+   "default": 0
+  },
+  {
+   "id": "squash",
+   "label": "Turn sideways",
+   "min": 0,
+   "max": 0.85,
+   "default": 0.25,
+   "step": 0.01
+  },
+  {
+   "id": "spin",
+   "label": "Spin",
+   "min": -3,
+   "max": 3,
+   "default": 0.6,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "grow",
+   "label": "Opens over (s, 0: at once)",
+   "min": 0,
+   "max": 5,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "edge",
+   "label": "Edge size",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Rim color",
+   "type": "color",
+   "default": "#ff8a1f"
+  },
+  {
+   "id": "color2",
+   "label": "Glow color",
+   "type": "color",
+   "default": "#ffd84a"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

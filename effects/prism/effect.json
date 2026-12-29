@@ -1,0 +1,124 @@
+{
+ "name": "Prism Rainbow",
+ "category": "Light/Glows & Rays",
+ "icon": "🔺",
+ "order": 111,
+ "toolbar": false,
+ "description": "White light enters a prism and leaves as a rainbow.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.46,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.52,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Prism size",
+   "min": 0.03,
+   "max": 0.5,
+   "default": 0.13,
+   "step": 0.01
+  },
+  {
+   "id": "in_angle",
+   "label": "Light comes from",
+   "min": -180,
+   "max": 180,
+   "default": 166,
+   "step": 1
+  },
+  {
+   "id": "out_angle",
+   "label": "Rainbow goes",
+   "min": -180,
+   "max": 180,
+   "default": 14,
+   "step": 1
+  },
+  {
+   "id": "spread",
+   "label": "Color spread",
+   "min": 2,
+   "max": 60,
+   "default": 22,
+   "step": 1
+  },
+  {
+   "id": "width",
+   "label": "Beam width",
+   "min": 0.3,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "dark",
+   "label": "Dark room",
+   "min": 0,
+   "max": 1,
+   "default": 0.65,
+   "step": 0.01
+  },
+  {
+   "id": "appear",
+   "label": "Beam travels in (s)",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "prism_",
+   "label": "Show the prism",
+   "type": "bool",
+   "default": 1
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Prism"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "angle",
+   "param": "in_angle",
+   "label": "Light from",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "angle",
+   "param": "out_angle",
+   "label": "Rainbow to",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

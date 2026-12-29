@@ -1,0 +1,123 @@
+{
+ "name": "Sticker Cut-out",
+ "category": "Art Styles/Crafts & Materials",
+ "icon": "🏷️",
+ "order": 104,
+ "toolbar": false,
+ "description": "Lifts part of the picture out as a sticker.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.68,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.65,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.2,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "border",
+   "label": "White border",
+   "min": 0,
+   "max": 0.08,
+   "default": 0.02,
+   "step": 0.01
+  },
+  {
+   "id": "shadow",
+   "label": "Shadow",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "lift",
+   "label": "Pops up",
+   "min": 0,
+   "max": 0.6,
+   "default": 0.15,
+   "step": 0.01
+  },
+  {
+   "id": "tilt",
+   "label": "Tilt",
+   "min": -45,
+   "max": 45,
+   "default": -6,
+   "step": 1
+  },
+  {
+   "id": "bg_dim",
+   "label": "Dim background",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "bg_blur",
+   "label": "Blur background",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "pop",
+   "label": "Animates over (s, 0: at once)",
+   "min": 0,
+   "max": 3,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Border color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

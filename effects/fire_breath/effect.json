@@ -1,0 +1,167 @@
+{
+ "name": "Fire Breath",
+ "category": "Elements/Fire",
+ "icon": "🐉",
+ "order": 110,
+ "toolbar": false,
+ "description": "Fire, frost, poison or shadow breathed along a line.",
+ "params": [
+  {
+   "id": "x1",
+   "label": "Start X",
+   "min": 0,
+   "max": 1,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Start Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "End X",
+   "min": 0,
+   "max": 1,
+   "default": 0.82,
+   "step": 0.01
+  },
+  {
+   "id": "y2",
+   "label": "End Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "min": 0.2,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1.4,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s, 0: forever)",
+   "min": 0,
+   "max": 20,
+   "default": 0,
+   "step": 0.1
+  },
+  {
+   "id": "turb",
+   "label": "Turbulence",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "light",
+   "label": "Lights up around",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "kind",
+   "label": "Breath",
+   "type": "choice",
+   "options": [
+    "Fire",
+    "Blue fire",
+    "Frost",
+    "Poison gas",
+    "Shadow",
+    "Holy light",
+    "Love",
+    "Toxic acid"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff6a0a",
+     "color2": "#fff0a0"
+    },
+    {
+     "color": "#1e6aff",
+     "color2": "#d8f4ff"
+    },
+    {
+     "color": "#8fd6ff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#4fae1e",
+     "color2": "#e4ff70"
+    },
+    {
+     "color": "#2a0a46",
+     "color2": "#b050ff"
+    },
+    {
+     "color": "#ffd34a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff3f86",
+     "color2": "#ffd0e4"
+    },
+    {
+     "color": "#7aff14",
+     "color2": "#f4ffc0"
+    }
+   ]
+  },
+  {
+   "id": "color",
+   "label": "Outer color",
+   "type": "color",
+   "default": "#ff6a0a"
+  },
+  {
+   "id": "color2",
+   "label": "Inner color",
+   "type": "color",
+   "default": "#fff0a0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "line",
+   "start": [
+    "x1",
+    "y1"
+   ],
+   "end": [
+    "x2",
+    "y2"
+   ],
+   "label": "Mouth - reaches to"
+  }
+ ]
+}

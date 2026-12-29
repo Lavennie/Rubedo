@@ -1,0 +1,150 @@
+{
+ "name": "Aura",
+ "category": "Magic & Fantasy/Energy",
+ "icon": "💫",
+ "order": 107,
+ "toolbar": false,
+ "description": "Power-up flames, a soft halo or dark miasma around someone.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Power-up flames",
+    "Soft halo",
+    "Dark miasma",
+    "Rainbow"
+   ],
+   "default": 0
+  },
+  {
+   "id": "height",
+   "label": "Rise",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1.2,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "hollow",
+   "label": "Keep middle clear",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffd22e"
+  },
+  {
+   "id": "color2",
+   "label": "Inner color",
+   "type": "color",
+   "default": "#fff6c0"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

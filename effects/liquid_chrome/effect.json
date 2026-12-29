@@ -1,0 +1,126 @@
+{
+ "name": "Liquid Metal",
+ "category": "Art Styles/Crafts & Materials",
+ "icon": "🫠",
+ "order": 108,
+ "toolbar": false,
+ "description": "Melts the picture into chrome, gold, oil slick or foil.",
+ "params": [
+  {
+   "id": "metal",
+   "label": "Metal",
+   "type": "choice",
+   "options": [
+    "Chrome",
+    "Gold",
+    "Rose gold",
+    "Oil slick",
+    "Holographic foil",
+    "Copper",
+    "Emerald",
+    "Sapphire",
+    "Ruby",
+    "Black chrome"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#aab8cc"
+    },
+    {
+     "color": "#d9a21b"
+    },
+    {
+     "color": "#d9857a"
+    },
+    {
+     "color": "#5a5a70"
+    },
+    {
+     "color": "#c8c8e8"
+    },
+    {
+     "color": "#c8703a"
+    },
+    {
+     "color": "#1fae6a"
+    },
+    {
+     "color": "#2a63d8"
+    },
+    {
+     "color": "#c4183c"
+    },
+    {
+     "color": "#3a3d46"
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "ripple",
+   "label": "Ripples",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "relief",
+   "label": "Depth",
+   "min": 0,
+   "max": 3,
+   "default": 1.2,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Flow",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "warp",
+   "label": "Melt shapes",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "keep",
+   "label": "Keep picture visible",
+   "min": 0,
+   "max": 1,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Metal color",
+   "type": "color",
+   "default": "#aab8cc"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "name": "Disintegrate",
+ "category": "Magic & Fantasy/Transformations",
+ "icon": "🌫️",
+ "order": 113,
+ "toolbar": false,
+ "description": "The picture blows away as ash, pixels, light or petals.",
+ "params": [
+  {
+   "id": "style",
+   "label": "Turns into",
+   "type": "choice",
+   "options": [
+    "Ash",
+    "Pixels",
+    "Light",
+    "Petals",
+    "Leaves",
+    "Snow",
+    "Hearts",
+    "Embers and smoke"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff7a1a"
+    },
+    {
+     "color": "#35e0ff"
+    },
+    {
+     "color": "#fff2b0"
+    },
+    {
+     "color": "#ff9ec6"
+    },
+    {
+     "color": "#d8761c"
+    },
+    {
+     "color": "#eef6ff"
+    },
+    {
+     "color": "#ff4a78"
+    },
+    {
+     "color": "#ff5a10"
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "label": "Starts after (s)",
+   "min": 0,
+   "max": 10,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.3,
+   "max": 10,
+   "default": 3,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Drift direction",
+   "min": -180,
+   "max": 180,
+   "default": -30,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Piece size",
+   "min": 2,
+   "max": 40,
+   "default": 9,
+   "step": 1
+  },
+  {
+   "id": "color",
+   "label": "Edge color",
+   "type": "color",
+   "default": "#ff7a1a"
+  },
+  {
+   "id": "back",
+   "label": "Behind it",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Drift"
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

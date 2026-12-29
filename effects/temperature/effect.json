@@ -1,6 +1,6 @@
 {
  "name": "Temperature & Tint",
- "category": "Color",
+ "category": "Color & Tone/Basics",
  "icon": "🌡",
  "order": 18,
  "toolbar": false,

@@ -1,6 +1,6 @@
 {
  "name": "Motion Blur",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Motion Blur",
  "icon": "💨",
  "order": 43,
  "toolbar": true,

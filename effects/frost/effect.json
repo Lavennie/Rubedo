@@ -1,6 +1,6 @@
 {
  "name": "Frost Window",
- "category": "Weather",
+ "category": "Elements/Sky & Seasons",
  "icon": "❄",
  "order": 91,
  "toolbar": false,

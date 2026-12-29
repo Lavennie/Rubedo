@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog
 from .. import export as exporter
 from .. import gpu as gpus
 from .. import hotkeys, themes
+from .. import analysis
 from ..audio import AudioPlayer
 from ..edit import sound, transitions as transition_plugins
 from ..edit.model import AUDIO_EXT
@@ -27,6 +28,7 @@ from .canvas import Canvas
 from .curve_editor import CurveEditor
 from .document import Document
 from .edit_dialogs import ProjectDialog, run_busy
+from .effect_search import EffectSearch
 from .handles import EffectHandles
 from .editor_page import EditorPage
 from .layer_list import LayerPanel
@@ -54,6 +56,20 @@ def effect_icon(icon):
         painter.drawText(pm.rect(), Qt.AlignCenter, icon)
         painter.end()
     return QIcon(pm)
+
+
+def category_menus(menu, categories):
+    """One submenu per category. "Group/Sub" nests Sub inside Group."""
+    made, result = {}, {}
+    for category in sorted(categories, key=str.lower):
+        parent, path = menu, ""
+        for part in [p for p in category.split("/") if p] or ["Effects"]:
+            path += "/" + part
+            if path not in made:
+                made[path] = parent.addMenu(part.replace("&", "&&"))
+            parent = made[path]
+        result[category] = parent
+    return result
 
 
 class ExportThread(QThread):
@@ -240,6 +256,7 @@ class MainWindow(QMainWindow):
         dialog = ProjectDialog(self, self.settings)
         if dialog.exec():
             sound.forget()
+            analysis.forget()
             v = dialog.values()
             self.set_project(Project.new(v["width"], v["height"], v["fps"], v["background"],
                                          self.transitions))
@@ -348,12 +365,20 @@ class MainWindow(QMainWindow):
         return self.toolbar.addWidget(tool)
 
     def fill_add_menu(self, menu):
-        categories = {}
-        for effect in self.doc.effects.values():
-            sub = categories.get(effect.category)
-            if sub is None:
-                sub = categories[effect.category] = menu.addMenu(effect.category.replace("&", "&&"))
-            sub.addAction(self.actions_by_id[f"effect.{effect.id}"])
+        find = self.actions_by_id.get("find_effect")
+        if find is not None:
+            menu.addAction(find)
+            menu.addSeparator()
+        categories = category_menus(menu, {e.category for e in self.doc.effects.values()})
+        for effect in sorted(self.doc.effects.values(), key=lambda e: e.name.lower()):
+            categories[effect.category].addAction(self.actions_by_id[f"effect.{effect.id}"])
+
+    def find_effect(self):
+        if self.doc.project.source is None or self.mode == "edit":
+            return
+        dialog = EffectSearch(self, self.doc.effects.values(), effect_icon)
+        if dialog.exec() and dialog.chosen:
+            self.add_effect(dialog.chosen)
 
     # -- view ----------------------------------------------------------------------
     def update_scrollbar(self):
@@ -538,11 +563,15 @@ class MainWindow(QMainWindow):
     def _build_effect_menu(self):
         menu = self.menuBar().addMenu("E&ffects")
         self.effect_menu = menu
-        categories, self.effect_actions = {}, []
-        for effect in self.doc.effects.values():
-            sub = categories.get(effect.category)
-            if sub is None:
-                sub = categories[effect.category] = menu.addMenu(effect.category.replace("&", "&&"))
+        if getattr(self, "find_action", None) is None:
+            self.find_action = self.action(menu, "find_effect", "Find effect…", self.find_effect)
+        else:
+            menu.addAction(self.find_action)
+        menu.addSeparator()
+        self.effect_actions = []
+        categories = category_menus(menu, {e.category for e in self.doc.effects.values()})
+        for effect in sorted(self.doc.effects.values(), key=lambda e: e.name.lower()):
+            sub = categories[effect.category]
             a = self.action(sub, f"effect.{effect.id}", effect.name.replace("&", "&&"),
                             lambda e=effect: self.add_effect(e.id))
             a.setToolTip(effect.description or effect.name)
@@ -611,7 +640,7 @@ class MainWindow(QMainWindow):
             self.actions_by_id[i].setEnabled(has)
         if not hasattr(self, "a_paint"):
             return
-        for a in self.effect_actions:
+        for a in [*self.effect_actions, self.find_action]:
             a.setEnabled(has and not editing)
         for i in ("rename_effect", "remove_effect", "move_effect_up", "move_effect_down", "toggle_effect", "eraser",
                   "smaller_brush", "larger_brush", "mask_keyframe", "fit_view"):
@@ -644,6 +673,13 @@ class MainWindow(QMainWindow):
         doc.param_ids, doc.keys = ["strength"], []
         doc.select(len(doc.project.layers) - 1)
         doc.commit()
+        if effect.audio and not sound.audible(doc.project.timeline):
+            self.statusBar().showMessage(
+                f"{effect.name} moves with sound. Until you add music in the Video editing tab, "
+                "it follows a demo beat.", 9000)
+        elif any(q.id in ("start", "hit", "every", "duration", "begin", "first", "lock", "draw") for q in effect.params):
+            self.statusBar().showMessage(
+                f"{effect.name} plays over time: press Space or drag the playhead to watch it.", 6000)
 
     def add_keyframe(self):
         self.area = "keys"
@@ -760,6 +796,7 @@ class MainWindow(QMainWindow):
             return
         self.stop()
         sound.forget()
+        analysis.forget()
         try:
             if path.lower().endswith(".limproj"):
                 project = Project.load(path, self.locate_video, self.transitions)

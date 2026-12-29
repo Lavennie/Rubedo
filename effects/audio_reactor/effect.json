@@ -1,0 +1,76 @@
+{
+ "name": "Beat Picture Effects",
+ "category": "Sound Reactive/Picture & Lights",
+ "icon": "💥",
+ "order": 6,
+ "audio": true,
+ "description": "Makes the picture itself move with the music: zoom, shake, color split, glitch. Uses the sound of your project (a demo beat when there is none).",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Zoom on the beat",
+    "Shake",
+    "Color split",
+    "Color flash",
+    "Ripple from a spot",
+    "Glitch slices",
+    "Bass bulge",
+    "Sound slices",
+    "Brightness pump",
+    "Neon outlines on the beat",
+    "Mirror flip on the beat",
+    "Spin kick"
+   ],
+   "default": 0
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.05,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Flash color",
+   "type": "color",
+   "default": "#ff4fd8"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  }
+ ]
+}

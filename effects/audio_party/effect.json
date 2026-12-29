@@ -1,0 +1,111 @@
+{
+ "name": "Music Party",
+ "category": "Sound Reactive/Picture & Lights",
+ "icon": "🎉",
+ "order": 7,
+ "audio": true,
+ "description": "Things that appear with the music: fireworks on beats, dancing spotlights, floating notes. Uses the sound of your project (a demo beat when there is none).",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Fireworks on the beat",
+    "Dancing spotlights",
+    "Pulsing light dots",
+    "Floating music notes",
+    "Lightning on the beat",
+    "Bubbles with the volume",
+    "Laser fan",
+    "Confetti bursts",
+    "Hearts to the beat"
+   ],
+   "default": 0
+  },
+  {
+   "id": "amount",
+   "label": "How many",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 0.2,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "From X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "From Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffd23f"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#3fd8ff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Source"
+  }
+ ]
+}

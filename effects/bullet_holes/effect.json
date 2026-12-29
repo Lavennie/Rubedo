@@ -1,0 +1,110 @@
+{
+ "name": "Bullet Holes",
+ "category": "Explosions & Breaking/Breaking & Cracks",
+ "icon": "🔫",
+ "order": 112,
+ "toolbar": false,
+ "description": "Shots hit the glass one after another.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Spread",
+   "min": 0.02,
+   "max": 1.2,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "count",
+   "label": "Holes",
+   "type": "int",
+   "min": 1,
+   "max": 12,
+   "default": 5,
+   "step": 1
+  },
+  {
+   "id": "first",
+   "label": "First shot at (s)",
+   "min": 0,
+   "max": 10,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "interval",
+   "label": "Between shots (s)",
+   "min": 0,
+   "max": 2,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Hole size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "cracks",
+   "label": "Cracks",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "refract",
+   "label": "Glass shift",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Pattern",
+   "type": "int",
+   "min": 0,
+   "max": 99,
+   "default": 3,
+   "step": 1
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

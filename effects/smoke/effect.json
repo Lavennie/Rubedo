@@ -1,6 +1,6 @@
 {
  "name": "Smoke",
- "category": "Fire Water Wind",
+ "category": "Elements/Weather",
  "icon": "💨",
  "order": 15,
  "toolbar": false,

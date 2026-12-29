@@ -1,0 +1,125 @@
+{
+ "name": "Sweep Reveal",
+ "category": "Art Styles/Sci-Fi",
+ "icon": "🪄",
+ "order": 103,
+ "toolbar": false,
+ "description": "A sweep that turns the picture into x-ray, sketch, thermal and more.",
+ "params": [
+  {
+   "id": "look",
+   "label": "Changes into",
+   "type": "choice",
+   "options": [
+    "X-ray",
+    "Black & white",
+    "Pencil lines",
+    "Neon edges",
+    "Thermal camera",
+    "Night vision",
+    "Frozen blueprint",
+    "Negative"
+   ],
+   "default": 0
+  },
+  {
+   "id": "reveal",
+   "label": "Sweep",
+   "type": "choice",
+   "options": [
+    "Line moves across",
+    "Circle grows",
+    "Moving scanner band",
+    "Already everywhere",
+    "Painted area only"
+   ],
+   "default": 0
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Takes (s)",
+   "min": 0.2,
+   "max": 10,
+   "default": 2,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Direction",
+   "min": -180,
+   "max": 180,
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "reverse",
+   "label": "Swap inside and outside",
+   "type": "bool",
+   "default": 0
+  },
+  {
+   "id": "edge",
+   "label": "Glowing edge",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Edge color",
+   "type": "color",
+   "default": "#8ff0ff"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "angle",
+   "param": "angle",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Direction"
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "name": "Toy Bricks",
+ "category": "Art Styles/Crafts & Materials",
+ "icon": "🧱",
+ "order": 101,
+ "toolbar": false,
+ "description": "Rebuilds the picture from bricks, beads, stitches, sequins or notes.",
+ "params": [
+  {
+   "id": "across",
+   "label": "Bricks across",
+   "type": "int",
+   "min": 12,
+   "max": 160,
+   "default": 48,
+   "step": 1
+  },
+  {
+   "id": "studs",
+   "label": "Stud height",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shine",
+   "label": "Plastic shine",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "colors",
+   "label": "Color steps",
+   "type": "int",
+   "min": 2,
+   "max": 16,
+   "default": 6,
+   "step": 1
+  },
+  {
+   "id": "shape",
+   "label": "Pieces",
+   "type": "choice",
+   "options": [
+    "Toy bricks",
+    "Fuse beads",
+    "Cross stitch",
+    "Round sequins",
+    "Sticky notes"
+   ],
+   "default": 0
+  },
+  {
+   "id": "build",
+   "label": "Builds up over (s)",
+   "min": 0,
+   "max": 10,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Board / cloth color",
+   "type": "color",
+   "default": "#e8e2d4"
+  }
+ ]
+}

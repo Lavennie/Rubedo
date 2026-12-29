@@ -1,5 +1,5 @@
 vec3 effect(vec2 uv) {
-    int kinds[6] = int[](5,6,7,8,9,-1);
+    int kinds[14] = int[](5,6,7,8,9,-1,50,51,52,53,54,55,56,57);
     int kind = kinds[p_type] < 0 ? -1 : kinds[p_type];
     vec2 move = rot(radians(p_angle)) * vec2(0.03, 0.09) * t_speed;
     vec4 s;

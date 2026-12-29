@@ -397,7 +397,7 @@ class SettingsDialog(QDialog):
         box.addWidget(self.tree)
         self.effect_box = QComboBox()
         for e in self.window_.doc.effects.values():
-            self.effect_box.addItem(f"{e.category}: {e.name}", e.id)
+            self.effect_box.addItem(f"{e.category.replace('/', ' › ')}: {e.name}", e.id)
         box.addLayout(row(self.effect_box, button("Add to selected group", self.add_chosen)))
         box.addLayout(row(button("New group…", self.new_group), button("Remove", self.remove_item)))
         return page

@@ -212,3 +212,26 @@ void main() {
     f_color = vec4(mix(texture(u_base, v_uv).rgb, texture(u_effect, v_uv).rgb, m), 1.0);
 }
 """
+
+# one effect applied onto another: see Renderer.render_texture
+ONTO = """#version 330
+uniform sampler2D u_before, u_made, u_changed, u_plain;
+uniform vec2 u_res;
+uniform int u_how;
+in vec2 v_uv; out vec4 f_color;
+void main() {
+    vec3 before = texture(u_before, v_uv).rgb, made = texture(u_made, v_uv).rgb, changed = texture(u_changed, v_uv).rgb;
+    if (u_how == 0) {
+        f_color = vec4(clamp(before + changed - texture(u_plain, v_uv).rgb, 0.0, 1.0), 1.0);
+        return;
+    }
+    float cover = 0.0;                      // where the lower effect changed the picture, slightly widened
+    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+        vec2 at = v_uv + vec2(i, j) * 2.0 / u_res;
+        vec3 d = abs(texture(u_made, at).rgb - texture(u_before, at).rgb);
+        cover += smoothstep(0.02, 0.12, max(d.r, max(d.g, d.b)));
+    }
+    cover = clamp(cover / 8.0, 0.0, 1.0);
+    f_color = vec4(mix(made, changed, u_how == 1 ? cover : 1.0 - cover), 1.0);
+}
+"""

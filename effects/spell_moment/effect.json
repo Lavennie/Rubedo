@@ -1,0 +1,128 @@
+{
+ "name": "Buff & Curse",
+ "category": "Magic & Fantasy/Energy",
+ "icon": "✨",
+ "order": 111,
+ "toolbar": false,
+ "description": "Healing, level up, buff, curse, sleep or love-charm animation on a spot.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Spell",
+   "type": "choice",
+   "options": [
+    "Healing",
+    "Level up",
+    "Power buff",
+    "Curse",
+    "Sleep",
+    "Love charm"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#4dff88",
+     "color2": "#eaffd0"
+    },
+    {
+     "color": "#ffd23a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff5a3c",
+     "color2": "#ffd08a"
+    },
+    {
+     "color": "#8b2fd6",
+     "color2": "#2b0a3d"
+    },
+    {
+     "color": "#7aa8ff",
+     "color2": "#e6efff"
+    },
+    {
+     "color": "#ff5fa8",
+     "color2": "#ffd6ea"
+    }
+   ]
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.1,
+   "max": 10,
+   "default": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "every",
+   "label": "Repeat every (s, 0: once)",
+   "min": 0,
+   "max": 20,
+   "default": 3.0,
+   "step": 0.1
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#4dff88"
+  },
+  {
+   "id": "color2",
+   "label": "Highlight color",
+   "type": "color",
+   "default": "#eaffd0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "name": "Shoujo Sparkle",
+ "category": "Manga & Horror/Frames & Decoration",
+ "icon": "💖",
+ "order": 102,
+ "toolbar": false,
+ "description": "Soft colors, bubbles and twinkles around a subject.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Keep clear",
+   "min": 0,
+   "max": 1.5,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "mood",
+   "label": "Mood",
+   "type": "choice",
+   "options": [
+    "Pink romance",
+    "Lilac dream",
+    "Golden memory",
+    "Mint fresh",
+    "Sky blue"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff9ec4",
+     "color2": "#ffe3ef"
+    },
+    {
+     "color": "#b79cff",
+     "color2": "#efe6ff"
+    },
+    {
+     "color": "#ffc862",
+     "color2": "#fff3d0"
+    },
+    {
+     "color": "#86e3c0",
+     "color2": "#e6fff5"
+    },
+    {
+     "color": "#8ac8ff",
+     "color2": "#eaf6ff"
+    }
+   ]
+  },
+  {
+   "id": "wash",
+   "label": "Color wash",
+   "min": 0,
+   "max": 1,
+   "default": 0.75,
+   "step": 0.01
+  },
+  {
+   "id": "sparkles",
+   "label": "Sparkles",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "bubbles",
+   "label": "Soft bubbles",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tone",
+   "label": "Dot tone",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Twinkle speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff9ec4"
+  },
+  {
+   "id": "color2",
+   "label": "Light color",
+   "type": "color",
+   "default": "#ffe3ef"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

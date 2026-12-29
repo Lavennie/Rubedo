@@ -1,0 +1,132 @@
+{
+ "name": "Burn Away",
+ "category": "Elements/Fire",
+ "icon": "📜",
+ "order": 109,
+ "toolbar": false,
+ "description": "The picture burns up like paper.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Already burnt",
+   "min": 0,
+   "max": 1.0,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "start",
+   "label": "Catches at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Burns over (s)",
+   "min": 0.5,
+   "max": 20,
+   "default": 5,
+   "step": 0.01
+  },
+  {
+   "id": "ragged",
+   "label": "Ragged edge",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "char",
+   "label": "Scorch width",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "sparks",
+   "label": "Embers",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "smoke_",
+   "label": "Smoke",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "behind",
+   "label": "Behind the picture",
+   "type": "choice",
+   "options": [
+    "Black",
+    "A color",
+    "White"
+   ],
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Ember color",
+   "type": "color",
+   "default": "#ff7a14"
+  },
+  {
+   "id": "back",
+   "label": "Behind color",
+   "type": "color",
+   "default": "#160a2a"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "name": "Sound Landscape",
+ "category": "Sound Reactive/Visualizers",
+ "icon": "🏔️",
+ "order": 4,
+ "audio": true,
+ "description": "The last two seconds of sound as mountain ridges, a neon terrain or a tunnel. Uses the sound of your project (a demo beat when there is none).",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Ridge lines",
+    "Neon terrain",
+    "Heat map waterfall",
+    "Echo tunnel",
+    "Layered hills"
+   ],
+   "default": 0
+  },
+  {
+   "id": "horizon",
+   "label": "Starts at",
+   "min": 0,
+   "max": 0.95,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "min": 0.02,
+   "max": 0.5,
+   "default": 0.16,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Near color",
+   "type": "color",
+   "default": "#ff4fa3"
+  },
+  {
+   "id": "color2",
+   "label": "Far color",
+   "type": "color",
+   "default": "#4f6bff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "level",
+   "param": "horizon",
+   "label": "Starts at"
+  }
+ ]
+}

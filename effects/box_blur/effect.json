@@ -1,6 +1,6 @@
 {
  "name": "Box Blur",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Blur",
  "icon": "🔲",
  "order": 45,
  "toolbar": false,

@@ -1,0 +1,101 @@
+{
+ "name": "Double Exposure",
+ "category": "Art Styles/Film & Photo",
+ "icon": "🌌",
+ "order": 105,
+ "toolbar": false,
+ "description": "Fills dark or bright areas with galaxy, forest, city lights and more.",
+ "params": [
+  {
+   "id": "fill",
+   "label": "Filled with",
+   "type": "choice",
+   "options": [
+    "Galaxy",
+    "Forest",
+    "City lights",
+    "Flames",
+    "Ocean",
+    "Flowers",
+    "Clouds"
+   ],
+   "default": 0
+  },
+  {
+   "id": "where",
+   "label": "Shows in",
+   "type": "choice",
+   "options": [
+    "Dark areas",
+    "Bright areas",
+    "Painted area",
+    "Everywhere softly"
+   ],
+   "default": 0
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "min": 0.01,
+   "max": 0.5,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Pattern size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Movement",
+   "min": 0,
+   "max": 3,
+   "default": 0.4,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#6a3df0"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff6ab0"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

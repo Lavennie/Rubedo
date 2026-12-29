@@ -1,0 +1,135 @@
+{
+ "name": "Sound Circle",
+ "category": "Sound Reactive/Visualizers",
+ "icon": "⭕",
+ "order": 3,
+ "audio": true,
+ "description": "A round visualizer around a spot: spikes, a wobbling blob, a spinning record. Uses the sound of your project (a demo beat when there is none).",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Spikes",
+    "Wobbly blob",
+    "Petals",
+    "Rings of dots",
+    "Spinning record",
+    "Sun rays",
+    "Pulsing rings",
+    "Double helix ring"
+   ],
+   "default": 0
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.05,
+   "max": 0.6,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "length",
+   "label": "Reach",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "spin",
+   "label": "Turn speed",
+   "min": -2,
+   "max": 2,
+   "default": 0.15,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff5fae"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#5fd4ff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Size"
+  }
+ ]
+}

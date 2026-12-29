@@ -1,0 +1,104 @@
+{
+ "name": "Spinning Circles",
+ "category": "Backgrounds & Generators/Math",
+ "icon": "⭕",
+ "order": 104,
+ "toolbar": false,
+ "description": "Circles turning on circles draw a shape.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.05,
+   "max": 1.0,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "draws",
+   "label": "Draws",
+   "type": "choice",
+   "options": [
+    "Star",
+    "Square",
+    "Heart",
+    "Flower",
+    "Infinity"
+   ],
+   "default": 0
+  },
+  {
+   "id": "circles",
+   "label": "Circles",
+   "type": "int",
+   "min": 1,
+   "max": 24,
+   "default": 12,
+   "step": 1
+  },
+  {
+   "id": "period",
+   "label": "One loop (s)",
+   "min": 1,
+   "max": 20,
+   "default": 5,
+   "step": 0.01
+  },
+  {
+   "id": "arms",
+   "label": "Show circles",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Line width",
+   "min": 0.3,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Trace color",
+   "type": "color",
+   "default": "#ffcf4a"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

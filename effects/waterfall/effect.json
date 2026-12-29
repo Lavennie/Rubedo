@@ -1,6 +1,6 @@
 {
  "name": "Water Stream",
- "category": "Fire Water Wind",
+ "category": "Elements/Water",
  "icon": "💦",
  "order": 13,
  "toolbar": false,

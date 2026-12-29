@@ -1,0 +1,137 @@
+{
+ "name": "Fairy Lights",
+ "category": "Light/Lamps & Shadows",
+ "icon": "🎄",
+ "order": 105,
+ "toolbar": false,
+ "description": "Hanging fairy lights that twinkle or chase.",
+ "params": [
+  {
+   "id": "x1",
+   "label": "Start X",
+   "min": 0,
+   "max": 1,
+   "default": 0.02,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Start Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.12,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "End X",
+   "min": 0,
+   "max": 1,
+   "default": 0.98,
+   "step": 0.01
+  },
+  {
+   "id": "y2",
+   "label": "End Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.12,
+   "step": 0.01
+  },
+  {
+   "id": "strings",
+   "label": "Strings",
+   "type": "int",
+   "min": 1,
+   "max": 6,
+   "default": 2,
+   "step": 1
+  },
+  {
+   "id": "sag",
+   "label": "Droop",
+   "min": -0.5,
+   "max": 0.8,
+   "default": 0.14,
+   "step": 0.01
+  },
+  {
+   "id": "bulbs",
+   "label": "Bulbs each",
+   "type": "int",
+   "min": 4,
+   "max": 60,
+   "default": 16,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Bulb size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "colors",
+   "label": "Colors",
+   "type": "choice",
+   "options": [
+    "Warm white",
+    "Christmas",
+    "Rainbow",
+    "One color"
+   ],
+   "default": 0
+  },
+  {
+   "id": "blink",
+   "label": "Blinking",
+   "type": "choice",
+   "options": [
+    "Gentle twinkle",
+    "Chasing",
+    "Alternate",
+    "Steady"
+   ],
+   "default": 0
+  },
+  {
+   "id": "speed",
+   "label": "Blink speed",
+   "min": 0,
+   "max": 5,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "glow_amount",
+   "label": "Glow",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff6ab0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "line",
+   "start": [
+    "x1",
+    "y1"
+   ],
+   "end": [
+    "x2",
+    "y2"
+   ],
+   "label": "Hang between"
+  }
+ ]
+}

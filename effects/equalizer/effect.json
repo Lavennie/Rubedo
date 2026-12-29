@@ -1,18 +1,37 @@
 {
  "name": "Sound Bars",
- "category": "Lasers & Neon",
+ "category": "Sound Reactive/Visualizers",
  "icon": "📊",
- "order": 14,
- "toolbar": false,
+ "order": 1,
+ "audio": true,
+ "description": "Bars, curves or a skyline that jump with low and high tones. Uses the sound of your project (a demo beat when there is none).",
  "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Bars",
+    "Mirrored",
+    "Blocks",
+    "Around a circle",
+    "Mountain curve",
+    "Dots",
+    "City skyline",
+    "Flame bars",
+    "Hanging from the top",
+    "Sides"
+   ],
+   "default": 0
+  },
   {
    "id": "bars",
    "label": "Bars",
-   "type": "int",
    "min": 4,
    "max": 128,
-   "default": 40,
-   "step": 1
+   "default": 48,
+   "step": 1,
+   "type": "int"
   },
   {
    "id": "height",
@@ -23,25 +42,12 @@
    "step": 0.01
   },
   {
-   "id": "speed",
-   "label": "Tempo",
+   "id": "base",
+   "label": "Baseline",
    "min": 0,
-   "max": 8,
-   "default": 2,
-   "step": 0.01,
-   "integrate": true
-  },
-  {
-   "id": "style",
-   "label": "Style",
-   "type": "choice",
-   "options": [
-    "Bars",
-    "Mirrored",
-    "Blocks",
-    "Around a circle"
-   ],
-   "default": 0
+   "max": 1,
+   "default": 0.95,
+   "step": 0.01
   },
   {
    "id": "glow",
@@ -49,14 +55,6 @@
    "min": 0,
    "max": 3,
    "default": 0.8,
-   "step": 0.01
-  },
-  {
-   "id": "base",
-   "label": "Baseline",
-   "min": 0,
-   "max": 1,
-   "default": 0.95,
    "step": 0.01
   },
   {
@@ -79,7 +77,11 @@
     "Screen",
     "Add",
     "Over",
-    "Behind bright areas"
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
    ],
    "default": 0
   },
@@ -98,6 +100,13 @@
    "max": 1,
    "default": 0,
    "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "level",
+   "param": "base",
+   "label": "Baseline"
   }
  ]
 }

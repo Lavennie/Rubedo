@@ -297,6 +297,11 @@ QGroupBox QLabel, QGroupBox QCheckBox {{ font-weight: normal; }}
             f"border-radius: 4px; background: {col('button')}; color: {col('muted')}; }}\n"
             f"QMenuBar QToolButton:checked {{ background: {col('accent')}; "
             f"color: {col('highlight_text')}; font-weight: bold; }}\n")
+    # a see-through highlight in the effect list, so the drop line and texts stay readable
+    mark = c("highlight")
+    css += (f"QListWidget#effects::item {{ padding: 2px 0; }}\n"
+            f"QListWidget#effects::item:selected {{ background: rgba({mark.red()}, {mark.green()}, "
+            f"{mark.blue()}, 85); color: {col('text')}; }}\n")
     bar = image_path("toolbar")
     if bar:
         url = Path(bar).as_posix()

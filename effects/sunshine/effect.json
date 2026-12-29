@@ -1,6 +1,6 @@
 {
  "name": "Sunny Day",
- "category": "Weather",
+ "category": "Elements/Sky & Seasons",
  "icon": "🌞",
  "order": 90,
  "toolbar": false,

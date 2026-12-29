@@ -1,0 +1,125 @@
+{
+ "name": "Color Powder Burst",
+ "category": "Explosions & Breaking/Explosions",
+ "icon": "🎨",
+ "order": 104,
+ "toolbar": false,
+ "description": "Clouds of colored powder bursting from a spot.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.52,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Reach",
+   "min": 0.05,
+   "max": 1.5,
+   "default": 0.38,
+   "step": 0.01
+  },
+  {
+   "id": "start",
+   "label": "Bursts at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "every",
+   "label": "Repeat every (s, 0: once)",
+   "min": 0,
+   "max": 20,
+   "default": 0,
+   "step": 0.1
+  },
+  {
+   "id": "clouds",
+   "label": "Colors",
+   "type": "int",
+   "min": 1,
+   "max": 8,
+   "default": 5,
+   "step": 1
+  },
+  {
+   "id": "grain",
+   "label": "Grains",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Cloud thickness",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "settle",
+   "label": "Drifts down",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "palette",
+   "label": "Palette",
+   "type": "choice",
+   "options": [
+    "Festival",
+    "Pastel",
+    "Two colors",
+    "Flour / chalk"
+   ],
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff2e88"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#22c8ff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

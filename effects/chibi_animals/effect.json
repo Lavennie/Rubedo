@@ -1,0 +1,243 @@
+{
+ "name": "Chibi Animals",
+ "category": "Characters/Animals & Monsters",
+ "icon": "🐱",
+ "order": 2,
+ "description": "Cute animals that bob, hop or walk, alone or as a group, with changeable emotions.",
+ "params": [
+  {
+   "id": "animal",
+   "label": "Animal",
+   "type": "choice",
+   "options": [
+    "Cat",
+    "Dog",
+    "Wolf",
+    "Fox",
+    "Bunny",
+    "Bear",
+    "Panda",
+    "Frog",
+    "Penguin",
+    "Bird",
+    "Whale",
+    "Snake",
+    "Octopus",
+    "Dragon",
+    "Bat",
+    "Ghost",
+    "Pig",
+    "Mouse",
+    "Owl",
+    "Fish",
+    "Hamster",
+    "Sheep",
+    "Duck",
+    "Turtle"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#f2a04a",
+     "color2": "#fff1dc"
+    },
+    {
+     "color": "#c98a4b",
+     "color2": "#f7e3c4"
+    },
+    {
+     "color": "#7d8796",
+     "color2": "#e9edf2"
+    },
+    {
+     "color": "#ef6c2e",
+     "color2": "#fff4e6"
+    },
+    {
+     "color": "#f4ece8",
+     "color2": "#ffb8c6"
+    },
+    {
+     "color": "#9a6238",
+     "color2": "#e8c49a"
+    },
+    {
+     "color": "#f7f7f5",
+     "color2": "#2c2b33"
+    },
+    {
+     "color": "#6cc44a",
+     "color2": "#e4f7b8"
+    },
+    {
+     "color": "#2e3550",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#4fb3ff",
+     "color2": "#fff2c2"
+    },
+    {
+     "color": "#4a7fd0",
+     "color2": "#dcefff"
+    },
+    {
+     "color": "#59b85a",
+     "color2": "#f3e27a"
+    },
+    {
+     "color": "#e2629a",
+     "color2": "#ffd0e2"
+    },
+    {
+     "color": "#4bbf8a",
+     "color2": "#ffe08a"
+    },
+    {
+     "color": "#5a4374",
+     "color2": "#c9a8e8"
+    },
+    {
+     "color": "#f4f6ff",
+     "color2": "#a9b8ff"
+    },
+    {
+     "color": "#ffa9b8",
+     "color2": "#ff7d95"
+    },
+    {
+     "color": "#a9a5b5",
+     "color2": "#ffc2cf"
+    },
+    {
+     "color": "#8a6646",
+     "color2": "#f1ddb6"
+    },
+    {
+     "color": "#ff9a2e",
+     "color2": "#fff0c4"
+    },
+    {
+     "color": "#e8b06a",
+     "color2": "#fff3e0"
+    },
+    {
+     "color": "#fbf6ee",
+     "color2": "#5a4a48"
+    },
+    {
+     "color": "#ffd93d",
+     "color2": "#ff8a1f"
+    },
+    {
+     "color": "#4f9a56",
+     "color2": "#c9a25a"
+    }
+   ]
+  },
+  {
+   "id": "emotion",
+   "label": "Emotion",
+   "type": "choice",
+   "options": [
+    "Happy",
+    "Laughing",
+    "Sad",
+    "Crying",
+    "Angry",
+    "Surprised",
+    "Shy",
+    "Sleepy",
+    "In love",
+    "Dizzy",
+    "Smug",
+    "Scared",
+    "Wink",
+    "Cat smile",
+    "Deadpan",
+    "Starry eyes",
+    "Tongue out",
+    "Determined",
+    "Nervous",
+    "Knocked out"
+   ],
+   "default": 0
+  },
+  {
+   "id": "move",
+   "label": "Movement",
+   "type": "choice",
+   "options": [
+    "Gentle bobbing",
+    "Hopping",
+    "Walking across",
+    "Peeking from below",
+    "Still",
+    "Floating about"
+   ],
+   "default": 0
+  },
+  {
+   "id": "count",
+   "label": "How many",
+   "min": 1,
+   "max": 8,
+   "default": 1,
+   "step": 1,
+   "type": "int"
+  },
+  {
+   "id": "center_x",
+   "label": "Position X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Position Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.62,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.03,
+   "max": 0.6,
+   "default": 0.17,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#f2a04a"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#fff1dc"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Position"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Size"
+  }
+ ]
+}

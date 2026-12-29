@@ -1,0 +1,136 @@
+{
+ "name": "Window & Shadow Light",
+ "category": "Light/Lamps & Shadows",
+ "icon": "🪟",
+ "order": 104,
+ "toolbar": false,
+ "description": "Sunlight through a window, blinds, leaves, bars or stained glass.",
+ "params": [
+  {
+   "id": "gobo",
+   "label": "Light through",
+   "type": "choice",
+   "options": [
+    "Window frame",
+    "Venetian blinds",
+    "Tree leaves",
+    "Prison bars",
+    "Round stained glass",
+    "Lace curtain",
+    "Water glass"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ffd9a0"
+    },
+    {
+     "color": "#ffcf8a"
+    },
+    {
+     "color": "#fff0b8"
+    },
+    {
+     "color": "#cfe0ff"
+    },
+    {
+     "color": "#ffd27a"
+    },
+    {
+     "color": "#fff4e0"
+    },
+    {
+     "color": "#bfeaff"
+    }
+   ]
+  },
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 0.3,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": -90,
+   "max": 90,
+   "default": -18,
+   "step": 1
+  },
+  {
+   "id": "light",
+   "label": "Light strength",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "shadow",
+   "label": "Shadow darkness",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Softness",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Movement",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Light color",
+   "type": "color",
+   "default": "#ffd9a0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "angle",
+   "param": "angle",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Angle"
+  }
+ ]
+}

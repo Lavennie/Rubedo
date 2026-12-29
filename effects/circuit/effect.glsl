@@ -1,6 +1,10 @@
 vec3 combine(vec2 uv, vec3 light, float cover) {
     vec3 c = tex(uv) * (1.0 - p_darken);
     light *= p_opacity; cover = sat(cover) * p_opacity;
+    if (p_blend == 4) return c * sat(vec3(1.0 - cover) + light);                                   // tint
+    if (p_blend == 5) return mix(c, overlay(c, sat(light / max(cover, 0.05))), cover);
+    if (p_blend == 6) return abs(c - sat(light));
+    if (p_blend == 7) return c + light * smoothstep(0.3, 0.75, luma(tex(uv)));
     if (p_blend == 0) return screen(c, light);
     if (p_blend == 1) return c + light;
     if (p_blend == 2) return c * (1.0 - cover) + light;

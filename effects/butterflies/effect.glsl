@@ -1,5 +1,6 @@
 vec3 effect(vec2 uv) {
-    int kind = 16;
+    int ks[7] = int[](16, 60, 61, 62, 63, 64, 65);
+    int kind = ks[p_kind];
     vec2 move = rot(radians(p_angle)) * vec2(0.09, 0.03) * t_speed;
     vec4 s = swarm(uv, float(p_count), p_size, move, p_sway, kind, p_color, p_color2, p_rainbow, 0.0, 3.0, u_time + t_speed);
     s *= p_opacity * energy(uv, 1.0);

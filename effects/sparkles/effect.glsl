@@ -1,6 +1,6 @@
 vec3 effect(vec2 uv) {
     vec3 c = tex(uv); if (p_count == 0) return c;
-    int kinds[6] = int[](13, 2, 1, 3, 4, 15);
+    int kinds[15] = int[](13, 2, 1, 3, 4, 15, 34, 35, 30, 36, 43, 41, 42, 46, 44);
     float cell = sqrt(aspect() / float(p_count)), s = p_size * u_scale / u_res.y;
     vec2 q = uv * vec2(aspect(), 1.0) / cell, n = floor(q); vec3 light = vec3(0.0);
     int R = int(clamp(ceil(s * 1.6 / cell), 1.0, 3.0));

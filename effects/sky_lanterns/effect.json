@@ -1,0 +1,83 @@
+{
+ "name": "Sky Lanterns",
+ "category": "Light/Heavenly",
+ "icon": "🏮",
+ "order": 114,
+ "toolbar": false,
+ "description": "Paper lanterns floating up into the evening.",
+ "params": [
+  {
+   "id": "count",
+   "label": "Lanterns",
+   "type": "int",
+   "min": 0,
+   "max": 80,
+   "default": 22,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Rise speed",
+   "min": -1,
+   "max": 1,
+   "default": 0.14,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "sway",
+   "label": "Sway",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "night",
+   "label": "Evening sky",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "glow_amount",
+   "label": "Glow",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Paper color",
+   "type": "color",
+   "default": "#ff8a2a"
+  },
+  {
+   "id": "color2",
+   "label": "Flame color",
+   "type": "color",
+   "default": "#ffe08a"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

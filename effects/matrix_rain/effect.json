@@ -1,6 +1,6 @@
 {
  "name": "Code Rain",
- "category": "Shapes & Grids",
+ "category": "Backgrounds & Generators/Math",
  "icon": "💻",
  "order": 18,
  "toolbar": false,
@@ -60,7 +60,11 @@
     "Screen",
     "Add",
     "Over",
-    "Behind bright areas"
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
    ],
    "default": 0
   },

@@ -1,0 +1,85 @@
+{
+ "name": "Sound Border",
+ "category": "Sound Reactive/Picture & Lights",
+ "icon": "🖼️",
+ "order": 5,
+ "audio": true,
+ "description": "A frame around the picture that reacts to the music. Uses the sound of your project (a demo beat when there is none).",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Bars on the edges",
+    "Glowing frame",
+    "Wavy frame",
+    "Corner pulses",
+    "Running lights",
+    "Dripping colors"
+   ],
+   "default": 0
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 0.01,
+   "max": 0.3,
+   "default": 0.09,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#35ffd0"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#ff3df0"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": []
+}

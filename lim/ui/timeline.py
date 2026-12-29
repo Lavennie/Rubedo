@@ -164,7 +164,7 @@ class TimeView(QWidget):
         if e.button() == Qt.MiddleButton:
             self._pan = (pos.x(), self.doc.view()[0])
             return True
-        if e.button() != Qt.LeftButton or not self.doc.effect or pos.x() < self.left - 6:
+        if e.button() != Qt.LeftButton or pos.x() < self.left - 6:
             return False
         in_ruler = pos.y() < self.ruler
         if in_ruler and (pos.y() >= self.ruler - MARK_STRIP or e.modifiers() & Qt.ShiftModifier):
@@ -282,11 +282,6 @@ class DopeSheet(TimeView):
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), themes.c("timeline"))
         themes.paint_background(p, self.rect(), "timeline")
-        if not doc.effect:
-            p.setPen(themes.c("muted"))
-            p.drawText(self.rect(), Qt.AlignCenter, "Select an effect to see its timeline"
-                       if self.doc.fixed_rows else "Select a clip to animate it")
-            return
         left, ruler, row_h = self.left, self.ruler, self.row_h
         dur = doc.project.duration
         start, length = doc.view()
@@ -367,7 +362,11 @@ class DopeSheet(TimeView):
         doc, pos = self.doc, e.position()
         if self.common_press(e):
             return
-        if e.button() != Qt.LeftButton or not doc.effect:
+        if e.button() != Qt.LeftButton:
+            return
+        if not doc.effect:                      # nothing selected: the timeline still moves
+            if e.position().x() >= self.left - 6:
+                self.start_scrub(e.position().x())
             return
         toggle = bool(e.modifiers() & Qt.ControlModifier)
         shift = bool(e.modifiers() & Qt.ShiftModifier)
@@ -414,7 +413,7 @@ class DopeSheet(TimeView):
                 cursor = Qt.PointingHandCursor
             elif rid and pos.x() >= self.left - 6 and self.range_near(pos, rid)[1] in ("start", "end"):
                 cursor = Qt.SizeHorCursor
-            elif doc.effect and self.ruler - MARK_STRIP <= pos.y() < self.ruler and pos.x() >= self.left:
+            elif self.ruler - MARK_STRIP <= pos.y() < self.ruler and pos.x() >= self.left:
                 cursor = Qt.IBeamCursor
             self.set_hover(item, cursor)
             return

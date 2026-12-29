@@ -1,0 +1,122 @@
+{
+ "name": "Lamp & Candle Light",
+ "category": "Light/Lamps & Shadows",
+ "icon": "🕯️",
+ "order": 106,
+ "toolbar": false,
+ "description": "A candle, fireplace, lantern or flashlight in the dark.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Light reaches",
+   "min": 0.05,
+   "max": 1.6,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "source",
+   "label": "Source",
+   "type": "choice",
+   "options": [
+    "Candle",
+    "Fireplace",
+    "Lantern",
+    "Flashlight",
+    "Screen glow",
+    "Lightning storm"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ffac4a"
+    },
+    {
+     "color": "#ff7a2a"
+    },
+    {
+     "color": "#ffd27a"
+    },
+    {
+     "color": "#f4f7ff"
+    },
+    {
+     "color": "#7ab8ff"
+    },
+    {
+     "color": "#cfdcff"
+    }
+   ]
+  },
+  {
+   "id": "dark",
+   "label": "Darkness around",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Brightness",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "flame",
+   "label": "Show the flame",
+   "type": "bool",
+   "default": 0
+  },
+  {
+   "id": "color",
+   "label": "Light color",
+   "type": "color",
+   "default": "#ffac4a"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

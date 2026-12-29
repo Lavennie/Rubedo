@@ -1,0 +1,88 @@
+{
+ "name": "LED Wall",
+ "category": "Art Styles/Retro & Screens",
+ "icon": "💡",
+ "order": 111,
+ "toolbar": false,
+ "description": "The picture on a wall of little lights.",
+ "params": [
+  {
+   "id": "across",
+   "label": "Lights across",
+   "type": "int",
+   "min": 24,
+   "max": 240,
+   "default": 90,
+   "step": 1
+  },
+  {
+   "id": "shape",
+   "label": "Light shape",
+   "type": "choice",
+   "options": [
+    "Round",
+    "Square",
+    "RGB stripes",
+    "Diamond"
+   ],
+   "default": 0
+  },
+  {
+   "id": "gap",
+   "label": "Gap",
+   "min": 0,
+   "max": 0.8,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "glow_amount",
+   "label": "Glow",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "boost",
+   "label": "Brightness",
+   "min": 0.5,
+   "max": 3,
+   "default": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "wave",
+   "label": "Color wave",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "dead",
+   "label": "Broken lights",
+   "min": 0,
+   "max": 1,
+   "default": 0.03,
+   "step": 0.01
+  },
+  {
+   "id": "refresh",
+   "label": "Refresh flicker",
+   "min": 0,
+   "max": 1,
+   "default": 0.15,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  }
+ ]
+}

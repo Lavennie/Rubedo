@@ -1,6 +1,6 @@
 {
  "name": "Gaussian Blur",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Blur",
  "icon": "💧",
  "order": 40,
  "toolbar": true,

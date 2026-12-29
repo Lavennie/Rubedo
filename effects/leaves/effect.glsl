@@ -1,6 +1,6 @@
 vec3 effect(vec2 uv) {
     int kinds[3] = int[](17,10,-1);
-    int kind = kinds[p_type] < 0 ? -1 : kinds[p_type];
+    int kind = p_type == 3 ? 43 : p_type == 4 ? 12 : p_type == 5 ? 18 : kinds[p_type] < 0 ? -1 : kinds[p_type];
     vec2 move = rot(radians(p_angle)) * vec2(0.08, 0.16) * t_speed;
     vec4 s;
     if (kind >= 0) s = swarm(uv, float(p_count), p_size, move, p_sway, kind, p_color, p_color2, p_rainbow, 0.9, 3.0, u_time + t_speed);

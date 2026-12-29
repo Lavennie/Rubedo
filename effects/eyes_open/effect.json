@@ -1,0 +1,60 @@
+{
+ "name": "Eyes Open / Close",
+ "category": "Motion & Film/Movie Moments",
+ "icon": "👁️",
+ "order": 112,
+ "toolbar": false,
+ "description": "Seen through someone's eyes: waking up, falling asleep or dazed.",
+ "params": [
+  {
+   "id": "motion",
+   "label": "Motion",
+   "type": "choice",
+   "options": [
+    "Wake up",
+    "Fall asleep",
+    "Slow blinks",
+    "Dazed, double vision"
+   ],
+   "default": 0
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.3,
+   "max": 8,
+   "default": 2.5,
+   "step": 0.01
+  },
+  {
+   "id": "blur",
+   "label": "Blurry sight",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "lids",
+   "label": "Eyelid darkness",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Eyelid color",
+   "type": "color",
+   "default": "#080204"
+  }
+ ]
+}

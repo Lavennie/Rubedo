@@ -81,7 +81,7 @@ class Model(unittest.TestCase):
         self.assertAlmostEqual(int(self.frame(0.5)[0, 0, 0]), 100, delta=3)
         b = self.add(image_clip(20), start=2.0)
         found, errors = transitions.discover()
-        self.assertEqual((len(found), errors), (18, []))
+        self.assertEqual((len(found), errors), (19, []))
         for tid in found:
             b.transition, b.transition_len = tid, 1.0
             for t in (2.0, 2.25, 2.5, 2.75, 2.999):

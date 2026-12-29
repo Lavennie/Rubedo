@@ -1,0 +1,113 @@
+{
+ "name": "Ring of Fire",
+ "category": "Elements/Fire",
+ "icon": "⭕",
+ "order": 108,
+ "toolbar": false,
+ "description": "A burning ring, upright or lying on the ground.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.05,
+   "max": 1.0,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "tilt",
+   "label": "Lay flat",
+   "min": 0,
+   "max": 0.9,
+   "default": 0.0,
+   "step": 0.01
+  },
+  {
+   "id": "height",
+   "label": "Flame height",
+   "min": 0.2,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "draw",
+   "label": "Ignites over (s, 0: at once)",
+   "min": 0,
+   "max": 6,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "sparks",
+   "label": "Sparks",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "middle",
+   "label": "Glow in the middle",
+   "min": 0,
+   "max": 1,
+   "default": 0.2,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Flame color",
+   "type": "color",
+   "default": "#ff6a0a"
+  },
+  {
+   "id": "color2",
+   "label": "Core color",
+   "type": "color",
+   "default": "#ffe890"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

@@ -140,7 +140,17 @@ class CurveEditor(TimeView):
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), themes.c("curves"))
         themes.paint_background(p, self.rect(), "curves")
-        if not doc.param:
+        if not doc.param:           # still a time axis with the playhead
+            p.setPen(themes.c("grid"))
+            start, length = doc.view()
+            step = next((s for s in (0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 600)
+                         if s / length * self.span() >= 55), 600)
+            for i in range(int(start / step), int((start + length) / step) + 1):
+                if self.visible(i * step, 0):
+                    x = self.x_of(i * step)
+                    p.drawLine(QPointF(x, 0), QPointF(x, self.height()))
+            self.draw_mark(p)
+            self.draw_playhead(p)
             if doc.effect:
                 p.setPen(themes.c("muted"))
                 p.drawText(self.rect(), Qt.AlignCenter, "Click a property name to see its curve")

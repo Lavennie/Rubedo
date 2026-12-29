@@ -1,0 +1,141 @@
+{
+ "name": "Time of Day",
+ "category": "Elements/Sky & Seasons",
+ "icon": "🌗",
+ "order": 101,
+ "toolbar": false,
+ "description": "Relights the picture for sunrise, sunset, blue hour or night.",
+ "params": [
+  {
+   "id": "time",
+   "label": "Time",
+   "type": "choice",
+   "options": [
+    "Sunrise",
+    "Golden hour",
+    "Sunset",
+    "Blue hour",
+    "Moonlit night",
+    "Pitch dark",
+    "Overcast day",
+    "Blood moon night"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff9a6a",
+     "color2": "#5a63b8"
+    },
+    {
+     "color": "#ffb347",
+     "color2": "#6a5a9a"
+    },
+    {
+     "color": "#ff5e3a",
+     "color2": "#3d2a78"
+    },
+    {
+     "color": "#5a7ae0",
+     "color2": "#16235c"
+    },
+    {
+     "color": "#5d7ec8",
+     "color2": "#050b24"
+    },
+    {
+     "color": "#1a2348",
+     "color2": "#010208"
+    },
+    {
+     "color": "#c8ccd2",
+     "color2": "#6c7380"
+    },
+    {
+     "color": "#a8382a",
+     "color2": "#1c0608"
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "horizon",
+   "label": "Horizon",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "stars",
+   "label": "Stars",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "moon",
+   "label": "Moon or sun",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "sun_x",
+   "label": "Sun / moon X",
+   "min": 0,
+   "max": 1,
+   "default": 0.78,
+   "step": 0.01
+  },
+  {
+   "id": "sun_y",
+   "label": "Sun / moon Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "lights",
+   "label": "Keep lights on",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Light color",
+   "type": "color",
+   "default": "#ff9a6a"
+  },
+  {
+   "id": "color2",
+   "label": "Shadow color",
+   "type": "color",
+   "default": "#5a63b8"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "sun_x",
+   "y": "sun_y",
+   "label": "Sun / moon"
+  },
+  {
+   "type": "level",
+   "param": "horizon",
+   "label": "Horizon"
+  }
+ ]
+}

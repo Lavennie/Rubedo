@@ -1,0 +1,71 @@
+{
+ "name": "Paper Cut-out Layers",
+ "category": "Art Styles/Crafts & Materials",
+ "icon": "📄",
+ "order": 106,
+ "toolbar": false,
+ "description": "Stacked cut paper with soft shadows.",
+ "params": [
+  {
+   "id": "layers",
+   "label": "Layers",
+   "type": "int",
+   "min": 2,
+   "max": 9,
+   "default": 5,
+   "step": 1
+  },
+  {
+   "id": "depth",
+   "label": "Shadow depth",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "smooth_",
+   "label": "Simplify shapes",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "grain",
+   "label": "Paper grain",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "original",
+   "label": "Picture's own colors",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "float_",
+   "label": "Layers drift",
+   "min": 0,
+   "max": 1,
+   "default": 0.25,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Dark paper",
+   "type": "color",
+   "default": "#23265c"
+  },
+  {
+   "id": "color2",
+   "label": "Light paper",
+   "type": "color",
+   "default": "#ffd9a8"
+  }
+ ]
+}

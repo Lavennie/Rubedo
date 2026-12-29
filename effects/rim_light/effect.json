@@ -1,0 +1,103 @@
+{
+ "name": "Rim Light",
+ "category": "Light/Lamps & Shadows",
+ "icon": "🌅",
+ "order": 112,
+ "toolbar": false,
+ "description": "A colored backlight on the outlines of things.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Light from",
+   "min": -180,
+   "max": 180,
+   "default": -45,
+   "step": 1
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "min": 1,
+   "max": 40,
+   "default": 9,
+   "step": 0.5
+  },
+  {
+   "id": "intensity",
+   "label": "Brightness",
+   "min": 0,
+   "max": 3,
+   "default": 1.4,
+   "step": 0.01
+  },
+  {
+   "id": "sensitivity",
+   "label": "Edges to catch",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "dim",
+   "label": "Dim the rest",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "bounce",
+   "label": "Second light",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "glow_amount",
+   "label": "Soft glow",
+   "min": 0,
+   "max": 2,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Light circles",
+   "min": -2,
+   "max": 2,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Light color",
+   "type": "color",
+   "default": "#ffb04a"
+  },
+  {
+   "id": "color2",
+   "label": "Second light color",
+   "type": "color",
+   "default": "#3a8bff"
+  },
+  {
+   "id": "field",
+   "label": "Energy field",
+   "type": "field"
+  }
+ ],
+ "handles": [
+  {
+   "type": "angle",
+   "param": "angle",
+   "label": "Light from"
+  },
+  {
+   "type": "field",
+   "param": "field"
+  }
+ ]
+}

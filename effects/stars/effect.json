@@ -1,10 +1,28 @@
 {
  "name": "Stars",
- "category": "Particles",
+ "category": "Particles & Objects/Shapes & Creatures",
  "icon": "⭐",
  "order": 89,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Five points",
+    "Sparkle crosses",
+    "Glowing dots",
+    "Diamonds",
+    "Plus signs",
+    "Lightning bolts",
+    "Moons",
+    "Rings",
+    "Snowflakes",
+    "Flowers"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",

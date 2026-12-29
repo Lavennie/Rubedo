@@ -1,6 +1,6 @@
 {
  "name": "Water Flood",
- "category": "Fire Water Wind",
+ "category": "Elements/Water",
  "icon": "🌊",
  "order": 12,
  "toolbar": true,

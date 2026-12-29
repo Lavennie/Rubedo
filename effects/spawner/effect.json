@@ -1,0 +1,214 @@
+{
+ "name": "Spawn & Burst",
+ "category": "Particles & Objects/Spawning from a Point",
+ "icon": "🎇",
+ "order": 1,
+ "description": "Hearts, coins, butterflies, skulls and more that pour out of a spot: burst, fountain, spiral, orbit.",
+ "params": [
+  {
+   "id": "thing",
+   "label": "What comes out",
+   "type": "choice",
+   "options": [
+    "Hearts",
+    "Stars",
+    "Cherry petals",
+    "Gold coins",
+    "Music notes",
+    "Butterflies",
+    "Paw prints",
+    "Skulls",
+    "Little slimes",
+    "Bubbles",
+    "Flowers",
+    "Leaves",
+    "Snowflakes",
+    "Confetti",
+    "Lightning bolts",
+    "Clovers",
+    "Shapes"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff4f87",
+     "color2": "#ffc2d8"
+    },
+    {
+     "color": "#ffd21f",
+     "color2": "#fff6b0"
+    },
+    {
+     "color": "#ffb0c8",
+     "color2": "#ffe4ee"
+    },
+    {
+     "color": "#ffc21a",
+     "color2": "#b8760a"
+    },
+    {
+     "color": "#4bd0ff",
+     "color2": "#b48cff"
+    },
+    {
+     "color": "#ff9a3a",
+     "color2": "#5ac8ff"
+    },
+    {
+     "color": "#3a2a30",
+     "color2": "#c98a9a"
+    },
+    {
+     "color": "#efeadb",
+     "color2": "#3a3040"
+    },
+    {
+     "color": "#5fe07a",
+     "color2": "#4fd6ff"
+    },
+    {
+     "color": "#bfe8ff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff7ab8",
+     "color2": "#ffe066"
+    },
+    {
+     "color": "#d8761c",
+     "color2": "#8a9a2a"
+    },
+    {
+     "color": "#e8f6ff",
+     "color2": "#a8d8ff"
+    },
+    {
+     "color": "#ff4f87",
+     "color2": "#3fd8ff"
+    },
+    {
+     "color": "#ffe93a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#3fbf4a",
+     "color2": "#a8ef6a"
+    },
+    {
+     "color": "#ff5fd2",
+     "color2": "#5fe8ff"
+    }
+   ]
+  },
+  {
+   "id": "motion",
+   "label": "How it moves",
+   "type": "choice",
+   "options": [
+    "Burst outwards",
+    "Fountain",
+    "Spiral outwards",
+    "Rings, one after another",
+    "Circle around",
+    "Gather inwards",
+    "Drift upwards",
+    "Scatter and stay"
+   ],
+   "default": 0
+  },
+  {
+   "id": "count",
+   "label": "How many",
+   "min": 1,
+   "max": 150,
+   "default": 40,
+   "step": 1,
+   "type": "int"
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "min": 8,
+   "max": 200,
+   "default": 42,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 30,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "From X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "From Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Reach",
+   "min": 0.03,
+   "max": 1.5,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff4f87"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#ffc2d8"
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0,
+   "max": 2,
+   "default": 0.4,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "From here"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Reach"
+  }
+ ]
+}

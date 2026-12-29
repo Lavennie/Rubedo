@@ -1,6 +1,6 @@
 {
  "name": "Light Leak",
- "category": "Light",
+ "category": "Light/Glows & Rays",
  "icon": "🌅",
  "order": 53,
  "toolbar": true,

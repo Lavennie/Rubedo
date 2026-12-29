@@ -9,7 +9,7 @@ vec3 effect(vec2 uv) {
     col = mix(col, col * src(q) * 1.45, p_reflect * step(0.34, r));
     float l = radians(p_light), x = a - l;
     float lobe = pow(abs(cos(x)), 6.0);
-    vec3 rainbow = 0.5 + 0.5 * cos(TAU * (r * 2.3 + x * 0.55 + vec3(0.0, 0.33, 0.67)));
+    vec3 rainbow = 0.5 + 0.5 * cos(TAU * (r * 2.3 + vec3(0.0, 0.33, 0.67)) + x * 4.0);     // whole turns: no jump
     col = screen(col, rainbow * lobe * p_rainbow * 0.75 * step(0.36, r));
     col += pow(abs(cos(x)), 60.0) * 0.3;
     col += (noise(vec2(r * 500.0, 1.0)) - 0.5) * 0.06;

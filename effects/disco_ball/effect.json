@@ -1,0 +1,97 @@
+{
+ "name": "Disco Ball",
+ "category": "Light/Stage & Alarms",
+ "icon": "🪩",
+ "order": 103,
+ "toolbar": false,
+ "description": "A mirror ball throwing moving spots of light.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.16,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Ball size",
+   "min": 0.02,
+   "max": 0.4,
+   "default": 0.09,
+   "step": 0.01
+  },
+  {
+   "id": "spots",
+   "label": "Light spots",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Spin",
+   "min": -2,
+   "max": 2,
+   "default": 0.25,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "rainbow",
+   "label": "Colored spots",
+   "min": 0,
+   "max": 1,
+   "default": 0.7,
+   "step": 0.01
+  },
+  {
+   "id": "dark",
+   "label": "Dim the room",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "ball",
+   "label": "Show the ball",
+   "type": "bool",
+   "default": 1
+  },
+  {
+   "id": "color",
+   "label": "Spot color",
+   "type": "color",
+   "default": "#fff2d0"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

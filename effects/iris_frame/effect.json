@@ -1,0 +1,123 @@
+{
+ "name": "Peek Shapes",
+ "category": "Motion & Film/Movie Moments",
+ "icon": "🔍",
+ "order": 108,
+ "toolbar": false,
+ "description": "Look through a circle, heart, keyhole, binoculars or scope; also closes a scene.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0,
+   "max": 2.0,
+   "default": 0.34,
+   "step": 0.01
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Circle",
+    "Heart",
+    "Star",
+    "Keyhole",
+    "Binoculars",
+    "Sniper scope",
+    "Spyglass",
+    "Diamond",
+    "Cat",
+    "Cloud",
+    "Moon",
+    "Eye",
+    "Flower",
+    "Paw"
+   ],
+   "default": 0
+  },
+  {
+   "id": "motion",
+   "label": "Motion",
+   "type": "choice",
+   "options": [
+    "Hold",
+    "Closes in (ending)",
+    "Opens up (beginning)"
+   ],
+   "default": 0
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 20,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.1,
+   "max": 8,
+   "default": 1.2,
+   "step": 0.01
+  },
+  {
+   "id": "soft",
+   "label": "Soft edge",
+   "min": 0,
+   "max": 1,
+   "default": 0.1,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Darkness",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#000000"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

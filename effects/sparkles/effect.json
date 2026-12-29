@@ -1,6 +1,6 @@
 {
  "name": "Twinkles",
- "category": "Particles",
+ "category": "Particles & Objects/Floating",
  "icon": "✨",
  "order": 82,
  "toolbar": true,
@@ -47,7 +47,16 @@
     "Glow dot",
     "Heart",
     "Snowflake",
-    "Diamond ring"
+    "Diamond ring",
+    "Moon",
+    "Lightning",
+    "Diamond",
+    "Flower",
+    "Clover",
+    "Music note",
+    "Paw",
+    "Ring",
+    "Drop"
    ],
    "default": 0
   },

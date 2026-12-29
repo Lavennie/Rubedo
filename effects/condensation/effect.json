@@ -1,6 +1,6 @@
 {
  "name": "Steamy Glass",
- "category": "Bubbles & Drops",
+ "category": "Elements/Water",
  "icon": "♨",
  "order": 13,
  "toolbar": false,
@@ -27,7 +27,7 @@
    "label": "Drips",
    "min": 0,
    "max": 1,
-   "default": 0.3,
+   "default": 0.45,
    "step": 0.01
   },
   {
@@ -35,9 +35,25 @@
    "label": "Drip speed",
    "min": 0,
    "max": 2,
-   "default": 0.2,
+   "default": 0.45,
    "step": 0.01,
    "integrate": true
+  },
+  {
+   "id": "drop_size",
+   "label": "Drop size",
+   "min": 0.4,
+   "max": 3,
+   "default": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "refog",
+   "label": "Fogs over again",
+   "min": 0.02,
+   "max": 2,
+   "default": 0.18,
+   "step": 0.01
   },
   {
    "id": "color",

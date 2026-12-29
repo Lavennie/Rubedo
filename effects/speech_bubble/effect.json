@@ -1,0 +1,122 @@
+{
+ "name": "Speech Bubble",
+ "category": "Manga & Horror/Characters",
+ "icon": "💬",
+ "order": 106,
+ "toolbar": false,
+ "description": "A talking, shouting, thinking or whispering bubble with a tail you aim.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.68,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.26,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.04,
+   "max": 0.7,
+   "default": 0.16,
+   "step": 0.01
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Talking",
+    "Shouting",
+    "Thinking",
+    "Whisper",
+    "Telepathy",
+    "Narration box",
+    "Robot voice",
+    "Lovey heart",
+    "Sleepy cloud",
+    "Comic burst"
+   ],
+   "default": 0
+  },
+  {
+   "id": "wide",
+   "label": "Width",
+   "min": 0.5,
+   "max": 3,
+   "default": 1.6,
+   "step": 0.01
+  },
+  {
+   "id": "tail_x",
+   "label": "Tail points to X",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "tail_y",
+   "label": "Tail points to Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "pop",
+   "label": "Pops in (s, 0: at once)",
+   "min": 0,
+   "max": 2,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "line",
+   "label": "Outline",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Fill color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "edge",
+   "label": "Line color",
+   "type": "color",
+   "default": "#111111"
+  }
+ ],
+ "handles": [
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  },
+  {
+   "type": "point",
+   "x": "tail_x",
+   "y": "tail_y",
+   "label": "Tail tip"
+  }
+ ]
+}

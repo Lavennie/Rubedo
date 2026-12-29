@@ -1,6 +1,6 @@
 {
  "name": "Fire",
- "category": "Fire Water Wind",
+ "category": "Elements/Fire",
  "icon": "🔥",
  "order": 10,
  "toolbar": true,

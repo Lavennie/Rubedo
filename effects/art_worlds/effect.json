@@ -1,0 +1,135 @@
+{
+ "name": "Art Worlds",
+ "category": "Art Styles/Painting",
+ "icon": "🎨",
+ "order": 95,
+ "toolbar": true,
+ "description": "Redraw the picture: anime, pop art, woodblock print, cubism, swirling night sky, embroidery and more.",
+ "params": [
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Anime cel",
+    "Pop art panels",
+    "Japanese woodblock",
+    "Cubist shards",
+    "Starry swirls",
+    "Embroidery",
+    "Golden repair (kintsugi)",
+    "Topographic map",
+    "Spray stencil",
+    "Vaporwave",
+    "Crayon drawing",
+    "Light painting",
+    "Glass blocks",
+    "Little planet"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#201828",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff2a88",
+     "color2": "#ffe21a"
+    },
+    {
+     "color": "#1c2e5a",
+     "color2": "#f0e2c0"
+    },
+    {
+     "color": "#181420",
+     "color2": "#f4ecd8"
+    },
+    {
+     "color": "#1a2a80",
+     "color2": "#ffe27a"
+    },
+    {
+     "color": "#e8d8c0",
+     "color2": "#6a4a30"
+    },
+    {
+     "color": "#ffcc44",
+     "color2": "#1c1a22"
+    },
+    {
+     "color": "#6a4a2a",
+     "color2": "#f2e8d0"
+    },
+    {
+     "color": "#121014",
+     "color2": "#e8262e"
+    },
+    {
+     "color": "#ff5ad0",
+     "color2": "#35e8ff"
+    },
+    {
+     "color": "#2a2430",
+     "color2": "#fbf8ee"
+    },
+    {
+     "color": "#ff3aa0",
+     "color2": "#38c8ff"
+    },
+    {
+     "color": "#cfe8f0",
+     "color2": "#203040"
+    },
+    {
+     "color": "#0a0a1a",
+     "color2": "#6ab0ff"
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Strength",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "size",
+   "label": "Detail size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "lines",
+   "label": "Outlines",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Movement",
+   "min": 0,
+   "max": 3,
+   "default": 0.3,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#201828"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ]
+}

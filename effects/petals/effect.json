@@ -1,10 +1,25 @@
 {
  "name": "Falling Petals",
- "category": "Particles",
+ "category": "Particles & Objects/Falling",
  "icon": "🌺",
  "order": 86,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Petal shape",
+   "type": "choice",
+   "options": [
+    "Soft petals",
+    "Cherry blossoms",
+    "Little roses",
+    "Round petals",
+    "Drops",
+    "Lotus blooms",
+    "Hibiscus"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",

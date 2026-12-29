@@ -1,0 +1,154 @@
+{
+ "name": "Mood Backdrop",
+ "category": "Manga & Horror/Frames & Decoration",
+ "icon": "😱",
+ "order": 103,
+ "toolbar": false,
+ "description": "Manga backgrounds for shock, gloom, rage, eureka, dizziness or dread.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Keep clear",
+   "min": 0,
+   "max": 1.5,
+   "default": 0.32,
+   "step": 0.01
+  },
+  {
+   "id": "mood",
+   "label": "Mood",
+   "type": "choice",
+   "options": [
+    "Shock",
+    "Gloom",
+    "Rage",
+    "Eureka",
+    "Dizzy",
+    "Ominous",
+    "Love",
+    "Embarrassed",
+    "Determined",
+    "Cold dread",
+    "Sparkling hope"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#141018",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#1d2b66",
+     "color2": "#7d8fe0"
+    },
+    {
+     "color": "#c81e14",
+     "color2": "#ffb01f"
+    },
+    {
+     "color": "#ffd21f",
+     "color2": "#fff8d8"
+    },
+    {
+     "color": "#7a35c9",
+     "color2": "#ffd6f4"
+    },
+    {
+     "color": "#0c0710",
+     "color2": "#6b1f8a"
+    },
+    {
+     "color": "#ff5c93",
+     "color2": "#ffd6e6"
+    },
+    {
+     "color": "#ff8a8a",
+     "color2": "#e0304a"
+    },
+    {
+     "color": "#14386e",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#0e2a4a",
+     "color2": "#bfeaff"
+    },
+    {
+     "color": "#8fd8ff",
+     "color2": "#fff6c8"
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "soft",
+   "label": "Soft edge",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#141018"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

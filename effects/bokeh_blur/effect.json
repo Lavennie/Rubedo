@@ -1,6 +1,6 @@
 {
  "name": "Lens Bokeh",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Blur",
  "icon": "📷",
  "order": 46,
  "toolbar": false,
@@ -29,7 +29,16 @@
     "Round",
     "Hexagon",
     "Heart",
-    "Star"
+    "Star",
+    "Moon",
+    "Lightning",
+    "Diamond",
+    "Flower",
+    "Clover",
+    "Music note",
+    "Paw",
+    "Ring",
+    "Drop"
    ],
    "default": 0
   }

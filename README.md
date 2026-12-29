@@ -8,6 +8,7 @@ Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3
 ten years; update the driver if the preview says it cannot draw).
 
 - **Windows:** double-click `run.bat`. The first start installs the libraries (needs internet).
+  The console window closes once the app is started. Messages and errors go to `userdata/log.txt`.
 - **Manually:** `python -m pip install -r requirements.txt`, then `python main.py`
 
 The app itself does not connect to the internet.
@@ -71,11 +72,36 @@ vec4 transition(vec2 uv) { return mix(from_(uv), to_(uv), u_progress); }
 Effects apply to the whole edited video.
 
 1. Open an image, video or project (Ctrl+O, or drop it on the preview).
-2. Add effects from the favorite buttons, the **Effects** menu, **All effects**, or right-click the
-   effect list. They apply top to bottom. Drag to reorder, F2 to rename.
+2. Add effects with **Find effect** (Ctrl+F), the favorite buttons, the **Effects** menu, **All effects**,
+   or right-click the effect list. The menus are sorted into groups and subgroups. Find effect searches names, categories, descriptions and the
+   styles inside an effect (try "glass", "rose", "explosion"). Effects apply top to bottom. Drag to
+   reorder, drop one **onto** another to apply it to that effect, F2 to rename. Effects that play over time (explosions, reveals) need playback: press Space.
 3. Change properties on the right: slider, number box, or **drag the name** left/right
    (Shift: fine, Ctrl: fast). Press the diamond to add a keyframe.
+   The mouse wheel scrolls the panel; it changes a value only over a number box, never over a slider.
 4. Export with Ctrl+E (MP4, WebM, MOV, AVI, GIF, PNG sequence).
+
+### Effects on effects
+Normally an effect works on the whole picture. It can instead work on what other effects drew:
+- **Simple:** drag it onto another effect in the list. It is shown indented under it, moves,
+  copies and is removed together with it. Right-click, "Apply to the whole picture" takes it out.
+- **Several:** tick any effects under **Applies to** in the panel on the right. This is a list, not a
+  group, so one effect can be used on many, and chains can be as long as you like.
+
+"Change what it added" changes only what those effects drew. "Only inside its shape" and "Everywhere
+except it" use their outline as an area instead.
+
+### Sound reactive effects
+**Sound Reactive** holds visualizers and effects driven by the sound of the project (add music in the
+Video editing tab). Without sound they follow a built-in demo beat, so you can try them. Every other
+effect also has **Follows sound**: its strength then moves with the loudness, bass, middle or high
+tones, or the beat. Custom effects add `"audio": true` to `effect.json` and can use `u_level`,
+`u_bass`, `u_mid`, `u_treble`, `u_beat`, `heard_spec(x)`, `heard_wave(x)` and `heard_past(x, age)`.
+
+### Characters and decorations
+**Characters** has chibi faces with changeable emotions, animals, slimes, monsters, shapes with faces,
+accessories (glasses, hats, ears...) and silly happenings. Drag the point to place them; most can be
+keyframed to move or change expression. **Manga & Horror** has borders and emotion symbols.
 
 ### Handles, energy fields and liquify
 Many effects put handles on the picture: centres, radius circles, direction and twist arrows, the
@@ -162,9 +188,11 @@ Create `effects/my_effect/` with two files, then press F5 in the app.
   ]
 }
 ```
-- `category`: submenu in the Effects menu (a new name makes a new group). `icon`: emoji or image file.
+- `category`: submenu in the Effects menu (a new name makes a new group, `"Group/Sub"` nests). `icon`: emoji or image file.
 - Parameter `type`: `float` (default), `int`, `bool`, `choice` (with `options`), `color`, `field`, `warp`.
   `"integrate": true` also gives the shader `t_<id>`, the running total, for speeds.
+- A `choice` parameter can have `"sets"`, one `{"param_id": value}` per option, applied when that
+  option is picked (for example, default colours for each kind of flower).
 - Every effect also gets `strength`, a mask, timing and looping automatically.
 
 `effect.glsl`
@@ -187,6 +215,7 @@ Any numeric property can get a handle by naming it in `handles`:
 | `radius` | `param`, `center`, `unit` | a circle |
 | `distance` | `param`, `center`, `unit` | a dashed circle |
 | `angle` | `param`, `center`, `zero` | a direction or twist, degrees clockwise |
+| `level` | `param` | a horizontal line, such as a horizon or water level |
 | `line` | `start: [x, y]`, `end: [x, y]` | a line with two ends |
 | `field` | `param` | an energy field |
 | `warp` | `param` | liquify strokes |

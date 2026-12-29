@@ -1,6 +1,6 @@
 {
  "name": "Clouds",
- "category": "Weather",
+ "category": "Elements/Weather",
  "icon": "☁",
  "order": 85,
  "toolbar": false,

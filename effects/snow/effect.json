@@ -1,6 +1,6 @@
 {
  "name": "Snow",
- "category": "Weather",
+ "category": "Elements/Weather",
  "icon": "❄",
  "order": 80,
  "toolbar": true,

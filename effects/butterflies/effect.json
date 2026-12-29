@@ -1,10 +1,25 @@
 {
  "name": "Butterflies",
- "category": "Particles",
+ "category": "Particles & Objects/Shapes & Creatures",
  "icon": "🦋",
  "order": 92,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Creatures",
+   "type": "choice",
+   "options": [
+    "Butterflies",
+    "Bats",
+    "Birds",
+    "Dragonflies",
+    "Bees",
+    "Fairies",
+    "Moths"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",

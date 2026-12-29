@@ -1,0 +1,159 @@
+{
+ "name": "Spreading from a Point",
+ "category": "Magic & Fantasy/Transformations",
+ "icon": "🌊",
+ "order": 5,
+ "description": "Something grows outwards from a spot: color returns, ink, crystals, flowers, shadow, a new drawing.",
+ "params": [
+  {
+   "id": "kind",
+   "label": "What spreads",
+   "type": "choice",
+   "options": [
+    "Color comes back",
+    "Ink blot",
+    "Crystals",
+    "Ice",
+    "Flower carpet",
+    "Shadow",
+    "Electric web",
+    "Pixels",
+    "Pencil drawing",
+    "Light wave",
+    "Night falls",
+    "Gold veins",
+    "Rainbow"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ffffff"
+    },
+    {
+     "color": "#10101c"
+    },
+    {
+     "color": "#9a7bff"
+    },
+    {
+     "color": "#bfe8ff"
+    },
+    {
+     "color": "#ff7ab8"
+    },
+    {
+     "color": "#0a0612"
+    },
+    {
+     "color": "#5fd8ff"
+    },
+    {
+     "color": "#35ffb0"
+    },
+    {
+     "color": "#2a2a33"
+    },
+    {
+     "color": "#fff2b0"
+    },
+    {
+     "color": "#1a2a6a"
+    },
+    {
+     "color": "#ffc83a"
+    },
+    {
+     "color": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 30,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Takes (s)",
+   "min": 0.3,
+   "max": 30,
+   "default": 4,
+   "step": 0.01
+  },
+  {
+   "id": "repeat",
+   "label": "Goes back again",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 1,
+   "type": "int"
+  },
+  {
+   "id": "ragged",
+   "label": "Ragged edge",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "edge",
+   "label": "Edge glow",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "From X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "From Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Reach",
+   "min": 0.03,
+   "max": 1.5,
+   "default": 1.3,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "From here"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ],
+   "label": "Reach"
+  }
+ ]
+}

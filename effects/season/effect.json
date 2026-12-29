@@ -1,0 +1,97 @@
+{
+ "name": "Change Season",
+ "category": "Elements/Sky & Seasons",
+ "icon": "🍂",
+ "order": 102,
+ "toolbar": false,
+ "description": "Turns green plants autumn, snowy, blooming, dry or alien.",
+ "params": [
+  {
+   "id": "season",
+   "label": "Season",
+   "type": "choice",
+   "options": [
+    "Autumn",
+    "Winter",
+    "Spring",
+    "Dry summer",
+    "Alien world"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#e8741c",
+     "color2": "#c0281e"
+    },
+    {
+     "color": "#eef4ff",
+     "color2": "#b9cde8"
+    },
+    {
+     "color": "#8fd94a",
+     "color2": "#ffb8d8"
+    },
+    {
+     "color": "#c9a44a",
+     "color2": "#8a6a2a"
+    },
+    {
+     "color": "#a63cf0",
+     "color2": "#18d6c0"
+    }
+   ]
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "range",
+   "label": "How much counts as plants",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "patches",
+   "label": "Patchiness",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "fall",
+   "label": "Falling bits",
+   "min": 0,
+   "max": 2,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "air",
+   "label": "Air color",
+   "min": 0,
+   "max": 1,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Plant color",
+   "type": "color",
+   "default": "#e8741c"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#c0281e"
+  }
+ ]
+}

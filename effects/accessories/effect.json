@@ -1,0 +1,212 @@
+{
+ "name": "Funny Accessories",
+ "category": "Characters/Faces & People",
+ "icon": "🕶",
+ "order": 30,
+ "toolbar": true,
+ "description": "Put glasses, hats, ears, a mustache and more on anyone. Drag the point; it can drop in from above.",
+ "params": [
+  {
+   "id": "item",
+   "label": "Accessory",
+   "type": "choice",
+   "options": [
+    "Sunglasses",
+    "Pixel \"deal with it\" glasses",
+    "Round glasses",
+    "Googly eyes",
+    "Crown",
+    "Party hat",
+    "Santa hat",
+    "Witch hat",
+    "Top hat",
+    "Cat ears",
+    "Bunny ears",
+    "Devil horns",
+    "Halo",
+    "Ribbon bow",
+    "Bow tie",
+    "Mustache",
+    "Headphones",
+    "Blush & sparkle cheeks",
+    "Clown nose",
+    "Flower crown"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#15121c",
+     "color2": "#8fd8ff"
+    },
+    {
+     "color": "#0a0a0c",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#4a3020",
+     "color2": "#cfeaff"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#101014"
+    },
+    {
+     "color": "#ffcc2a",
+     "color2": "#e8264a"
+    },
+    {
+     "color": "#4a8cff",
+     "color2": "#ffe04a"
+    },
+    {
+     "color": "#d8202c",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#2a1c44",
+     "color2": "#ffb030"
+    },
+    {
+     "color": "#17141c",
+     "color2": "#c8202c"
+    },
+    {
+     "color": "#2a2430",
+     "color2": "#ff9ab8"
+    },
+    {
+     "color": "#f4f0f4",
+     "color2": "#ffa0bc"
+    },
+    {
+     "color": "#d8182a",
+     "color2": "#ff6a4a"
+    },
+    {
+     "color": "#ffe25a",
+     "color2": "#fffbe0"
+    },
+    {
+     "color": "#ff4a86",
+     "color2": "#ffd0e0"
+    },
+    {
+     "color": "#c8182c",
+     "color2": "#ff8a9a"
+    },
+    {
+     "color": "#3a241a",
+     "color2": "#6a4430"
+    },
+    {
+     "color": "#e8364a",
+     "color2": "#2a2630"
+    },
+    {
+     "color": "#ff6a8a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#e8202a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#ff86b0",
+     "color2": "#4a9a44"
+    }
+   ]
+  },
+  {
+   "id": "center_x",
+   "label": "Position X",
+   "min": -0.2,
+   "max": 1.2,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Position Y",
+   "min": -0.2,
+   "max": 1.2,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.03,
+   "max": 0.8,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Tilt",
+   "min": -180,
+   "max": 180,
+   "default": 0,
+   "step": 0.1
+  },
+  {
+   "id": "start",
+   "label": "Appears at (s)",
+   "min": 0,
+   "max": 30,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "drop",
+   "label": "Drops in over (s, 0: just there)",
+   "min": 0,
+   "max": 5,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "bob",
+   "label": "Bobbing",
+   "min": 0,
+   "max": 1,
+   "default": 0.15,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Movement speed",
+   "min": 0,
+   "max": 3,
+   "default": 0.5,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#15121c"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#8fd8ff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Spot"
+  },
+  {
+   "type": "radius",
+   "x": "center_x",
+   "y": "center_y",
+   "param": "radius",
+   "label": "Size"
+  }
+ ]
+}

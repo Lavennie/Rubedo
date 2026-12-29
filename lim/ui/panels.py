@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, Q
 
 from .. import themes
 from ..curves import add_range, set_range
+from ..model import APPLY_HOW, reaches
 from . import keyops
 from .color_picker import ColorButton
 from .document import MASK
@@ -45,8 +46,8 @@ class Body(QWidget):
 
 
 class WheelGuard(QObject):
-    """After scrolling the panel, fields that slide under the resting mouse ignore the wheel
-    until the mouse has moved."""
+    """The wheel scrolls the panel everywhere except over a number box. After scrolling, boxes
+    that slide under the resting mouse ignore the wheel until the mouse has moved."""
 
     def __init__(self, panel):
         super().__init__(panel)
@@ -71,7 +72,8 @@ class WheelGuard(QObject):
             if isinstance(widget, QScrollBar):
                 break
             if isinstance(widget, (QAbstractSpinBox, QAbstractSlider, QComboBox)):
-                if self.anchor is None:
+                # sliders and drop-down lists never take the wheel
+                if isinstance(widget, QAbstractSpinBox) and self.anchor is None:
                     return False                  # deliberate: let the field have it
                 QApplication.sendEvent(self.panel.verticalScrollBar(), event)
                 return True
@@ -240,8 +242,18 @@ class ParamRow:
         else:
             for layer, param in self.targets():
                 self.doc.set_value(layer, param, value)
+                self.apply_set(layer, param, value)
         self.doc.changed.emit()
         self.doc.commit(("value", tuple(self.doc.selected), self.param.id))
+
+    def apply_set(self, layer, param, value):
+        """Some choices bring other settings with them (a kind of flower and its colours)."""
+        index = int(value)
+        if not 0 <= index < len(param.sets):
+            return
+        effect = self.doc.effects[layer.effect_id]
+        for pid, other in param.sets[index].items():
+            self.doc.set_value(layer, effect.param(pid), other)
 
     def drag_start(self):
         doc = self.doc
@@ -308,6 +320,55 @@ class ParamRow:
         self.key.setText("◆" if all(keys) else "◇")
         animated = any(l.track(p).animated for l, p in targets)
         self.key.setStyleSheet(f"color: {themes.c('keyframe').name()};" if animated else "")
+
+
+class TargetEditor(Group):
+    """What the selected effects are applied to: the picture, or some of the other effects."""
+
+    def __init__(self, doc):
+        super().__init__("Applies to", "targets")
+        layout = QVBoxLayout(self)
+        layers, chosen = doc.project.layers, doc.layers
+        allowed = [l for l in layers if l not in chosen
+                   and not any(reaches(layers, l, mine) for mine in chosen)]
+        self.picture = QCheckBox("The whole picture")
+        self.picture.setChecked(not any(l.targets for l in chosen))
+        self.picture.clicked.connect(lambda _=False: self.choose(doc, None))
+        layout.addWidget(self.picture)
+        self.boxes = []
+        for other in allowed:
+            box = QCheckBox(other.name)
+            box.setChecked(all(other.uid in l.targets for l in chosen))
+            box.clicked.connect(lambda on, uid=other.uid: self.choose(doc, uid, on))
+            layout.addWidget(box)
+            self.boxes.append(box)
+        self.how = QComboBox()
+        self.how.addItems(APPLY_HOW)
+        self.how.setCurrentIndex(chosen[0].how)
+        self.how.setEnabled(any(l.targets for l in chosen))
+        self.how.setToolTip("Change what it added: moves, recolors or blurs only what that effect drew.\n"
+                            "Only inside its shape: this effect shows where that one is.\n"
+                            "Everywhere except it: the other way round.")
+        self.how.activated.connect(lambda i: self.set_how(doc, i))
+        layout.addWidget(self.how)
+
+    @staticmethod
+    def choose(doc, uid, on=True):
+        for layer in doc.layers:
+            if uid is None:
+                layer.targets = []
+            elif on and uid not in layer.targets:
+                layer.targets = layer.targets + [uid]
+            elif not on:
+                layer.targets = [u for u in layer.targets if u != uid]
+        QTimer.singleShot(0, lambda: (doc.commit(), doc.structure.emit(), doc.changed.emit()))
+
+    @staticmethod
+    def set_how(doc, value):
+        for layer in doc.layers:
+            layer.how = value
+        doc.commit()
+        doc.changed.emit()
 
 
 class RangeEditor(Group):
@@ -412,7 +473,7 @@ class PropertyPanel(QScrollArea):
         super().__init__()
         self.doc, self.canvas = doc, canvas
         self.rows, self.editors, self.video = [], [], None
-        self.paint = None
+        self.paint = self.targets = None
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.guard = WheelGuard(self)
@@ -437,6 +498,9 @@ class PropertyPanel(QScrollArea):
                 note.setWordWrap(True)
                 box.addWidget(note)
             if doc.common_params():
+                if len(doc.project.layers) > 1:          # near the top, where it is seen
+                    self.targets = TargetEditor(doc)
+                    box.addWidget(self.targets)
                 self._property_group(box)
                 self._loop_groups(box)
                 self._mask_group(box)
@@ -447,7 +511,11 @@ class PropertyPanel(QScrollArea):
         self.setWidget(body)
         self.verticalScrollBar().setValue(scrolled)
         # Never narrower than the content, so nothing gets cut off (big text sizes too).
-        self.setMinimumWidth(body.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2)
+        # It only ever grows, so choosing or leaving an effect does not move the windows around.
+        needed = body.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2
+        # Every effect fits in this width, so it is reserved from the start and selecting shifts nothing.
+        usual = self.fontMetrics().height() * 23
+        self.setMinimumWidth(max(needed, usual, self.minimumWidth()))
         self.refresh()
 
     def refresh(self):

@@ -1,6 +1,6 @@
 {
  "name": "Heart Monitor",
- "category": "Lasers & Neon",
+ "category": "Motion & Film/Meters & Widgets",
  "icon": "💓",
  "order": 13,
  "toolbar": false,
@@ -74,7 +74,11 @@
     "Screen",
     "Add",
     "Over",
-    "Behind bright areas"
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
    ],
    "default": 0
   },

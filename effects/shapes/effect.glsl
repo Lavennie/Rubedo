@@ -1,6 +1,10 @@
 vec3 combine(vec2 uv, vec3 light, float cover) {
     vec3 c = tex(uv) * (1.0 - p_darken);
     light *= p_opacity; cover = sat(cover) * p_opacity;
+    if (p_blend == 4) return c * sat(vec3(1.0 - cover) + light);                                   // tint
+    if (p_blend == 5) return mix(c, overlay(c, sat(light / max(cover, 0.05))), cover);
+    if (p_blend == 6) return abs(c - sat(light));
+    if (p_blend == 7) return c + light * smoothstep(0.3, 0.75, luma(tex(uv)));
     if (p_blend == 0) return screen(c, light);
     if (p_blend == 1) return c + light;
     if (p_blend == 2) return c * (1.0 - cover) + light;
@@ -22,6 +26,7 @@ vec3 effect(vec2 uv) {
         int s = p_shape == 0 ? 1 + int(h.x * 6.999) : p_shape;
         float d = s == 1 ? length(q) - r * 0.85 : s == 2 ? max(abs(q.x), abs(q.y)) - r * 0.72 : s == 3 ? poly(q, 3, r * 0.55) : s == 4 ? poly(q, 6, r * 0.78)
                 : s == 5 ? poly(q, 5, r * 0.42) - r * 0.4 * pow(abs(cos(atan(q.x, -q.y) * 2.5)), 8.0) : s == 6 ? max(min(abs(q.x), abs(q.y)) - r * 0.2, max(abs(q.x), abs(q.y)) - r * 0.85) : abs(length(q) - r * 0.7) - r * 0.14;
+        if (s >= 8) { int ks[7] = int[](0, 4, 5, 8, 11, 12, 14); d = (s == 15 ? sd_heart(q / r) : shape_sd(ks[min(s - 8, 6)], q / r)) * r; }
         d *= u_res.y;
         float w = p_outline * u_scale;
         float fill = p_outline <= 0.0 ? sat(0.5 - d) : sat(w * 0.5 - abs(d) + 0.5);

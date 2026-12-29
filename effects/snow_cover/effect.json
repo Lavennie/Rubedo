@@ -1,0 +1,72 @@
+{
+ "name": "Snow Settles",
+ "category": "Elements/Weather",
+ "icon": "☃️",
+ "order": 103,
+ "toolbar": false,
+ "description": "Snow piles up on the tops of things.",
+ "params": [
+  {
+   "id": "depth",
+   "label": "Snow depth",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "build",
+   "label": "Builds up over (s)",
+   "min": 0,
+   "max": 20,
+   "default": 4,
+   "step": 0.01
+  },
+  {
+   "id": "sensitivity",
+   "label": "Catch on edges",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "ground",
+   "label": "Snow on the ground",
+   "min": 0,
+   "max": 1,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "cold",
+   "label": "Cold light",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "flakes",
+   "label": "Falling snow",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "sparkle",
+   "label": "Sparkle",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Snow color",
+   "type": "color",
+   "default": "#f4f8ff"
+  }
+ ]
+}

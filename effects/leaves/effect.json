@@ -1,6 +1,6 @@
 {
  "name": "Autumn Leaves",
- "category": "Weather",
+ "category": "Elements/Sky & Seasons",
  "icon": "🍂",
  "order": 87,
  "toolbar": false,
@@ -12,7 +12,10 @@
    "options": [
     "Maple",
     "Leaf",
-    "Mixed"
+    "Mixed",
+    "Clover leaves",
+    "Dry petals",
+    "Long willow"
    ],
    "default": 0
   },

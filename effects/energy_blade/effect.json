@@ -1,0 +1,150 @@
+{
+ "name": "Energy Blade",
+ "category": "Light/Lasers & Neon",
+ "icon": "⚔️",
+ "order": 101,
+ "toolbar": false,
+ "description": "A glowing sword between two points.",
+ "params": [
+  {
+   "id": "x1",
+   "label": "Start X",
+   "min": 0,
+   "max": 1,
+   "default": 0.25,
+   "step": 0.01
+  },
+  {
+   "id": "y1",
+   "label": "Start Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "x2",
+   "label": "End X",
+   "min": 0,
+   "max": 1,
+   "default": 0.68,
+   "step": 0.01
+  },
+  {
+   "id": "y2",
+   "label": "End Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.22,
+   "step": 0.01
+  },
+  {
+   "id": "blade",
+   "label": "Blade",
+   "type": "choice",
+   "options": [
+    "Blue",
+    "Green",
+    "Red",
+    "Purple",
+    "Golden",
+    "Unstable",
+    "White",
+    "Pink",
+    "Cyan",
+    "Orange"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#2f86ff"
+    },
+    {
+     "color": "#2cff6a"
+    },
+    {
+     "color": "#ff2a2a"
+    },
+    {
+     "color": "#b44dff"
+    },
+    {
+     "color": "#ffb52e"
+    },
+    {
+     "color": "#ff3b1f"
+    },
+    {
+     "color": "#cfe4ff"
+    },
+    {
+     "color": "#ff3fb0"
+    },
+    {
+     "color": "#1ee8ff"
+    },
+    {
+     "color": "#ff7a14"
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Thickness",
+   "min": 0.3,
+   "max": 4,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "ignite",
+   "label": "Ignites over (s)",
+   "min": 0,
+   "max": 2,
+   "default": 0.4,
+   "step": 0.01
+  },
+  {
+   "id": "hum",
+   "label": "Hum",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "light",
+   "label": "Lights up the scene",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "hilt",
+   "label": "Draw the handle",
+   "type": "bool",
+   "default": 1
+  },
+  {
+   "id": "color",
+   "label": "Glow color",
+   "type": "color",
+   "default": "#2f86ff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "line",
+   "start": [
+    "x1",
+    "y1"
+   ],
+   "end": [
+    "x2",
+    "y2"
+   ],
+   "label": "Handle - tip"
+  }
+ ]
+}

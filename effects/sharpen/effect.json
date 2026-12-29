@@ -1,6 +1,6 @@
 {
  "name": "Sharpen",
- "category": "Blur & Sharpen",
+ "category": "Blur & Distort/Sharpen",
  "icon": "🔪",
  "order": 41,
  "toolbar": true,

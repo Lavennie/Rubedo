@@ -1,0 +1,153 @@
+{
+ "name": "Silly Happenings",
+ "category": "Characters/Faces & People",
+ "icon": "🛸",
+ "order": 31,
+ "description": "A UFO, balloons, laser eyes, anime tears, a rain cloud, a bite out of the picture and more. Drag the point.",
+ "params": [
+  {
+   "id": "kind",
+   "label": "What happens",
+   "type": "choice",
+   "options": [
+    "UFO abduction",
+    "Balloons",
+    "Laser eyes",
+    "Waterfall tears",
+    "Personal rain cloud",
+    "Rainbow burp",
+    "A big bite taken",
+    "Paw prints walking",
+    "Fish swimming by",
+    "Peeking eyes in the dark"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#7dffb0",
+     "color2": "#8a92a8"
+    },
+    {
+     "color": "#ff4a6a",
+     "color2": "#ffd23a"
+    },
+    {
+     "color": "#ff1a1a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#4ab8ff",
+     "color2": "#d8f4ff"
+    },
+    {
+     "color": "#6a7088",
+     "color2": "#7ac8ff"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#2a1408",
+     "color2": "#f4e0b0"
+    },
+    {
+     "color": "#3a2418",
+     "color2": "#000000"
+    },
+    {
+     "color": "#ff8a2a",
+     "color2": "#3a8aff"
+    },
+    {
+     "color": "#fff06a",
+     "color2": "#04030a"
+    }
+   ]
+  },
+  {
+   "id": "center_x",
+   "label": "Position X",
+   "min": -0.2,
+   "max": 1.2,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Position Y",
+   "min": -0.2,
+   "max": 1.2,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.03,
+   "max": 0.8,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Direction",
+   "min": -180,
+   "max": 180,
+   "default": 0,
+   "step": 0.1
+  },
+  {
+   "id": "start",
+   "label": "Happens at (s)",
+   "min": 0,
+   "max": 30,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 3,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Main color",
+   "type": "color",
+   "default": "#7dffb0"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#8a92a8"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Spot"
+  },
+  {
+   "type": "radius",
+   "x": "center_x",
+   "y": "center_y",
+   "param": "radius",
+   "label": "Size"
+  }
+ ]
+}

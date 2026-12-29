@@ -1,6 +1,6 @@
 {
  "name": "Wind",
- "category": "Fire Water Wind",
+ "category": "Elements/Weather",
  "icon": "🍃",
  "order": 14,
  "toolbar": true,

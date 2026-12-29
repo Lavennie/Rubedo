@@ -1,6 +1,6 @@
 {
  "name": "Flowers",
- "category": "Particles",
+ "category": "Particles & Objects/Shapes & Creatures",
  "icon": "🌸",
  "order": 85,
  "toolbar": false,
@@ -15,9 +15,75 @@
     "Rose",
     "Tulip",
     "Sunflower",
-    "Mixed"
+    "Mixed",
+    "Lotus",
+    "Poppy",
+    "Lily",
+    "Lavender",
+    "Hydrangea",
+    "Dandelion",
+    "Forget-me-not",
+    "Hibiscus"
    ],
-   "default": 0
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ffb7d5",
+     "color2": "#e8487f"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#ffcb1f"
+    },
+    {
+     "color": "#d9173d",
+     "color2": "#2f7d32"
+    },
+    {
+     "color": "#f0476a",
+     "color2": "#3f8f3a"
+    },
+    {
+     "color": "#ffc61a",
+     "color2": "#5b3410"
+    },
+    {
+     "color": "#ff8fb8",
+     "color2": "#ffd23f"
+    },
+    {
+     "color": "#ff9ec4",
+     "color2": "#fff0a0"
+    },
+    {
+     "color": "#e8321e",
+     "color2": "#1c1018"
+    },
+    {
+     "color": "#fff2f4",
+     "color2": "#ff8a1f"
+    },
+    {
+     "color": "#9a6adc",
+     "color2": "#4a8a3a"
+    },
+    {
+     "color": "#7a9cf0",
+     "color2": "#fff6c0"
+    },
+    {
+     "color": "#f4f4ee",
+     "color2": "#c8b060"
+    },
+    {
+     "color": "#6ab4ff",
+     "color2": "#ffe14a"
+    },
+    {
+     "color": "#ff2f5a",
+     "color2": "#ffd23a"
+    }
+   ]
   },
   {
    "id": "count",
@@ -69,9 +135,9 @@
   },
   {
    "id": "color2",
-   "label": "Second color",
+   "label": "Center / leaf color",
    "type": "color",
-   "default": "#ffe06b"
+   "default": "#e8487f"
   },
   {
    "id": "rainbow",

@@ -1,6 +1,6 @@
 {
  "name": "Bokeh Lights",
- "category": "Particles",
+ "category": "Particles & Objects/Floating",
  "icon": "🔆",
  "order": 93,
  "toolbar": false,
@@ -47,7 +47,16 @@
     "Round",
     "Hexagon",
     "Heart",
-    "Star"
+    "Star",
+    "Moon",
+    "Lightning",
+    "Diamond",
+    "Flower",
+    "Clover",
+    "Music note",
+    "Paw",
+    "Ring",
+    "Drop"
    ],
    "default": 0
   },

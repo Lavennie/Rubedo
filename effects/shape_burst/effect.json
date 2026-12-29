@@ -1,0 +1,132 @@
+{
+ "name": "Shape Burst",
+ "category": "Particles & Objects/Shapes & Creatures",
+ "icon": "🎊",
+ "order": 106,
+ "toolbar": false,
+ "description": "Shapes, lines, hearts or stars popping out of a spot.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Reach",
+   "min": 0.05,
+   "max": 1.5,
+   "default": 0.35,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Party shapes",
+    "Comic lines",
+    "Hearts",
+    "Stars",
+    "Bubbles pop"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#ff4f87",
+     "color2": "#38d9ff"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#ffd23a"
+    },
+    {
+     "color": "#ff3d6e",
+     "color2": "#ff9ec4"
+    },
+    {
+     "color": "#ffd23a",
+     "color2": "#ff8a1f"
+    },
+    {
+     "color": "#9fe8ff",
+     "color2": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "duration",
+   "label": "Lasts (s)",
+   "min": 0.1,
+   "max": 10,
+   "default": 1.2,
+   "step": 0.01
+  },
+  {
+   "id": "every",
+   "label": "Repeat every (s, 0: once)",
+   "min": 0,
+   "max": 20,
+   "default": 2.0,
+   "step": 0.1
+  },
+  {
+   "id": "count",
+   "label": "Pieces",
+   "type": "int",
+   "min": 4,
+   "max": 80,
+   "default": 28,
+   "step": 1
+  },
+  {
+   "id": "size",
+   "label": "Piece size",
+   "min": 0.2,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff4f87"
+  },
+  {
+   "id": "color2",
+   "label": "Second color",
+   "type": "color",
+   "default": "#38d9ff"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

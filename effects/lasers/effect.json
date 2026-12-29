@@ -1,6 +1,6 @@
 {
  "name": "Laser Beams",
- "category": "Lasers & Neon",
+ "category": "Light/Lasers & Neon",
  "icon": "🔺",
  "order": 10,
  "toolbar": true,
@@ -107,7 +107,11 @@
     "Screen",
     "Add",
     "Over",
-    "Behind bright areas"
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
    ],
    "default": 0
   },

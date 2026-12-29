@@ -19,6 +19,7 @@ class Param:
     step: float = 0.01
     options: list = field(default_factory=list)
     integrate: bool = False  # shaders also get the running total (for speeds)
+    sets: list = field(default_factory=list)   # choice: per option, other properties to set with it
 
     @property
     def painted(self):
@@ -33,6 +34,9 @@ class Param:
 
 
 STRENGTH = Param("strength", "Strength", default=1.0)
+# on every effect: its strength can follow the music
+REACT = Param("react", "Follows sound", "choice", default=0, max=5, step=1,
+              options=["No", "Loudness", "Bass", "Middle tones", "High tones", "Beat"])
 
 
 @dataclass
@@ -49,6 +53,7 @@ class Effect:
     shader: str = ""             # complete fragment shader (effect.glsl)
     passes: int = 1
     handles: list = field(default_factory=list)
+    audio: bool = False          # listens to the sound of the project
 
     def param(self, pid):
         return next((p for p in self.params if p.id == pid), None)
@@ -90,6 +95,7 @@ HANDLE_KEYS = {          # handle type -> {key: how many parameter ids it names}
     "distance": {"center": 2, "param": 1},
     "field": {"param": 1},
     "warp": {"param": 1},
+    "level": {"param": 1},
 }
 
 
@@ -114,9 +120,17 @@ def _check_handles(handles, params):
 
 def load_effect(folder: Path):
     meta = json.loads((folder / "effect.json").read_text(encoding="utf-8-sig"))
-    params = [STRENGTH] + [_make_param(p) for p in meta.get("params", [])]
-    if len({p.id for p in params}) != len(params):
+    params = [STRENGTH] + [_make_param(p) for p in meta.get("params", [])] + [REACT]
+    by_id = {p.id: p for p in params}
+    if len(by_id) != len(params):
         raise ValueError("two parameters share the same id")
+    for p in params:
+        for values in p.sets:
+            for pid, value in values.items():
+                target = by_id.get(pid)
+                if target is None or target.painted:
+                    raise ValueError(f"'{p.id}' sets unknown parameter '{pid}'")
+                values[pid] = parse_color(value) if target.type == "color" else value
     apply, shader = None, ""
     if (folder / "effect.glsl").is_file():
         shader = shaders.effect_source(params, (folder / "effect.glsl").read_text(encoding="utf-8-sig"))
@@ -135,7 +149,8 @@ def load_effect(folder: Path):
     return Effect(folder.name, meta.get("name", folder.name), apply, params,
                   meta.get("category", "Effects"), meta.get("description", ""), icon,
                   meta.get("toolbar", True), meta.get("order", 100), shader,
-                  max(1, int(meta.get("passes", 1))), _check_handles(meta.get("handles", []), params))
+                  max(1, int(meta.get("passes", 1))), _check_handles(meta.get("handles", []), params),
+                  bool(meta.get("audio", False)))
 
 
 def discover(root: Path):

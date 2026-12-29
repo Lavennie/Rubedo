@@ -1,5 +1,6 @@
 """Project data: the source picture, effect layers, masks and project files."""
 import json
+import uuid
 import os
 import tempfile
 import zipfile
@@ -40,6 +41,9 @@ class Layer:
         self.mask = None                       # uint8, None = everywhere
         self.mask_keys = []                    # animated mask, overrides self.mask
         self.mask_loops = []
+        self.uid = uuid.uuid4().hex[:12]
+        self.targets = []                      # uids of effects it is applied to; empty: the picture
+        self.how = 0                           # with targets: see APPLY_HOW
 
     def track(self, param):
         if param.id not in self.tracks:
@@ -136,6 +140,7 @@ class Layer:
     # -- serialising: settings as a dict, masks as a list in a fixed order --
     def to_dict(self):
         return {"effect_id": self.effect_id, "name": self.name, "enabled": self.enabled,
+                "uid": self.uid, "targets": list(self.targets), "how": self.how,
                 "ranges": [asdict(r) for r in self.ranges],
                 "tracks": {k: v.to_dict() for k, v in self.tracks.items()},
                 "static_mask": self.mask is not None,
@@ -150,6 +155,9 @@ class Layer:
     def from_dict(cls, d, masks=()):
         layer = cls(d["effect_id"], d["name"], 1.0)
         layer.enabled = d["enabled"]
+        layer.uid = d.get("uid") or layer.uid
+        layer.targets = list(d.get("targets", []))
+        layer.how = d.get("how", 0)
         layer.ranges = [Range(**r) for r in d["ranges"]]
         layer.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
         masks = list(masks)
@@ -162,7 +170,39 @@ class Layer:
         return layer
 
     def copy(self):
-        return Layer.from_dict(json.loads(json.dumps(self.to_dict())), self.masks())
+        made = Layer.from_dict(json.loads(json.dumps(self.to_dict())), self.masks())
+        made.uid = uuid.uuid4().hex[:12]
+        return made
+
+
+APPLY_HOW = ["Change what it added", "Only inside its shape", "Everywhere except it"]
+
+
+def reaches(layers, start, goal):
+    """True when start is applied to goal, directly or through other effects."""
+    by_uid = {l.uid: l for l in layers}
+    todo, seen = list(start.targets), set()
+    while todo:
+        uid = todo.pop()
+        if uid == goal.uid:
+            return True
+        if uid not in seen and uid in by_uid:
+            seen.add(uid)
+            todo += by_uid[uid].targets
+    return False
+
+
+def with_nested(layers, chosen):
+    """The chosen layers and every layer that is applied only to one of them (their children)."""
+    found = list(chosen)
+    grew = True
+    while grew:
+        grew = False
+        for layer in layers:
+            if layer not in found and len(layer.targets) == 1 and any(f.uid == layer.targets[0] for f in found):
+                found.append(layer)
+                grew = True
+    return [l for l in layers if l in found]
 
 
 def _upgrade_mirror(layer):

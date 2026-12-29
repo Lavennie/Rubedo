@@ -1,0 +1,103 @@
+{
+ "name": "Target Lock",
+ "category": "Motion & Film/Movie Moments",
+ "icon": "🎯",
+ "order": 109,
+ "toolbar": false,
+ "description": "A game, sci-fi, camera or face-detector marker that locks on.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.55,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 0.8,
+   "default": 0.13,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Game lock-on",
+    "Sci-fi scanner",
+    "Camera focus",
+    "Face detector"
+   ],
+   "default": 0
+  },
+  {
+   "id": "lock",
+   "label": "Locks on after (s)",
+   "min": 0,
+   "max": 6,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "readouts",
+   "label": "Readouts",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "width",
+   "label": "Line width",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff3b30"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

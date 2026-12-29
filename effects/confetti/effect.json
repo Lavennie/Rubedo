@@ -1,10 +1,27 @@
 {
  "name": "Confetti",
- "category": "Particles",
+ "category": "Particles & Objects/Falling",
  "icon": "🎊",
  "order": 90,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Pieces",
+   "type": "choice",
+   "options": [
+    "Paper bits",
+    "Circles",
+    "Stars",
+    "Hearts",
+    "Triangles",
+    "Diamonds",
+    "Rings",
+    "Lightning bolts",
+    "Music notes"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",

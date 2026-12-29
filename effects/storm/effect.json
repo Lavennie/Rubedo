@@ -1,6 +1,6 @@
 {
  "name": "Thunderstorm",
- "category": "Weather",
+ "category": "Elements/Weather",
  "icon": "⛈",
  "order": 82,
  "toolbar": false,

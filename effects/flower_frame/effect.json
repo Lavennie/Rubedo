@@ -1,0 +1,124 @@
+{
+ "name": "Flower Border",
+ "category": "Manga & Horror/Frames & Decoration",
+ "icon": "🌹",
+ "order": 101,
+ "toolbar": false,
+ "description": "Flowers bloom around the edges, like a manga panel.",
+ "params": [
+  {
+   "id": "flower",
+   "label": "Flower",
+   "type": "choice",
+   "options": [
+    "Red roses",
+    "Pink roses",
+    "Cherry blossom",
+    "White daisies",
+    "Sunflowers",
+    "Blue blooms"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#d9173d",
+     "color2": "#2f7d32"
+    },
+    {
+     "color": "#ff86b0",
+     "color2": "#4a9a4a"
+    },
+    {
+     "color": "#ffb7d5",
+     "color2": "#e8487f"
+    },
+    {
+     "color": "#ffffff",
+     "color2": "#ffcb1f"
+    },
+    {
+     "color": "#ffc61a",
+     "color2": "#5b3410"
+    },
+    {
+     "color": "#5a86ff",
+     "color2": "#ffe27a"
+    }
+   ]
+  },
+  {
+   "id": "layout",
+   "label": "Where",
+   "type": "choice",
+   "options": [
+    "All around",
+    "Corners",
+    "Top and bottom",
+    "Sides",
+    "Two opposite corners"
+   ],
+   "default": 1
+  },
+  {
+   "id": "size",
+   "label": "Flower size",
+   "min": 0.3,
+   "max": 3,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "depth",
+   "label": "Border depth",
+   "min": 0.3,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "grow",
+   "label": "Blooms over (s, 0: at once)",
+   "min": 0,
+   "max": 6,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "sway",
+   "label": "Sway",
+   "min": 0,
+   "max": 3,
+   "default": 0.4,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "petals",
+   "label": "Falling petals",
+   "min": 0,
+   "max": 1,
+   "default": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "shade",
+   "label": "Soft shadow",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Flower color",
+   "type": "color",
+   "default": "#d9173d"
+  },
+  {
+   "id": "color2",
+   "label": "Leaf / center color",
+   "type": "color",
+   "default": "#2f7d32"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 vec3 effect(vec2 uv) {
     if (p_count == 0) return tex(uv);
-    int kinds[4] = int[](0, 14, 3, 2);
+    int kinds[13] = int[](0, 14, 3, 2, 34, 35, 30, 36, 43, 41, 42, 46, 44);
     float R = p_size * u_scale / u_res.y, a = radians(p_angle);
     vec3 light = vec3(0.0); vec2 p = uv * vec2(aspect(), 1.0);
     vec2 span = vec2(aspect(), 1.0) + R * 3.0;

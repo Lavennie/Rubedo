@@ -1,6 +1,6 @@
 {
  "name": "Pixelate",
- "category": "Retro",
+ "category": "Art Styles/Retro & Screens",
  "icon": "icon.svg",
  "order": 30,
  "toolbar": true,
@@ -28,7 +28,13 @@
     "Squares",
     "Hexagons",
     "Circles",
-    "Triangles"
+    "Triangles",
+    "Diamonds",
+    "Bricks",
+    "Jigsaw pieces",
+    "Toy studs",
+    "Rings",
+    "Vertical strips"
    ],
    "default": 0
   }

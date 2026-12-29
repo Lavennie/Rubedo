@@ -1,0 +1,173 @@
+{
+ "name": "Energy Orb",
+ "category": "Magic & Fantasy/Energy",
+ "icon": "🔮",
+ "order": 103,
+ "toolbar": false,
+ "description": "A charged ball of lightning, fire, light, darkness, frost or nature.",
+ "params": [
+  {
+   "id": "center_x",
+   "label": "Center X",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Center Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Size",
+   "min": 0.02,
+   "max": 1.5,
+   "default": 0.16,
+   "step": 0.01
+  },
+  {
+   "id": "style",
+   "label": "Element",
+   "type": "choice",
+   "options": [
+    "Lightning",
+    "Fire",
+    "Holy light",
+    "Dark matter",
+    "Frost",
+    "Nature",
+    "Water",
+    "Blood magic",
+    "Star core",
+    "Wind"
+   ],
+   "default": 0,
+   "sets": [
+    {
+     "color": "#4aa8ff",
+     "color2": "#e8f6ff"
+    },
+    {
+     "color": "#ff5a10",
+     "color2": "#ffe27a"
+    },
+    {
+     "color": "#ffd35a",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#6a1bd1",
+     "color2": "#ff4fd8"
+    },
+    {
+     "color": "#7fd8ff",
+     "color2": "#ffffff"
+    },
+    {
+     "color": "#35c93b",
+     "color2": "#e4ff8a"
+    },
+    {
+     "color": "#1d8fe0",
+     "color2": "#c8f4ff"
+    },
+    {
+     "color": "#b00818",
+     "color2": "#ff5a50"
+    },
+    {
+     "color": "#ff8a1f",
+     "color2": "#fffbe0"
+    },
+    {
+     "color": "#9fe8d0",
+     "color2": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "min": 0,
+   "max": 4,
+   "default": 1,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "charge",
+   "label": "Charge",
+   "min": 0,
+   "max": 2,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#4aa8ff"
+  },
+  {
+   "id": "color2",
+   "label": "Core color",
+   "type": "color",
+   "default": "#e8f6ff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "choice",
+   "options": [
+    "Screen",
+    "Add",
+    "Over",
+    "Behind bright areas",
+    "Multiply",
+    "Overlay",
+    "Difference",
+    "Only on bright areas"
+   ],
+   "default": 0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "min": 0,
+   "max": 1,
+   "default": 1,
+   "step": 0.01
+  },
+  {
+   "id": "darken",
+   "label": "Darken picture",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "step": 0.01
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Center"
+  },
+  {
+   "type": "radius",
+   "param": "radius",
+   "unit": "height",
+   "label": "Radius",
+   "center": [
+    "center_x",
+    "center_y"
+   ]
+  }
+ ]
+}

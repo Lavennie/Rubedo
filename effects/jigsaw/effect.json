@@ -1,0 +1,104 @@
+{
+ "name": "Jigsaw Puzzle",
+ "category": "Art Styles/Crafts & Materials",
+ "icon": "🧩",
+ "order": 120,
+ "description": "The picture as a jigsaw: cut lines, missing pieces, building itself or falling apart.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Style",
+   "type": "choice",
+   "options": [
+    "Puzzle lines",
+    "Missing pieces",
+    "Builds itself",
+    "Falls apart",
+    "One piece lifted",
+    "Scattered on a table",
+    "Pieces float gently"
+   ],
+   "default": 0
+  },
+  {
+   "id": "pieces",
+   "label": "Pieces across",
+   "min": 3,
+   "max": 16,
+   "default": 8,
+   "step": 1,
+   "type": "int"
+  },
+  {
+   "id": "depth",
+   "label": "Raised edges",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "missing",
+   "label": "Missing / moved",
+   "min": 0,
+   "max": 1,
+   "default": 0.18,
+   "step": 0.01
+  },
+  {
+   "id": "start",
+   "label": "Starts at (s)",
+   "min": 0,
+   "max": 30,
+   "default": 0,
+   "step": 0.01
+  },
+  {
+   "id": "duration",
+   "label": "Takes (s)",
+   "min": 0.3,
+   "max": 20,
+   "default": 3,
+   "step": 0.01
+  },
+  {
+   "id": "center_x",
+   "label": "Lifted piece X",
+   "min": 0,
+   "max": 1,
+   "default": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "center_y",
+   "label": "Lifted piece Y",
+   "min": 0,
+   "max": 1,
+   "default": 0.45,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Other cut",
+   "min": 0,
+   "max": 50,
+   "default": 0,
+   "step": 1,
+   "type": "int"
+  },
+  {
+   "id": "back",
+   "label": "Table color",
+   "type": "color",
+   "default": "#2a211c"
+  }
+ ],
+ "handles": [
+  {
+   "type": "point",
+   "x": "center_x",
+   "y": "center_y",
+   "label": "Lifted piece"
+  }
+ ]
+}

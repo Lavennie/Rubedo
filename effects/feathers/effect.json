@@ -1,10 +1,22 @@
 {
  "name": "Feathers",
- "category": "Particles",
+ "category": "Particles & Objects/Falling",
  "icon": "🪶",
  "order": 91,
  "toolbar": false,
  "params": [
+  {
+   "id": "kind",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Feathers",
+    "Maple seeds",
+    "Dandelion seeds",
+    "Leaves"
+   ],
+   "default": 0
+  },
   {
    "id": "count",
    "label": "Count",
