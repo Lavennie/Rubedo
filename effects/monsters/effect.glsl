@@ -13,20 +13,29 @@ vec4 monster2(vec2 q, float px, float t, int k) {
     vec4 a = vec4(0.0); float lw = 0.04; vec3 A = p_color; vec2 m = vec2(abs(q.x), q.y); vec2 face = vec2(0.0); float fs = 0.6;
     float wag = sin(t * 5.0) * 0.12, sway = sin(t * 2.0);
     vec3 gold = vec3(1.0, 0.76, 0.2), white = vec3(0.98, 0.96, 0.92), dark = vec3(0.16, 0.1, 0.12), pale = mix(A, vec3(1.0), 0.6);
-    if (k == 12) {                                                                       // carbuncle of folk tales: an armoured digger with an ember stone
-        part(a, tube(q, vec2(0.6, 0.82), vec2(1.2, 1.0), vec2(1.42, 0.7 + wag), 0.17, 0.03), A * 0.85, px, lw);
-        for (int i = -1; i <= 1; i += 2) { vec2 foot = vec2(float(i) * 0.5, 0.98); part(a, c_ell(q - foot, vec2(0.27, 0.16)), A * 0.75, px, lw);
-            for (int j = -1; j <= 1; j++) paint(a, c_ell(q - foot - vec2(float(j) * 0.12, 0.12), vec2(0.045, 0.07)), white, px); }
-        float shell = max(c_ell(q - vec2(0.0, 0.2), vec2(1.08, 0.95)), q.y - 0.86); part(a, shell, A, px, lw);
-        for (int i = 1; i <= 3; i++) paint(a, max(shell + 0.04, abs(length((q - vec2(0.0, 0.9)) * vec2(0.86, 1.0)) - 0.34 * float(i) - 0.22) - 0.022), A * 0.6, px);
-        for (int i = -1; i <= 1; i += 2) part(a, c_ell(rot(float(i) * 0.6) * (q - vec2(float(i) * 0.62, -0.34)), vec2(0.17, 0.27)), A * 0.9, px, lw);
-        float head = smin_(c_ell(q - vec2(0.0, 0.14), vec2(0.66, 0.58)), c_ell(q - vec2(0.0, 0.52), vec2(0.4, 0.3)), 0.12);
-        part(a, head, pale, px, lw);
+    if (k == 12) {                                                                       // carbuncle: a mouse-like beast, four ears, three tails
+        for (int i = 0; i < 3; i++) { float fi = float(i), s = sin(t * 2.6 + fi * 1.7) * 0.11;
+            vec2 end = vec2(1.34 - 0.2 * fi + s, -0.34 + 0.42 * fi);
+            float tail = tube(q, vec2(0.3, 0.84), vec2(1.38 - 0.1 * fi, 1.16 - 0.16 * fi), end, 0.085, 0.045);
+            tail = smin_(tail, c_ell(rot(0.45 + 0.2 * fi) * (q - end), vec2(0.15, 0.23)), 0.07);
+            part(a, tail, A, px, lw); paint(a, max(tail + 0.04, length(q - end + vec2(0.02, 0.09)) - 0.17), pale, px); }
+        part(a, c_ell(q - vec2(0.0, 0.62), vec2(0.45, 0.4)), A, px, lw); paint(a, c_ell(q - vec2(0.0, 0.69), vec2(0.27, 0.27)), pale, px);
+        part(a, c_ell(m - vec2(0.27, 0.99), vec2(0.19, 0.11)), pale, px, lw);
+        part(a, c_ell(m - vec2(0.17, 0.62), vec2(0.1, 0.13)), pale, px, lw * 0.8);
+        float twitch = sin(t * 2.2) * 0.04;
+        for (int i = 1; i >= 0; i--) {                                                     // the lower ears first
+            vec2 at = i == 0 ? vec2(0.62, -0.84 + twitch) : vec2(0.92, -0.24 - twitch); float turn = i == 0 ? 0.55 : 1.25;
+            vec2 e = rot(-turn) * (m - at); vec2 size = i == 0 ? vec2(0.34, 0.46) : vec2(0.25, 0.37);
+            part(a, c_ell(e, size), A, px, lw); paint(a, c_ell(e - vec2(0.0, 0.03), size * 0.6), vec3(1.0, 0.68, 0.76), px);
+        }
+        float head = c_ell(q - vec2(0.0, -0.14), vec2(0.73, 0.63)); part(a, head, A, px, lw);
+        paint(a, c_ell(q - vec2(0.0, 0.17), vec2(0.34, 0.22)), pale, px);
+        for (int i = 0; i < 2; i++) paint(a, c_seg(m, vec2(0.46, 0.12 + 0.09 * float(i)), vec2(0.98, 0.05 + 0.19 * float(i))) - 0.011, dark, px);
         float glint = 0.5 + 0.5 * sin(t * 3.0);
-        vec2 g = q - vec2(0.0, -0.46); float gem = c_ell(g, vec2(0.27, 0.24));
-        paint(a, gem - 0.16, mix(vec3(1.0, 0.35, 0.1), vec3(1.0, 0.8, 0.3), glint), px); part(a, gem, vec3(0.92, 0.16, 0.06), px, lw * 0.6);
-        paint(a, c_ell(g - vec2(0.0, 0.05), vec2(0.17, 0.13)), vec3(1.0, 0.5, 0.12), px); paint(a, length(g - vec2(-0.08, -0.08)) - 0.055, vec3(1.0, 0.95, 0.8), px);
-        face = vec2(0.0, 0.12); fs = 0.6;
+        vec2 g = q - vec2(0.0, -0.55); float gem = c_ell(g, vec2(0.14, 0.19));
+        paint(a, gem - 0.09, vec3(1.0, 0.5, 0.55) * (0.65 + 0.35 * glint), px); part(a, gem, vec3(0.9, 0.08, 0.28), px, lw * 0.6);
+        paint(a, c_ell(g - vec2(0.0, 0.04), vec2(0.075, 0.09)), vec3(1.0, 0.32, 0.45), px); paint(a, length(g - vec2(-0.04, -0.07)) - 0.035, vec3(1.0), px);
+        face = vec2(0.0, -0.1); fs = 0.62;
     } else if (k == 13) {                                                                // phoenix
         float flap = sin(t * 4.0) * 0.18;
         vec3 flame = mix(A, gold, sat(0.6 - q.y * 0.5 + 0.15 * sin(t * 8.0 + q.x * 6.0)));
@@ -129,7 +138,7 @@ vec4 monster2(vec2 q, float px, float t, int k) {
         part(a, c_ell(q - vec2(0.0, -0.12), vec2(0.74, 0.62)), A, px, lw);
         part(a, c_tri(q, vec2(-0.66, -0.62), vec2(0.66, -0.62), vec2(0.05, -0.34)) - 0.05, hair, px, lw * 0.8);
         chibi_face(a, (q - vec2(0.0, -0.08)) / 0.64, p_emotion, t, px / 0.64);
-        if (p_emotion != 21) for (int i = -1; i <= 1; i += 2) part(a, c_tri(q, vec2(float(i) * 0.17 - 0.055, 0.2), vec2(float(i) * 0.17 + 0.055, 0.2), vec2(float(i) * 0.18, 0.075)), white, px, lw * 0.5);
+        if (p_emotion != 21 && face_parts != 1) for (int i = -1; i <= 1; i += 2) part(a, c_tri(q, vec2(float(i) * 0.17 - 0.055, 0.2), vec2(float(i) * 0.17 + 0.055, 0.2), vec2(float(i) * 0.18, 0.075)), white, px, lw * 0.5);
         float swing = sin(t * 2.4) * 0.14; vec2 c = rot(-0.5 - swing) * (q - vec2(0.62, 0.58));   // the magic club
         float club = c_seg(c, vec2(0.0, 0.05), vec2(0.0, -0.85)) - mix(0.07, 0.2, sat(-c.y / 0.85));
         for (int i = 0; i < 3; i++) for (int j = -1; j <= 1; j += 2) { vec2 at = vec2(float(j) * 0.16, -0.45 - 0.2 * float(i)); part(a, c_tri(c, at + vec2(0.0, -0.08), at + vec2(0.0, 0.08), at + vec2(float(j) * 0.14, 0.0)), white * 0.85, px, lw * 0.5); }
@@ -169,7 +178,7 @@ vec4 monster2(vec2 q, float px, float t, int k) {
         face = vec2(0.0, -0.18); fs = 0.58;
     }
     chibi_face(a, (q - face) / fs, p_emotion, t, px / fs);
-    if (k == 12) paint(a, c_ell(q - face - vec2(0.0, 0.11), vec2(0.075, 0.05)), dark, px);
+    if (k == 12) paint(a, c_ell(q - face - vec2(0.0, 0.11), vec2(0.06, 0.042)), dark, px);
     if (k == 13) part(a, c_tri(q - face, vec2(-0.1, 0.09), vec2(0.1, 0.09), vec2(0.0, 0.3)) - 0.015, gold, px, lw * 0.6);
     return a;
 }
@@ -181,11 +190,16 @@ vec4 monster(vec2 q, float px, float t, int k) {
     if (k == 0) { for (int i = -1; i <= 1; i += 2) part(a, c_ell(q - vec2(float(i) * 0.36, 0.86), vec2(0.22, 0.14)), A * 0.8, px, lw);
         part(a, c_seg(q, vec2(0.0, -0.7), vec2(wag, -1.1)) - 0.035, A * 0.8, px, lw * 0.6); part(a, length(q - vec2(wag, -1.14)) - 0.11, vec3(1.0, 0.85, 0.3), px, lw * 0.6);
         part(a, c_ell(q - vec2(0.0, 0.06), vec2(0.86, 0.82)), A, px, lw); if (p_emotion == 21) return a;
+        if (face_parts != 2) {
         part(a, length(q - vec2(0.0, -0.16)) - 0.4, vec3(0.98), px, lw * 0.7);
         vec2 look = vec2(sin(t * 0.8), cos(t * 1.1) * 0.5) * 0.1; float lid = smoothstep(0.92, 0.96, fract(t * 0.3));
         paint(a, length(q - vec2(0.0, -0.16) - look) - 0.19, vec3(0.1, 0.05, 0.15), px); paint(a, length(q - vec2(-0.07, -0.24) - look) - 0.065, vec3(1.0), px);
         paint(a, max(length(q - vec2(0.0, -0.16)) - 0.41, q.y + 0.57 - lid * 0.82), A * 0.85, px);
-        paint(a, max(length(q - vec2(0.0, 0.34)) - 0.24, 0.34 - q.y), vec3(0.35, 0.05, 0.2), px); paint(a, c_tri(q, vec2(-0.14, 0.34), vec2(-0.02, 0.34), vec2(-0.08, 0.47)), vec3(1.0), px); return a; }
+        }
+        if (face_parts != 1) {
+        paint(a, max(length(q - vec2(0.0, 0.34)) - 0.24, 0.34 - q.y), vec3(0.35, 0.05, 0.2), px); paint(a, c_tri(q, vec2(-0.14, 0.34), vec2(-0.02, 0.34), vec2(-0.08, 0.47)), vec3(1.0), px);
+        }
+        return a; }
     if (k == 1) { vec2 z = rot(wag) * (q - vec2(0.45, 0.72)); part(a, min(c_seg(z, vec2(0.0), vec2(0.6, -0.05)) - 0.06, c_tri(z, vec2(0.52, -0.2), vec2(0.92, -0.14), vec2(0.6, 0.16))), A * 0.8, px, lw);
         part(a, max(length(m - vec2(0.48, -0.62)) - 0.42, -(length(m - vec2(0.24, -0.82)) - 0.42)), vec3(0.95, 0.85, 0.6), px, lw);
         part(a, c_ell(m - vec2(0.78, 0.2), vec2(0.28, 0.13)), A, px, lw); part(a, length(q - vec2(0.0, 0.08)) - 0.72, A, px, lw); part(a, c_ell(m - vec2(0.3, 0.83), vec2(0.18, 0.11)), A * 0.8, px, lw); }
@@ -220,13 +234,22 @@ vec4 monster(vec2 q, float px, float t, int k) {
         part(a, min(c_seg(q, vec2(-0.5, 0.1), vec2(-0.86, 0.1)), c_seg(q, vec2(-0.86, 0.1), vec2(-0.86, -0.28))) - 0.17, A, px, lw); part(a, min(c_seg(q, vec2(0.5, -0.12), vec2(0.86, -0.12)), c_seg(q, vec2(0.86, -0.12), vec2(0.86, -0.5))) - 0.17, A, px, lw);
         float body = c_seg(q, vec2(0.0, -0.5), vec2(0.0, 0.5)) - 0.52; part(a, body, A, px, lw); for (int i = -1; i <= 1; i++) paint(a, max(body + 0.06, abs(q.x - float(i) * 0.28) - 0.016), A * 0.72, px);
         for (int i = 0; i < 5; i++) paint(a, length(q - vec2(cos(float(i)) * 0.14, -1.0 + 0.0) - vec2(sin(float(i) * 1.3) * 0.14, sin(float(i) * 2.0) * 0.07)) - 0.1, vec3(1.0, 0.5, 0.7), px); face = vec2(0.0, -0.18); fs = 0.55; }
-    else if (k == 10) { float f = fbm(vec2(q.x * 3.0, q.y * 2.0 + t * 3.0)) - 0.5; float d = shape_sd(14, q * vec2(0.9, 0.78) + vec2(0.0, 0.14)) + f * 0.32 * sat(0.3 - q.y);
-        paint(a, d - 0.14, vec3(0.85, 0.15, 0.02), px); paint(a, d - 0.02, A, px); paint(a, c_ell(q - vec2(0.0, 0.3), vec2(0.6, 0.55)), mix(A, vec3(1.0, 0.95, 0.4), 0.75), px); face = vec2(0.0, 0.18); }
+    else if (k == 10) {     // flame sprite: every layer is built round the same middle, where the face sits
+        vec2 mid = vec2(0.0, 0.28); float lean = sin(t * 4.0) * 0.14 + sin(t * 7.3) * 0.05;
+        float d = smin_(length(q - mid) - 0.74, tube(q, mid + vec2(0.0, -0.3), vec2(-lean * 0.6, -0.75), vec2(lean, -1.38), 0.46, 0.012), 0.16);
+        for (int i = -1; i <= 1; i += 2) { float x = float(i), lick = sin(t * 6.0 + x * 1.7) * 0.09;
+            d = smin_(d, tube(q, mid + vec2(x * 0.42, -0.28), vec2(x * 0.72, -0.32), vec2(x * 0.62 + lick * 0.5, -0.78 + lick), 0.24, 0.01), 0.07); }
+        part(a, d, vec3(0.86, 0.15, 0.02), px, lw);
+        float inner = smin_(length(q - mid - vec2(0.0, 0.03)) - 0.62, tube(q, mid + vec2(0.0, -0.3), vec2(-lean * 0.4, -0.55), vec2(lean * 0.7, -1.0), 0.34, 0.01), 0.16);
+        paint(a, inner, A, px);
+        paint(a, length(q - mid - vec2(0.0, 0.07)) - 0.5, mix(A, vec3(1.0, 0.95, 0.4), 0.75), px);
+        face = mid + vec2(0.0, -0.02); }
     else { float d = c_tri(q, vec2(0.0, -0.72), vec2(-0.74, 0.6), vec2(0.74, 0.6)) - 0.3; part(a, d, A, px, lw); part(a, max(d + 0.02, max(abs(q.x) - 0.38, 0.5 - q.y)), vec3(0.13, 0.2, 0.14), px, lw * 0.6); face = vec2(0.0, 0.02); fs = 0.58; }
     chibi_face(a, (q - face) / fs, p_emotion, t, px / fs);
     return a;
 }
 vec3 effect(vec2 uv) {
+    face_parts = p_face;
     float R = p_radius, px0 = 1.5 / u_res.y; vec2 p = uv * vec2(aspect(), 1.0); vec3 col = tex(uv);
     for (int i = 0; i < p_count; i++) {
         vec4 b = buddy(i, p_count, p_move, vec2(p_center_x * aspect(), p_center_y), R, u_time);

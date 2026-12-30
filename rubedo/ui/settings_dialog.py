@@ -1,16 +1,18 @@
 """Settings: text size, colour themes, shortcut schemes and favourite effects."""
 import copy
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QColor, QKeySequence, QPixmap, QIcon
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QWidget,
                                QTabWidget, QDialogButtonBox, QComboBox, QPushButton, QSpinBox,
                                QLabel, QFileDialog, QListWidget, QListWidgetItem, QInputDialog, QMessageBox,
                                QScrollArea, QTableWidget, QTableWidgetItem, QKeySequenceEdit,
-                               QHeaderView, QTreeWidget, QTreeWidgetItem, QLineEdit, QApplication)
+                               QHeaderView, QTreeWidget, QTreeWidgetItem, QLineEdit, QApplication, QSlider)
 
 from .. import themes, hotkeys
+from ..store import RECENT_MAX
 from .color_picker import pick_color, pick_hex, named_colors, store_named
+from .widgets import Combo
 
 
 def swatch(color):
@@ -40,9 +42,9 @@ class SettingsDialog(QDialog):
         self.window_ = window
         s = window.settings
         self.data = copy.deepcopy(s.data)
-        self.theme = themes.load(self.data["theme"])
+        self.theme = self.read_theme(self.data["theme"])
         self.setWindowTitle("Settings")
-        self.resize(720, 620)
+        self.resize(840, 680)
         box = QVBoxLayout(self)
         tabs = QTabWidget()
         tabs.addTab(self._general(), "General")
@@ -63,8 +65,7 @@ class SettingsDialog(QDialog):
         extra = self.folders["extra_themes"].text().strip()
         try:
             themes.set_folder(self.window_.settings.folder, extra)     # where the theme is saved to
-            if self.theme["name"] not in themes.BUILTIN:
-                themes.save(self.theme)
+            self.keep_theme()
         except (ValueError, OSError) as e:
             QMessageBox.warning(self, "Theme", str(e))
             return False
@@ -72,6 +73,9 @@ class SettingsDialog(QDialog):
         self.data["colors"] = self.window_.settings["colors"]     # saved as they are edited
         self.data["text_size"] = self.size.value()
         self.data["handle_opacity"] = self.handle_opacity.value()
+        self.data["recent_count"] = self.recent_count.value()
+        for key in ("recent", "last_folders"):      # may have changed while this window was open
+            self.data[key] = copy.deepcopy(self.window_.settings[key])
         for key, edit in self.folders.items():
             self.data[key] = edit.text().strip()
         self.data["favorites"] = self.read_favorites()
@@ -102,6 +106,11 @@ class SettingsDialog(QDialog):
         self.handle_opacity.setValue(self.data["handle_opacity"])
         self.handle_opacity.setToolTip("How solid handles, mask tint and mask paths are over the picture")
         form.addRow("Handle opacity", self.handle_opacity)
+        self.recent_count = QSpinBox()
+        self.recent_count.setRange(0, RECENT_MAX)
+        self.recent_count.setSpecialValueText("off")
+        self.recent_count.setValue(self.data["recent_count"])
+        form.addRow("Files in “Open recent”", self.recent_count)
         self.folders = {}
         for key, label in (("extra_effects", "Extra effects folder"),
                            ("extra_themes", "Extra themes folder")):
@@ -181,52 +190,99 @@ class SettingsDialog(QDialog):
             self.show_named()
 
     # -- themes ------------------------------------------------------------------
+    # self.theme is what the theme says itself (themes.spec): for one built on another, only its changes.
+    def read_theme(self, name):
+        return copy.deepcopy(themes.spec(themes.load(name)["name"]) or themes.spec("Dark"))
+
     def _themes(self):
         page = QWidget()
         box = QVBoxLayout(page)
-        self.theme_box = QComboBox()
+        self.theme_box = Combo()
         self.theme_box.addItems(themes.names())
         self.theme_box.setCurrentText(self.theme["name"])
         self.theme_box.currentTextChanged.connect(self.choose_theme)
+        self.theme_box.setMaxVisibleItems(20)
         self.delete_theme_button = button("Delete", self.delete_theme)
-        box.addLayout(row(QLabel("Theme"), self.theme_box, button("New copy…", self.copy_theme),
-                          self.delete_theme_button))
+        variant = button("New variant…", self.variant_theme)
+        variant.setToolTip("A theme built on this one: change only the colors you want")
+        duplicate = button("New copy…", self.copy_theme)
+        duplicate.setToolTip("The same theme again, to edit freely")
+        box.addLayout(row(QLabel("Theme"), self.theme_box, variant, duplicate, self.delete_theme_button))
         self.note = QLabel()
         self.note.setWordWrap(True)
         box.addWidget(self.note)
+
+        self.base_box = Combo()
+        self.base_box.setMaxVisibleItems(20)
+        self.base_box.activated.connect(lambda _: self.set_base(self.base_box.currentData()))
+        box.addLayout(row(QLabel("Based on"), self.base_box))
+        self.shift_boxes = {}
+        line = QHBoxLayout()
+        for key, title, low, high, suffix in (("hue", "Shift hue", -180, 180, "°"),
+                                              ("saturation", "Saturation", 0, 200, " %"),
+                                              ("brightness", "Brightness", 30, 170, " %")):
+            spin = QSpinBox()
+            spin.setRange(low, high)
+            spin.setSuffix(suffix)
+            spin.valueChanged.connect(lambda v, key=key: self.set_shift(key, v))
+            self.shift_boxes[key] = spin
+            line.addWidget(QLabel(title))
+            line.addWidget(spin, 1)
+        box.addLayout(line)
+        self.hue_slider = QSlider(Qt.Horizontal)
+        self.hue_slider.setRange(-180, 180)
+        self.hue_slider.valueChanged.connect(self.shift_boxes["hue"].setValue)
+        box.addWidget(self.hue_slider)
+
         body = QWidget()
         grid = QGridLayout(body)
-        self.color_buttons = {}
+        self.color_buttons, self.marks, self.resets = {}, {}, {}
+
+        def marked(key, title):
+            """A title that can show "changed here", with the button that undoes the change."""
+            label = QLabel(title)
+            reset = button("↺", lambda: self.reset_change(key))
+            reset.setFixedWidth(30)
+            reset.setToolTip("Take this from the base theme again")
+            self.marks[key], self.resets[key] = (label, title), reset
+            return label, reset
+
         for i, (key, title) in enumerate(themes.COLOR_NAMES.items()):
             b = button("", lambda key=key: self.pick_color(key))
             self.color_buttons[key] = b
-            grid.addWidget(QLabel(title), i // 2, (i % 2) * 2)
-            grid.addWidget(b, i // 2, (i % 2) * 2 + 1)
+            label, reset = marked(("colors", key), title)
+            for column, widget in enumerate((label, b, reset)):
+                grid.addWidget(widget, i // 2, (i % 2) * 3 + column)
         n = len(themes.COLOR_NAMES) // 2 + 1
 
-        grid.addWidget(QLabel("<b>Curve colors</b>"), n, 0, 1, 4)
-        self.palette_kind = QComboBox()
+        label, reset = marked(("curves", None), "Curve colors")
+        grid.addLayout(row(label, reset), n, 0, 1, 6, Qt.AlignLeft)
+        self.palette_kind = Combo()
         self.palette_kind.addItems(themes.PALETTE_KINDS)
         grid.addLayout(row(self.palette_kind, button("Generate from base color…", self.generate)),
-                       n + 1, 0, 1, 4)
+                       n + 1, 0, 1, 6)
         self.curve_buttons = [button("", lambda i=i: self.pick_curve(i)) for i in range(8)]
-        grid.addLayout(row(*self.curve_buttons), n + 2, 0, 1, 4)
-        self.style_box = QComboBox()
+        grid.addLayout(row(*self.curve_buttons), n + 2, 0, 1, 6)
+        self.style_box = Combo()
         self.style_box.addItems(list(themes.LINE_STYLES))
         self.style_box.activated.connect(self.set_styles)
-        grid.addWidget(QLabel("Curve lines (several effects)"), n + 3, 0, 1, 2)
-        grid.addWidget(self.style_box, n + 3, 2, 1, 2)
+        label, reset = marked(("styles", None), "Curve lines (several effects)")
+        grid.addWidget(label, n + 3, 0, 1, 2)
+        grid.addWidget(self.style_box, n + 3, 2, 1, 3)
+        grid.addWidget(reset, n + 3, 5)
 
-        grid.addWidget(QLabel("<b>Images</b>"), n + 4, 0, 1, 4)
+        grid.addWidget(QLabel("<b>Images</b>"), n + 4, 0, 1, 6)
         self.image_labels = {}
         for i, (role, title) in enumerate(themes.IMAGE_ROLES.items()):
-            label = QLineEdit()
-            label.setReadOnly(True)
-            self.image_labels[role] = label
-            grid.addWidget(QLabel(title), n + 5 + i, 0)
-            grid.addWidget(label, n + 5 + i, 1)
-            grid.addWidget(button("Choose…", lambda r=role: self.pick_image(r)), n + 5 + i, 2)
-            grid.addWidget(button("None", lambda r=role: self.set_image(r, "")), n + 5 + i, 3)
+            field = QLineEdit()
+            field.setReadOnly(True)
+            self.image_labels[role] = field
+            label, reset = marked(("images", role), title)
+            grid.addWidget(label, n + 5 + i, 0)
+            grid.addWidget(field, n + 5 + i, 1, 1, 2)
+            grid.addWidget(button("Choose…", lambda r=role: self.pick_image(r)), n + 5 + i, 3)
+            grid.addWidget(button("None", lambda r=role: self.set_image(r, "")), n + 5 + i, 4)
+            grid.addWidget(reset, n + 5 + i, 5)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(body)
@@ -235,78 +291,141 @@ class SettingsDialog(QDialog):
         self.show_theme()
         return page
 
+    def is_changed(self, key):
+        group, name = key
+        if not self.theme.get("base"):
+            return False
+        return name in self.theme[group] if name else bool(self.theme.get(group))
+
     def show_theme(self):
-        custom = self.theme["name"] not in themes.BUILTIN
-        self.note.setText("" if custom else
-                          "Built-in themes are read only. Press “New copy…” to make your own.")
+        theme, full = self.theme, themes.resolve(self.theme)
+        custom, base = theme["name"] not in themes.BUILTIN, theme.get("base", "")
+        notes = [] if custom else ["Built-in themes are read only. Press “New variant…” or “New copy…” "
+                                   "to make your own."]
+        if base:
+            notes.append(f"● marks what differs from “{base}” apart from the shift below. "
+                         "↺ takes it from there again.")
+        self.note.setText("\n".join(notes))
+        with QSignalBlocker(self.base_box):
+            self.base_box.clear()
+            self.base_box.addItem("nothing (a theme of its own)", "")
+            for name in themes.names():
+                if name != theme["name"] and not themes.builds_on(name, theme["name"]):
+                    self.base_box.addItem(name, name)
+            if base and self.base_box.findData(base) < 0:
+                self.base_box.addItem(f"{base} (missing)", base)
+            self.base_box.setCurrentIndex(self.base_box.findData(base))
+        self.base_box.setEnabled(custom)
+        for key, spin in [*self.shift_boxes.items(), ("hue", self.hue_slider)]:
+            with QSignalBlocker(spin):
+                spin.setValue(theme.get("shift", themes.NO_SHIFT)[key])
+            spin.setEnabled(custom and bool(base))
         self.theme_body.setEnabled(custom)
         self.delete_theme_button.setEnabled(custom)
         for key, b in self.color_buttons.items():
-            color = self.theme["colors"][key]
+            color = full["colors"][key]
             b.setIcon(swatch(color))
             b.setText(color)
         for i, b in enumerate(self.curve_buttons):
-            b.setIcon(swatch(self.theme["curves"][i % len(self.theme["curves"])]))
-        for role, label in self.image_labels.items():
-            label.setText(self.theme["images"].get(role, ""))
+            b.setIcon(swatch(full["curves"][i % len(full["curves"])]))
+        for role, field in self.image_labels.items():
+            image = full["images"].get(role)
+            ref = image[0] if image else ""
+            field.setText("comes with the app" if ref.startswith("builtin:") else ref)
+            field.setCursorPosition(0)
         for name, styles in themes.LINE_STYLES.items():
-            if styles == self.theme["styles"]:
+            if styles == full["styles"]:
                 self.style_box.setCurrentText(name)
+        for key, (label, title) in self.marks.items():
+            changed = self.is_changed(key)
+            label.setText(f"<b>● {title}</b>" if changed else title)
+            self.resets[key].setVisible(bool(base))
+            self.resets[key].setEnabled(custom and changed)
+
+    def reset_change(self, key):
+        group, name = key
+        if name:
+            self.theme[group].pop(name, None)
+        else:
+            self.theme.pop(group, None)
+        self.show_theme()
+
+    def set_base(self, base):
+        if base == self.theme.get("base", ""):
+            return
+        self.theme = themes.on_base(self.theme, base)
+        self.show_theme()
+
+    def set_shift(self, key, value):
+        self.theme.setdefault("shift", dict(themes.NO_SHIFT))[key] = value
+        self.show_theme()
+
+    def keep_theme(self):
+        """Saves the edits to a theme of one's own."""
+        if self.theme["name"] not in themes.BUILTIN:
+            themes.save(self.theme)
+
+    def fill_themes(self, current):
+        with QSignalBlocker(self.theme_box):
+            self.theme_box.clear()
+            self.theme_box.addItems(themes.names())
+            self.theme_box.setCurrentText(current)
+        self.theme = self.read_theme(current)
+        self.show_theme()
 
     def choose_theme(self, name):
         if not name:
             return
         try:
-            if self.theme["name"] not in themes.BUILTIN:
-                themes.save(self.theme)          # keep edits made to the previous one
+            self.keep_theme()          # keep edits made to the previous one
         except (ValueError, OSError) as e:
             QMessageBox.warning(self, "Theme", str(e))
-        self.theme = themes.load(name)
+        self.theme = self.read_theme(name)
         self.show_theme()
 
-    def copy_theme(self, name=None):
+    def new_theme(self, theme, name):
         if name is None:
             name, ok = QInputDialog.getText(self, "New theme", "Name")
             if not ok:
                 return
-        theme = copy.deepcopy(self.theme)
         theme["name"] = name.strip()
         try:
+            if theme["name"] in themes.names():
+                raise ValueError("There is a theme of that name already.")
+            self.keep_theme()
             name = themes.save(theme)
         except (ValueError, OSError) as e:
             return QMessageBox.warning(self, "Theme", str(e))
-        self.theme_box.blockSignals(True)
-        self.theme_box.clear()
-        self.theme_box.addItems(themes.names())
-        self.theme_box.setCurrentText(name)
-        self.theme_box.blockSignals(False)
-        self.theme = themes.load(name)
-        self.show_theme()
+        self.fill_themes(name)
+
+    def copy_theme(self, name=None):
+        self.new_theme(copy.deepcopy(self.theme), name)
+
+    def variant_theme(self, name=None):
+        self.new_theme({"base": self.theme["name"], "shift": dict(themes.NO_SHIFT), "colors": {},
+                        "images": {}}, name)
 
     def delete_theme(self):
         themes.delete(self.theme["name"])
-        self.theme = themes.load("Dark")
-        self.theme_box.blockSignals(True)
-        self.theme_box.clear()
-        self.theme_box.addItems(themes.names())
-        self.theme_box.blockSignals(False)
-        self.show_theme()
+        self.fill_themes("Dark")
 
     def pick_color(self, key):
-        color = pick_hex(self, self.theme["colors"][key])
+        color = pick_hex(self, themes.resolve(self.theme)["colors"][key])
         if color is not None:
             self.theme["colors"][key] = color
             self.show_theme()
 
     def pick_curve(self, i):
-        curves = self.theme["curves"]
+        curves = list(themes.resolve(self.theme)["curves"])
         value = pick_color(self, QColor(curves[i % len(curves)]).rgb() & 0xFFFFFF)
         if value is not None:
             curves[i % len(curves)] = f"#{value:06x}"
+            self.theme["curves"] = curves
             self.show_theme()
 
     def generate(self):
-        value = pick_color(self, QColor(self.theme["curves"][0]).rgb() & 0xFFFFFF)
+        first = themes.resolve(self.theme)["curves"][0]
+        value = pick_color(self, QColor(first).rgb() & 0xFFFFFF)
         if value is not None:
             self.theme["curves"] = themes.generate_palette(self.palette_kind.currentText(),
                                                            f"#{value:06x}")
@@ -314,6 +433,7 @@ class SettingsDialog(QDialog):
 
     def set_styles(self):
         self.theme["styles"] = themes.LINE_STYLES[self.style_box.currentText()]
+        self.show_theme()
 
     def pick_image(self, role):
         path, _ = QFileDialog.getOpenFileName(self, "Image", "", "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
@@ -321,7 +441,7 @@ class SettingsDialog(QDialog):
             self.set_image(role, path)
 
     def set_image(self, role, path):
-        if path:
+        if path or self.theme.get("base"):        # "" on a variant hides the base's picture
             self.theme["images"][role] = path
         else:
             self.theme["images"].pop(role, None)
@@ -331,7 +451,7 @@ class SettingsDialog(QDialog):
     def _shortcuts(self):
         page = QWidget()
         box = QVBoxLayout(page)
-        self.scheme_box = QComboBox()
+        self.scheme_box = Combo()
         self.scheme_box.addItems(["Default", *self.data["hotkey_schemes"]])
         self.scheme_box.setCurrentText(self.data["hotkey_scheme"])
         if self.scheme_box.currentText() != self.data["hotkey_scheme"]:
@@ -430,7 +550,7 @@ class SettingsDialog(QDialog):
                 self.add_favorite(effect, node)
         self.tree.expandAll()
         box.addWidget(self.tree)
-        self.effect_box = QComboBox()
+        self.effect_box = Combo()
         for e in self.window_.doc.effects.values():
             self.effect_box.addItem(f"{e.category.replace('/', ' › ')}: {e.name}", e.id)
         box.addLayout(row(self.effect_box, button("Add to selected group", self.add_chosen)))
@@ -491,7 +611,7 @@ class CurveDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Generate curve")
         form = QFormLayout(self)
-        self.shape = QComboBox()
+        self.shape = Combo()
         self.shape.addItems(shapes)
         form.addRow("Shape", self.shape)
         self.spins = {}

@@ -1,6 +1,7 @@
 float c_smax(float a, float b, float k) { float h = sat(0.5 - 0.5 * (b - a) / k); return mix(b, a, h) + k * h * (1.0 - h); }
 
 vec3 effect(vec2 uv) {
+    face_parts = p_face;
     float R = p_radius, px0 = 1.5 / u_res.y; vec2 p = uv * vec2(aspect(), 1.0); vec3 col = tex(uv);
     int n = p_count; if (p_kind == 1) n = max(n, 4); if (p_kind == 4) n = max(n, 3);
     for (int i = 0; i < n; i++) {

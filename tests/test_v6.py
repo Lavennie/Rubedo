@@ -11,8 +11,8 @@ from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication, QSlider, QComboBox
 
-from lim.ui.effect_search import EffectSearch, matches
-from lim.ui.main_window import MainWindow, effect_icon
+from rubedo.ui.effect_search import EffectSearch, matches
+from rubedo.ui.main_window import MainWindow, effect_icon
 
 
 def window():
@@ -39,14 +39,15 @@ class Layout(unittest.TestCase):
     def test_timeline_stays_and_nothing_moves(self):
         w = window()
         self.assertTrue(w.sheet.isVisible())
-        before = (w.canvas.size(), w.sheet.size())
+        area = w.sheet.parentWidget()             # the visible part; its rows may scroll inside
+        before = (w.canvas.size(), area.size())
         w.doc.set_time(1.0)                       # scrubbing works without any effect
         w.add_effect("swirl")
         settle()
-        self.assertEqual(before, (w.canvas.size(), w.sheet.size()))
+        self.assertEqual(before, (w.canvas.size(), area.size()))
         w.doc.select(-1)
         settle()
-        self.assertEqual(before, (w.canvas.size(), w.sheet.size()))
+        self.assertEqual(before, (w.canvas.size(), area.size()))
         w.hide()
 
     def test_video_editor_keeps_the_space_for_properties(self):

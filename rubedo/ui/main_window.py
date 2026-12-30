@@ -22,7 +22,7 @@ from ..store import Settings
 from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
-from .. import splash
+from .. import splash, PROJECT_EXTS
 from . import handles
 from ..render import Renderer
 from . import color_picker, commands, keyops
@@ -37,6 +37,7 @@ from .layer_list import LayerPanel
 from .panels import PropertyPanel
 from .settings_dialog import SettingsDialog, CurveDialog
 from .timeline import DopeSheet
+from .widgets import Combo
 
 ROOT = Path(__file__).resolve().parents[2]
 EFFECTS_DIR = ROOT / "effects"
@@ -483,6 +484,9 @@ class MainWindow(QMainWindow):
         f = bar.addMenu("&File")
         act(f, "new", "New project…", self.new_project, True)
         act(f, "open", "Open image / video / project…", self.open_dialog, True)
+        self.recent_menu = f.addMenu("Open recent")
+        self.recent_menu.setToolTipsVisible(True)
+        self.recent_menu.aboutToShow.connect(self.fill_recent)
         act(f, "save", "Save project", self.save, True)
         act(f, "save_as", "Save project as…", lambda: self.save(True))
         act(f, "export", "Export video…", self.export_dialog, True)
@@ -672,7 +676,7 @@ class MainWindow(QMainWindow):
         self.actions_by_id["undo"].setEnabled(self.doc.can_undo)
         self.actions_by_id["redo"].setEnabled(self.doc.can_redo)
         name = Path(self.doc.path).name if self.doc.path else "Untitled"
-        self.setWindowTitle(f"{name}{' *' if self.doc.dirty else ''} - LiveImageMaker")
+        self.setWindowTitle(f"{name}{' *' if self.doc.dirty else ''} - Rubedo")
 
     # -- actions -----------------------------------------------------------
     def add_effect(self, effect_id):
@@ -774,7 +778,7 @@ class MainWindow(QMainWindow):
                 mixed = run_busy(self, "Preparing the sound…", project.sound)
                 if mixed is not None:
                     if self._sound_dir is None:
-                        self._sound_dir = tempfile.mkdtemp(prefix="liveimagemaker-")
+                        self._sound_dir = tempfile.mkdtemp(prefix="rubedo-")
                     path = str(Path(self._sound_dir) / f"preview{abs(hash(signature))}.wav")
                     sound.write_wav(path, mixed)
             except (OSError, MemoryError) as e:
@@ -798,13 +802,44 @@ class MainWindow(QMainWindow):
     def open_dialog(self):
         media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT + AUDIO_EXT)
         path, _ = QFileDialog.getOpenFileName(
-            self, "Open", "", f"Images, videos and projects (*.limproj {media});;All files (*)")
+            self, "Open", self.settings.folder_for("open"), f"Images, videos and projects (*.rubedo *.limproj {media});;All files (*)")
         if path:
             self.open_path(path)
 
+    def fill_recent(self):
+        menu = self.recent_menu
+        menu.clear()
+        paths = self.settings.recent()
+        for number, path in enumerate(paths, 1):
+            name = Path(path).name.replace("&", "&&")
+            key = f"&{number}" if number < 10 else str(number)
+            a = menu.addAction(f"{key}  {name}")
+            a.setToolTip(path)
+            a.setStatusTip(path)
+            a.triggered.connect(lambda _=False, p=path: self.open_recent(p))
+        if paths:
+            menu.addSeparator()
+            menu.addAction("Clear this list").triggered.connect(lambda _=False: self.clear_recent())
+        else:
+            menu.addAction("Nothing yet" if self.settings["recent_count"] else
+                           "Turned off in Settings").setEnabled(False)
+
+    def open_recent(self, path):
+        if not Path(path).is_file():
+            QMessageBox.warning(self, "Open recent", f"This file is not there any more:\n{path}")
+            self.settings["recent"] = [p for p in self.settings["recent"] if p != path]
+            self.settings.save()
+            return
+        self.open_path(path)
+
+    def clear_recent(self):
+        self.settings["recent"] = []
+        self.settings.save()
+
     def locate_video(self, missing):
         QMessageBox.information(self, "Video moved", f"Please locate the video:\n{missing}")
-        return QFileDialog.getOpenFileName(self, "Locate video", "", "All files (*)")[0]
+        return QFileDialog.getOpenFileName(self, "Locate video", self.settings.folder_for("open"),
+                                           "All files (*)")[0]
 
     def open_path(self, path):
         """Opens a project, or starts one from a single picture, video or sound."""
@@ -814,7 +849,7 @@ class MainWindow(QMainWindow):
         sound.forget()
         analysis.forget()
         try:
-            if path.lower().endswith(".limproj"):
+            if path.lower().endswith(PROJECT_EXTS):
                 project = Project.load(path, self.locate_video, self.transitions)
                 saved_path = path
             else:
@@ -823,18 +858,21 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Could not open", f"{path}\n\n{e}")
             return
         self.set_project(project, saved_path)
+        self.settings.used("open", path)
+        self.settings.add_recent(path)
 
     def save(self, ask=False):
         if self.doc.project.source is None:
             return False
         path = self.doc.path
         if ask or not path:
-            path, _ = QFileDialog.getSaveFileName(self, "Save project", path or "project.limproj",
-                                                  "LiveImageMaker project (*.limproj)")
+            path, _ = QFileDialog.getSaveFileName(
+                self, "Save project", path or self.settings.folder_for("save", "project.rubedo"),
+                                                  "Rubedo project (*.rubedo *.limproj)")
             if not path:
                 return False
-            if not path.lower().endswith(".limproj"):
-                path += ".limproj"
+            if not path.lower().endswith(PROJECT_EXTS):
+                path += ".rubedo"
         try:
             self.doc.project.save(path)
         except Exception as e:
@@ -842,6 +880,8 @@ class MainWindow(QMainWindow):
             return False
         self.doc.path = path
         self.doc.mark_saved()
+        self.settings.used("save", path)
+        self.settings.add_recent(path)
         return True
 
     def export_dialog(self):
@@ -851,7 +891,7 @@ class MainWindow(QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle("Export video")
         form = QFormLayout(dialog)
-        fmt, quality, size = QComboBox(), QComboBox(), QComboBox()
+        fmt, quality, size = Combo(), Combo(), Combo()
         fmt.addItems(list(exporter.FORMATS))
         quality.addItems(list(exporter.QUALITY))
         for percent in (100, 75, 50, 25):
@@ -876,7 +916,8 @@ class MainWindow(QMainWindow):
         if dialog.exec() != QDialog.Accepted:
             return
         ext = exporter.FORMATS[fmt.currentText()][0]
-        path, _ = QFileDialog.getSaveFileName(self, "Export to", "animation" + ext, f"*{ext}")
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Export to", self.settings.folder_for("export", "animation" + ext), f"*{ext}")
         if not path:
             return
         if not path.lower().endswith(ext):
@@ -885,6 +926,7 @@ class MainWindow(QMainWindow):
         if ext == ".png" and folder.is_dir() and any(folder.iterdir()):
             QMessageBox.warning(self, "Folder not empty", f"Choose another name:\n{folder}")
             return
+        self.settings.used("export", path)
         self.start_export(path, fmt.currentText(), quality.currentText(), size.currentData(),
                           with_sound.isChecked())
 

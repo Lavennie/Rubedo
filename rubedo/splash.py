@@ -1,7 +1,7 @@
-"""Tells the loading screen (run.pyw) how far the start has come. Does nothing without one."""
+"""Tells the loading screen (rubedo.pyw) how far the start has come. Does nothing without one."""
 import os
 
-_file = os.environ.get("LIM_SPLASH", "")
+_file = os.environ.get("RUBEDO_SPLASH", "")
 
 
 def report(fraction, text):

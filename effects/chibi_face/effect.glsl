@@ -1,4 +1,5 @@
 vec3 effect(vec2 uv) {
+    face_parts = p_face;
     float R = p_radius, px0 = 1.5 / u_res.y; vec2 p = uv * vec2(aspect(), 1.0); vec3 col = tex(uv);
     vec4 b = buddy(0, 1, p_move == 2 ? 4 : p_move, vec2(p_center_x * aspect(), p_center_y), R, u_time);
     vec2 q = rot(-radians(p_tilt)) * (p - b.xy) / (R * b.zw); float px = px0 / R, lw = 0.035;

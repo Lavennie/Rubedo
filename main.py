@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def start():
-    """Runs the app. Without a console (run.bat uses pythonw), problems go to a log file and a box."""
+    """Runs the app. Without a console (rubedo.bat uses pythonw), problems go to a log file and a box."""
     log = None
     if sys.stderr is None or sys.stdout is None:
         folder = Path(__file__).resolve().parent / "userdata"
@@ -17,12 +17,12 @@ def start():
             log = None
             sys.stdout = sys.stderr = open(os.devnull, "w")
     try:
-        from lim.ui.main_window import run
+        from rubedo.ui.main_window import run
         return run(sys.argv)
     except Exception as e:
         traceback.print_exc()
         try:
-            from lim import splash
+            from rubedo import splash
             splash.done()           # close the loading screen, so the message is not behind it
         except Exception:
             pass
@@ -30,7 +30,7 @@ def start():
             import ctypes
             where = f"\n\nDetails: {log}" if log else ""
             ctypes.windll.user32.MessageBoxW(None, f"{type(e).__name__}: {e}{where}",
-                                             "LiveImageMaker could not run", 0x10)
+                                             "Rubedo could not run", 0x10)
         return 1
 
 

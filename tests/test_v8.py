@@ -6,9 +6,9 @@ import numpy as np
 
 from test_v7 import EFFECTS, make
 
-from lim.media import ImageSource
-from lim.model import Project
-from lim.render import Renderer
+from rubedo.media import ImageSource
+from rubedo.model import Project
+from rubedo.render import Renderer
 
 
 def project_of(*layers, colour=60):

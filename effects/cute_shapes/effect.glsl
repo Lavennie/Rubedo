@@ -1,4 +1,5 @@
 vec3 effect(vec2 uv) {
+    face_parts = p_face;
     float R = p_radius, px0 = 1.5 / u_res.y; vec2 p = uv * vec2(aspect(), 1.0); vec3 col = tex(uv);
     for (int i = 0; i < p_count; i++) {
         float fi = float(i);

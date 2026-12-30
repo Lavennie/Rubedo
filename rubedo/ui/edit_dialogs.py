@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayo
 from ..edit import lyrics
 from ..edit.model import TEMPLATES
 from .clip_panel import color_button
+from .widgets import Combo
 
 
 def all_templates(settings):
@@ -165,13 +166,13 @@ class LyricsDialog(QDialog):
         self.found = QLabel("No file chosen")
         self.found.setWordWrap(True)
         form.addRow(self.found)
-        self.track = QComboBox()
+        self.track = Combo()
         for track in tracks:
             self.track.addItem(track.name, track)
         self.track.addItem("New lyrics track", None)
         self.track.setCurrentIndex(self.track.findData(chosen) if chosen in tracks else len(tracks) if not tracks else 0)
         form.addRow("Add to", self.track)
-        self.method = QComboBox()
+        self.method = Combo()
         if has_sound:
             self.method.addItem("Follow the sound (guesses where someone sings)", "sound")
         self.method.addItem("Spread evenly by line length", "even")
@@ -180,7 +181,7 @@ class LyricsDialog(QDialog):
             item = self.method.model().item(self.method.count() - 1)
             item.setEnabled(False)
         form.addRow("Timing", self.method)
-        self.range = QComboBox()
+        self.range = Combo()
         self.range.addItem("The whole video", "all")
         if has_mark:
             self.range.addItem("Only the marked section", "mark")

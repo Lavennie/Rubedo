@@ -70,7 +70,7 @@
      "color": "#fbfaf4"
     },
     {
-     "color": "#b9854c"
+     "color": "#7fdcc4"
     },
     {
      "color": "#f2452c"
@@ -123,6 +123,17 @@
     "Knocked out",
     "Fox eyes",
     "No face"
+   ],
+   "default": 0
+  },
+  {
+   "id": "face",
+   "label": "Face shows",
+   "type": "choice",
+   "options": [
+    "Eyes and mouth",
+    "Eyes only",
+    "Mouth only"
    ],
    "default": 0
   },

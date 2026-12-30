@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QScrollArea, QMenu,
                                QInputDialog, QMessageBox, QFileDialog, QCheckBox, QPushButton)
 
+from .. import PROJECT_EXTS
 from ..curves import MIN_LEN
 from ..edit import lyrics, sound
 from ..edit.model import Clip, AUDIO_EXT
@@ -147,16 +148,17 @@ class EditorPage(QWidget):
     # -- adding ---------------------------------------------------------------------
     def add_dialog(self):
         media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT + AUDIO_EXT)
-        paths, _ = QFileDialog.getOpenFileNames(self, "Add media", "",
+        paths, _ = QFileDialog.getOpenFileNames(self, "Add media", self.window.settings.folder_for("open"),
                                                 f"Images, video and sound ({media});;All files (*)")
         if paths:
+            self.window.settings.used("open", paths[0])
             self.add_files(paths)
 
     def add_files(self, paths, track=None, start=None):
         """Without a time, pictures and video follow each other and sound starts at the playhead."""
         failed, added = [], []
         for path in paths:
-            if path.lower().endswith(".limproj"):
+            if path.lower().endswith(PROJECT_EXTS):
                 self.window.open_path(path)
                 return
             try:

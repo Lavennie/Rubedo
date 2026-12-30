@@ -1,4 +1,4 @@
-# LiveImageMaker
+# Rubedo
 
 Makes videos from pictures, video and sound. It has two tabs (buttons at the top right):
 **Video editing** puts the material together, **Post processing** adds animated effects on top.
@@ -7,10 +7,10 @@ Makes videos from pictures, video and sound. It has two tabs (buttons at the top
 Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3.3 (any from the last
 ten years; update the driver if the preview says it cannot draw).
 
-- **Windows:** double-click `run.bat` (or `run.pyw`, which skips the console flash). A loading screen
+- **Windows:** double-click `rubedo.bat` (or `rubedo.pyw`, which skips the console flash). A loading screen
   stays up until the app opens. The first start also sets up `.venv` there (needs internet).
   Messages and errors go to `userdata/log.txt`, setup messages to `userdata/setup.log`.
-- **Your own loading picture:** save it as `splash.png` next to `run.pyw`, square, 480x480 or 960x960.
+- **Your own loading picture:** save it as `splash.png` next to `rubedo.pyw`, square, 480x480 or 960x960.
   The bar and text are drawn over the bottom quarter.
 - **Manually:** `python -m pip install -r requirements.txt`, then `python main.py`
 
@@ -171,17 +171,27 @@ plays the sound and export can include it. Projects keep pictures inside the pro
 video and sound files. Projects from earlier versions still open.
 
 ## Settings (Ctrl+,)
-- **General:** text size, handle opacity, and an **extra effects folder** and **extra themes folder**.
+- **General:** text size, the number of files in **File > Open recent**, handle opacity, and an **extra effects folder** and **extra themes folder**.
   These are loaded as well as the ones in the app, and can live anywhere, so they survive deleting the
   app. Something there replaces one with the same name. With an extra themes folder set, themes you
   save go into it, with their pictures.
-- **Themes:** copy a built-in theme (Dark, Light, Lavender, Slime) and change any colour, the curve
-  colours and line styles (with palette generators), and background images and icons.
+- **Themes:** Dark, Light, Graphite (neutral greys with one color), Rubedo, Amethyst, Emerald, Ocean
+  (all built on Graphite), Slime, Blossom and Wheat Field. **New variant…** builds on the chosen theme:
+  shift its hue, saturation and brightness (pictures shift too) and change only the colors you want.
+  Those are marked ●, and ↺ takes them from the base again. **New copy…** duplicates a theme.
+  "Based on" changes the base later.
 - **Shortcuts:** several schemes, one active. Copy "Default" to make your own.
 - **Favorite effects:** which effects are on the toolbar, and in which groups.
 
 Your settings and themes are stored in the `userdata/` folder. Updating the app does not touch it
 (add `userdata/` to `.gitignore`). An old `hotkeys.json` is imported once as the scheme "Imported".
+
+File dialogs start in the folder you used last for opening, saving or exporting. Projects are saved as
+`.rubedo`; `.limproj` files from before the rename still open.
+
+Drop-down lists tick the chosen entry. In the property panels, the wheel over the striped right end
+of a list steps through its choices; anywhere else it scrolls the panel. Characters have **Face shows**
+(eyes and mouth, eyes only, mouth only).
 
 ## More shortcuts
 Ctrl+X / C / V copies keyframes, clips or effects (whatever you clicked last). V turns the selected
@@ -224,7 +234,7 @@ vec3 effect(vec2 uv) {                 // uv: (0,0) is the top left corner
     return tex(uv) + p_color * smoothstep(p_radius, 0.0, d);
 }
 ```
-Each parameter is a uniform `p_<id>`. Helper functions are in `lim/shaders.py`. A Python `effect.py`
+Each parameter is a uniform `p_<id>`. Helper functions are in `rubedo/shaders.py`. A Python `effect.py`
 with `apply(image, p, ctx)` still works too, but runs on the processor; it runs with your permissions,
 so only add ones you trust.
 

@@ -13,15 +13,15 @@ from test_app import app, picture, make_video, streams, settle
 from PySide6.QtCore import Qt, QPointF
 from PySide6.QtTest import QTest
 
-from lim import export as exporter
-from lim.edit import lyrics, sound, transitions
-from lim.edit.model import Clip, Timeline, KIND_PROPS
-from lim.model import Project, Layer, make_clip
-from lim.plugins import discover
-from lim.render import Renderer
-from lim.ui import keyops
-from lim.ui.edit_dialogs import ProjectDialog, LyricsDialog
-from lim.ui.main_window import MainWindow, EFFECTS_DIR
+from rubedo import export as exporter
+from rubedo.edit import lyrics, sound, transitions
+from rubedo.edit.model import Clip, Timeline, KIND_PROPS
+from rubedo.model import Project, Layer, make_clip
+from rubedo.plugins import discover
+from rubedo.render import Renderer
+from rubedo.ui import keyops
+from rubedo.ui.edit_dialogs import ProjectDialog, LyricsDialog
+from rubedo.ui.main_window import MainWindow, EFFECTS_DIR
 
 
 def colour(value, w=64, h=36):
@@ -235,7 +235,7 @@ class Model(unittest.TestCase):
 
 
 def PROP(pid):
-    from lim.edit.model import PROPS
+    from rubedo.edit.model import PROPS
     return PROPS[pid]
 
 

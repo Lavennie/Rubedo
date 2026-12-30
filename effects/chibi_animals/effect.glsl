@@ -90,7 +90,7 @@ vec4 animal2(vec2 q, float px, float t, int k) {
         float snout = c_seg(q, vec2(-0.8, 0.17), vec2(-1.22, 0.24)) - 0.14;
         body = smin_(body, snout, 0.08); part(a, body, A, px, lw);
         paint(a, max(body + 0.03, c_ell(rot(-0.22) * (q - vec2(-0.45, 0.55)), vec2(1.0, 0.38))), B, px);
-        paint(a, c_seg(q, vec2(-1.27, 0.26), vec2(-0.76, 0.3)) - 0.017, A * 0.35, px);
+        if (face_parts != 1) paint(a, c_seg(q, vec2(-1.27, 0.26), vec2(-0.76, 0.3)) - 0.017, A * 0.35, px);
         part(a, c_ell(rot(-0.6 - wag) * (q - vec2(0.12, 0.54)), vec2(0.15, 0.36)), A * 0.88, px, lw);
         face = vec2(-0.42, -0.14); fs = 0.55;
     } else if (k == 31) {                                                                // t-rex
@@ -102,8 +102,10 @@ vec4 animal2(vec2 q, float px, float t, int k) {
         for (int i = 0; i < 4; i++) part(a, c_tri(q, vec2(0.45 + 0.02 * float(i), -0.7 + 0.24 * float(i)), vec2(0.94 - 0.06 * float(i), -0.66 + 0.26 * float(i)), vec2(0.5 + 0.02 * float(i), -0.44 + 0.24 * float(i))), B * 0.82, px, lw * 0.6);
         float head = smin_(c_ell(q - vec2(0.0, -0.4), vec2(0.72, 0.58)), c_ell(q - vec2(-0.05, -0.02), vec2(0.82, 0.34)), 0.16);
         part(a, head, A, px, lw);
+        if (face_parts != 1) {
         paint(a, max(head + 0.04, abs(q.y - 0.1) - 0.016), A * 0.3, px);
         for (int i = -4; i <= 4; i++) { float x = float(i) * 0.15 - 0.04; paint(a, c_tri(q, vec2(x - 0.06, 0.1), vec2(x + 0.06, 0.1), vec2(x, 0.21)), white, px); }
+        }
         paint(a, length(vec2(abs(q.x + 0.04) - 0.14, q.y + 0.16)) - 0.032, A * 0.3, px);
         face = vec2(-0.02, -0.52); fs = 0.62;
     } else if (k == 32) {                                                                // brachiosaurus
@@ -137,8 +139,11 @@ vec4 animal2(vec2 q, float px, float t, int k) {
         part(a, min(c_seg(q, vec2(-0.18, 0.28), vec2(-0.55, 0.52 + wag * 0.2)) - 0.075, min(c_seg(q, vec2(-0.55, 0.52 + wag * 0.2), vec2(-0.74, 0.5)) - 0.03, c_seg(q, vec2(-0.55, 0.52 + wag * 0.2), vec2(-0.68, 0.66)) - 0.03)), A, px, lw * 0.7);
         for (int i = 0; i < 3; i++) part(a, c_ell(rot(-0.9 + 0.35 * float(i)) * (q - vec2(0.1 + 0.08 * float(i), -0.82 + 0.17 * float(i))), vec2(0.07, 0.24)), B * 0.85, px, lw * 0.6);
         float head = smin_(c_ell(q - vec2(-0.2, -0.54), vec2(0.5, 0.43)), c_ell(rot(-0.22) * (q - vec2(-0.66, -0.34)), vec2(0.46, 0.21)), 0.14);
-        part(a, head, A, px, lw); paint(a, max(head + 0.03, abs(q.y + 0.22 - 0.0 * q.x - 0.18 * (q.x + 0.6)) - 0.014) + max(0.0, q.x + 0.35), A * 0.3, px);
+        part(a, head, A, px, lw);
+        if (face_parts != 1) {
+        paint(a, max(head + 0.03, abs(q.y + 0.22 - 0.0 * q.x - 0.18 * (q.x + 0.6)) - 0.014) + max(0.0, q.x + 0.35), A * 0.3, px);
         for (int i = 0; i < 4; i++) { float x = -1.0 + 0.14 * float(i), y = -0.22 + 0.18 * (x + 0.6); paint(a, c_tri(q, vec2(x - 0.045, y), vec2(x + 0.045, y), vec2(x, y + 0.085)), white, px); }
+        }
         paint(a, length(q - vec2(-0.98, -0.44)) - 0.03, A * 0.3, px);
         face = vec2(-0.25, -0.62); fs = 0.46;
     } else if (k == 36 || k == 37) {                                                     // eagle and vulture
@@ -172,9 +177,11 @@ vec4 animal2(vec2 q, float px, float t, int k) {
         float body = smin_(c_ell(q - vec2(-0.3, 0.05), vec2(0.8, 0.66)), tube(q, vec2(0.0, 0.05), vec2(0.6, 0.05), end, 0.5, 0.09), 0.2);
         part(a, body, A, px, lw); paint(a, max(body + 0.03, 0.33 - q.y + 0.16 * sin(q.x * 2.0)), B, px);
         for (int i = 0; i < 3; i++) paint(a, c_seg(q, vec2(0.12 + 0.13 * float(i), -0.12), vec2(0.06 + 0.13 * float(i), 0.2)) - 0.016, A * 0.55, px);
+        if (face_parts != 1) {
         float mouth = max(c_ell(q - vec2(-0.52, 0.34), vec2(0.42, 0.24)), 0.34 - q.y);
         part(a, mouth, vec3(0.45, 0.07, 0.12), px, lw * 0.7);
         for (int i = -3; i <= 3; i++) { float x = -0.52 + 0.11 * float(i); paint(a, max(mouth, c_tri(q, vec2(x - 0.055, 0.34), vec2(x + 0.055, 0.34), vec2(x, 0.46))), white, px); }
+        }
         part(a, c_tri(q, vec2(-0.02, 0.45), vec2(0.45, 1.02 + wag * 0.3), vec2(0.35, 0.34)) - 0.03, A, px, lw);
         face = vec2(-0.5, -0.1); fs = 0.56;
     } else if (k == 39) {                                                                // mantis
@@ -235,7 +242,10 @@ vec4 animal2(vec2 q, float px, float t, int k) {
         eye_patches(a, q, vec2(0.0, -0.18), 0.6, px);
         face = vec2(0.0, -0.18); fs = 0.6;
     }
-    chibi_face(a, (q - face) / fs, p_emotion, t, px / fs);
+    bool own_mouth = k == 30 || k == 31 || k == 34 || k == 38;              // dolphin, t-rex, raptor, shark
+    int asked = face_parts; if (own_mouth) face_parts = 1;
+    if (!own_mouth || asked != 2) chibi_face(a, (q - face) / fs, p_emotion, t, px / fs);
+    face_parts = asked;
     // beaks go over the face
     if (k == 25 || k == 28) { vec2 z = q - face - vec2(0.0, 0.14); vec3 c = k == 25 ? gold : vec3(0.3, 0.22, 0.2);
         part(a, c_tri(z, vec2(-0.14, 0.02), vec2(0.14, 0.02), vec2(0.0, 0.22)) - 0.02, c, px, lw * 0.6); paint(a, c_seg(z, vec2(-0.12, 0.07), vec2(0.12, 0.07)) - 0.01, c * 0.45, px); }
@@ -350,6 +360,7 @@ vec4 animal(vec2 q, float px, float t, int k) {
     return a;
 }
 vec3 effect(vec2 uv) {
+    face_parts = p_face;
     float R = p_radius, px0 = 1.5 / u_res.y; vec2 p = uv * vec2(aspect(), 1.0); vec3 col = tex(uv);
     for (int i = 0; i < p_count; i++) {
         vec4 b = buddy(i, p_count, p_move, vec2(p_center_x * aspect(), p_center_y), R, u_time);

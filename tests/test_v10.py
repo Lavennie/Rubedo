@@ -1,4 +1,4 @@
-"""The loading screen's steps (run.pyw), tried without a window."""
+"""The loading screen's steps (rubedo.pyw), tried without a window."""
 import importlib.machinery
 import importlib.util
 import os
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load():
-    loader = importlib.machinery.SourceFileLoader("lim_launcher", str(ROOT / "run.pyw"))
+    loader = importlib.machinery.SourceFileLoader("rubedo_launcher", str(ROOT / "rubedo.pyw"))
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module
@@ -43,7 +43,7 @@ def start(main_py):
 
 class LoadingScreen(unittest.TestCase):
     def test_reports_reach_the_screen(self):
-        seen = start(f"import sys, time\nsys.path.insert(0, {str(ROOT)!r})\nfrom lim import splash\n"
+        seen = start(f"import sys, time\nsys.path.insert(0, {str(ROOT)!r})\nfrom rubedo import splash\n"
                      "splash.report(0.5, 'Loading effect: Rain')\ntime.sleep(0.6)\nsplash.done()\n"
                      "time.sleep(0.3)\n")
         self.assertIn(("progress", 0.5, "Loading effect: Rain"), seen)

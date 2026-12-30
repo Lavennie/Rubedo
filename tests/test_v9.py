@@ -7,7 +7,7 @@ from pathlib import Path
 
 from test_app import app          # noqa: F401 (sets up Qt)
 
-from lim import plugins, themes
+from rubedo import plugins, themes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +39,7 @@ class FoldersTest(unittest.TestCase):
     def test_themes_are_saved_to_the_extra_folder_with_their_pictures(self):
         picture = self.tmp / "back.png"
         picture.write_bytes(b"not really a picture")
-        theme = themes.load("Dark")
+        theme = themes.spec("Dark")
         themes.set_folder(self.tmp / "data", self.tmp / "keep")
         theme.update(name="Mine", images={"window": str(picture)})
         themes.save(theme)
@@ -47,8 +47,8 @@ class FoldersTest(unittest.TestCase):
         themes.set_folder(self.tmp / "other data", self.tmp / "keep")      # the app was reinstalled
         self.assertIn("Mine", themes.names())
         loaded = themes.load("Mine")
-        self.assertTrue(Path(loaded["images"]["window"]).is_file())
-        themes.save(loaded)                                                  # saving again is fine
+        self.assertTrue(Path(loaded["images"]["window"][0]).is_file())
+        themes.save(themes.spec("Mine"))                                                  # saving again is fine
         themes.delete("Mine")
         self.assertNotIn("Mine", themes.names())
 

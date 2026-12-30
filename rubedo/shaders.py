@@ -360,9 +360,11 @@ void part(inout vec4 acc, float d, vec3 color, float px, float lw) {      // fil
 // 0 happy, 1 laughing, 2 sad, 3 crying, 4 angry, 5 surprised, 6 shy, 7 sleepy, 8 in love, 9 dizzy,
 // 10 smug, 11 scared, 12 wink, 13 cat smile, 14 deadpan, 15 starry, 16 tongue out, 17 determined,
 // 18 nervous, 19 knocked out, 20 fox eyes, 21 no face
+int face_parts = 0;                 // 0 eyes and mouth, 1 eyes only, 2 mouth only
 void chibi_face(inout vec4 acc, vec2 q, int e, float t, float px) {
     if (e == 21) return;
     vec3 ink = vec3(0.13, 0.07, 0.11), pink = vec3(1.0, 0.45, 0.55);
+    if (face_parts != 2) {
     float side = q.x < 0.0 ? -1.0 : 1.0;
     vec2 m = vec2(abs(q.x) - 0.42, q.y);                        // one eye, mirrored
     float blink = smoothstep(0.93, 0.97, fract(t * 0.27)) * smoothstep(1.0, 0.985, fract(t * 0.27));
@@ -401,6 +403,8 @@ void chibi_face(inout vec4 acc, vec2 q, int e, float t, float px) {
     if (e == 3) { float flow = 0.6 + 0.4 * sin(q.y * 26.0 - t * 14.0);
         paint(acc, max(abs(m.x - 0.03 * sin(q.y * 9.0 + t * 5.0)) - 0.075, max(0.16 - m.y, m.y - 0.85)), mix(vec3(0.5, 0.8, 1.0), vec3(0.85, 0.95, 1.0), flow), px); }
     if (e == 18) { vec2 s = q - vec2(0.86, -0.42 + 0.12 * fract(t * 0.6)); paint(acc, min(length(s - vec2(0.0, 0.08)) - 0.1, max(abs(s.x) * 0.9 + abs(s.y + 0.03) * 0.5 - 0.09, s.y - 0.06)), vec3(0.6, 0.85, 1.0), px); }
+    }
+    if (face_parts == 1) return;
     vec2 o = q - vec2(0.0, 0.34);
     float smile = max(abs(length(o - vec2(0.0, -0.1)) - 0.16) - 0.028, 0.02 - o.y);
     float open_ = max(length(o - vec2(0.0, -0.04)) - 0.2, -0.04 - o.y);
@@ -538,7 +542,7 @@ HEADER = """#version 330
 uniform vec2 u_res;
 uniform float u_time, u_scale;
 uniform int u_pass, u_has_field, u_beats;
-uniform sampler2D u_audio;                          // see lim/analysis.py
+uniform sampler2D u_audio;                          // see rubedo/analysis.py
 uniform float u_level, u_bass, u_mid, u_treble, u_beat, u_since;
 float audio_row(float x, float row) { return texture(u_audio, vec2(clamp(x, 0.0, 1.0) * 255.0 / 256.0 + 0.5 / 256.0, (row + 0.5) / 66.0)).r; }
 float heard_spec(float x) { return audio_row(x, 0.0); }                   // loudness of low (0) to high (1) tones

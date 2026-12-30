@@ -13,11 +13,11 @@ from PySide6.QtCore import Qt, QPointF, QEvent
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication
 
-from lim import colorspace as cs
-from lim.model import Project
-from lim.plugins import discover
-from lim.ui import color_picker, commands
-from lim.ui.main_window import MainWindow, EFFECTS_DIR
+from rubedo import colorspace as cs
+from rubedo.model import Project
+from rubedo.plugins import discover
+from rubedo.ui import color_picker, commands
+from rubedo.ui.main_window import MainWindow, EFFECTS_DIR
 
 
 def drag(widget, a, b, button=Qt.LeftButton, steps=8, mods=Qt.NoModifier):
@@ -49,9 +49,9 @@ class Painted(unittest.TestCase):
     """Every effect with an energy field or brush strokes draws with something painted."""
 
     def test_render_painted(self):
-        from lim import gpu as gpus
-        from lim.render import Context, apply_shader
-        from lim.model import Layer
+        from rubedo import gpu as gpus
+        from rubedo.render import Context, apply_shader
+        from rubedo.model import Layer
         effects, _ = discover(EFFECTS_DIR)
         gpu = gpus.get()
         image = picture(160, 90)[..., ::-1].copy()
@@ -166,7 +166,7 @@ class Interaction(unittest.TestCase):
             dialog.set_value(0x3AA0E0)
             self.assertEqual(dialog.value, 0x3AA0E0, name)
         dialog.close()
-        from lim.store import Settings
+        from rubedo.store import Settings
         self.assertEqual(Settings(self.w.settings.folder)["colors"], [{"name": "brand", "color": "#123456"}])
 
     def test_copy_paste_and_toggle(self):

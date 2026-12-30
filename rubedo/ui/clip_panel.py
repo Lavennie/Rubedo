@@ -8,7 +8,7 @@ from .. import themes
 from ..edit.model import FITS
 from .color_picker import HexColorButton
 from .panels import Group, Body, ParamRow, WheelGuard
-from .widgets import spin, scrub_for
+from .widgets import spin, scrub_for, WheelCombo
 
 FIT_NAMES = {"fit": "Fit inside the picture", "fill": "Fill the picture (crops)",
              "stretch": "Stretch", "original": "Original size"}
@@ -92,7 +92,7 @@ class ClipPanel(QScrollArea):
 
     def choice(self, form, label, options, get, set_, merge):
         """options: [(value, name)]"""
-        widget = QComboBox()
+        widget = WheelCombo()
         for value, name in options:
             widget.addItem(name, value)
         widget.setPlaceholderText("multiple values")
@@ -264,7 +264,7 @@ class ClipPanel(QScrollArea):
             else:
                 self.change(lambda c: setattr(c, "style", {**c.style, key: value}), ("style", key))
 
-        font = QComboBox()
+        font = WheelCombo()
         font.addItem("(default)", "")
         for family in QFontDatabase.families():
             font.addItem(family, family)

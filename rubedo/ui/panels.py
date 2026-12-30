@@ -14,7 +14,7 @@ from . import keyops
 from .color_picker import ColorButton
 from .document import MASK
 from .handles import WARP_TOOLS
-from .widgets import ScrubLabel, spin, scrub_for
+from .widgets import ScrubLabel, spin, scrub_for, WheelCombo
 
 
 class Group(QGroupBox):
@@ -71,6 +71,9 @@ class WheelGuard(QObject):
         while widget is not None and widget is not self.panel:
             if isinstance(widget, QScrollBar):
                 break
+            if isinstance(widget, WheelCombo) and self.anchor is None \
+                    and widget.in_wheel_zone(widget.mapFromGlobal(event.globalPosition()).x()):
+                return False                      # the marked end steps through the choices
             if isinstance(widget, (QAbstractSpinBox, QAbstractSlider, QComboBox)):
                 # sliders and drop-down lists never take the wheel
                 if isinstance(widget, QAbstractSpinBox) and self.anchor is None:
@@ -121,7 +124,7 @@ class ParamRow:
             self.editor = QCheckBox("On")
             self.editor.clicked.connect(lambda _: self.edit(int(self.editor.checkState() != Qt.Unchecked)))
         elif param.type == "choice":
-            self.editor = QComboBox()
+            self.editor = WheelCombo()
             for i in param.display_order():
                 self.editor.addItem(param.options[i], i)
             self.editor.setMaxVisibleItems(20)
@@ -187,7 +190,7 @@ class ParamRow:
             tool("Dot size", 0.02, 1.0, 0.02, "node_radius")
             tool("Dot strength", 0.05, 1.0, 0.05, "node_strength")
         else:
-            combo = QComboBox()
+            combo = WheelCombo()
             for value, name in WARP_TOOLS:
                 combo.addItem(name, value)
             combo.setCurrentIndex(combo.findData(overlay.warp_tool))
@@ -344,7 +347,7 @@ class TargetEditor(Group):
             box.clicked.connect(lambda on, uid=other.uid: self.choose(doc, uid, on))
             layout.addWidget(box)
             self.boxes.append(box)
-        self.how = QComboBox()
+        self.how = WheelCombo()
         self.how.addItems(APPLY_HOW)
         self.how.setCurrentIndex(chosen[0].how)
         self.how.setEnabled(any(l.targets for l in chosen))
@@ -381,7 +384,7 @@ class RangeEditor(Group):
         self.doc, self.lists, self.loop_only, self.keep_one = doc, lists, loop_only, keep_one
         form = QFormLayout(self)
         top = QHBoxLayout()
-        self.combo = QComboBox()
+        self.combo = WheelCombo()
         self.add = QPushButton("Add")
         self.delete = QPushButton("Delete")
         self.add.setToolTip("Adds a range in free space. With the playhead inside a range, "
@@ -649,7 +652,7 @@ class PropertyPanel(QScrollArea):
         form.addRow(self.mask_info)
         self.mask_combos = {}
         for attr, title, choices in keyops.MASK_OPTIONS:
-            combo = QComboBox()
+            combo = WheelCombo()
             combo.setPlaceholderText("multiple values")
             for value, name in choices:
                 combo.addItem(name, value)

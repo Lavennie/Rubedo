@@ -6,10 +6,10 @@ import numpy as np
 
 from test_app import app, picture, settle          # noqa: F401 (sets up Qt)
 
-from lim import analysis, plugins
-from lim.media import ImageSource
-from lim.model import Layer, Project, reaches, with_nested
-from lim.render import Renderer
+from rubedo import analysis, plugins
+from rubedo.media import ImageSource
+from rubedo.model import Layer, Project, reaches, with_nested
+from rubedo.render import Renderer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,7 +102,7 @@ class SoundTest(unittest.TestCase):
 
 class ListTest(unittest.TestCase):
     def test_nesting_in_the_window(self):
-        from lim.ui.main_window import MainWindow
+        from rubedo.ui.main_window import MainWindow
         w = MainWindow()
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

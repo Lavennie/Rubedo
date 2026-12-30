@@ -1,4 +1,4 @@
-"""Starts LiveImageMaker behind a loading screen, so no console window is needed.
+"""Starts Rubedo behind a loading screen, so no console window is needed.
 
 On the first start (or when requirements.txt changes) it also sets up .venv. Only the standard library
 is used here, because nothing else is installed yet.
@@ -115,7 +115,7 @@ class Starter:
 
     def set_up(self, working):
         if sys.version_info < (3, 10) or sys.maxsize <= 2 ** 32:
-            raise SetupError("LiveImageMaker needs 64-bit Python 3.10 or newer.\n"
+            raise SetupError("Rubedo needs 64-bit Python 3.10 or newer.\n"
                              f"This is Python {sys.version.split()[0]}.")
         self.log_path.parent.mkdir(exist_ok=True)
         with open(self.log_path, "w", encoding="utf-8") as log:
@@ -177,12 +177,12 @@ class Starter:
 
     def start_app(self, base, set_up):
         self.progress(base + 0.02, "Starting")
-        with tempfile.TemporaryDirectory(prefix="lim_") as folder:
+        with tempfile.TemporaryDirectory(prefix="rubedo_") as folder:
             report = Path(folder) / "progress.txt"
             python = self.venv_python(windowless=True)
             self.process = subprocess.Popen(
                 [str(python), str(self.root / "main.py"), *self.args],
-                env={**os.environ, "LIM_SPLASH": str(report)})
+                env={**os.environ, "RUBEDO_SPLASH": str(report)})
             if WINDOWS:
                 import ctypes
                 ctypes.windll.user32.AllowSetForegroundWindow(self.process.pid)
@@ -235,7 +235,7 @@ class Window:
                 pass
         self.root = root = tk.Tk()
         root.withdraw()
-        root.title("LiveImageMaker")
+        root.title("Rubedo")
         self.scale = max(1.0, root.winfo_fpixels("1i") / 96.0)
         side = round(SIZE * self.scale)
         picture = self.load_picture(side)
@@ -245,7 +245,7 @@ class Window:
         y = (root.winfo_screenheight() - height) // 2
         root.geometry(f"{width}x{height}+{x}+{y}")
         self.canvas = canvas = tk.Canvas(root, width=width, height=height, highlightthickness=0, bd=0,
-                                         bg="#2b2440")
+                                         bg="#241315")
         canvas.pack()
         if picture:
             self.picture = picture                # Tk forgets pictures nobody holds
@@ -256,14 +256,14 @@ class Window:
         unit = width / 480
         self.box = (28 * unit, height - 40 * unit, width - 28 * unit, height - 28 * unit)
         canvas.create_rectangle(16 * unit, height - 104 * unit, width - 16 * unit, height - 14 * unit,
-                                fill="#1b1629", outline="#6b5a99")
-        canvas.create_rectangle(*self.box, fill="#3a3155", outline="")
+                                fill="#180d0f", outline="#8c2f3b")
+        canvas.create_rectangle(*self.box, fill="#3d2529", outline="")
         self.bar = canvas.create_rectangle(self.box[0], self.box[1], self.box[0], self.box[3],
-                                           fill="#c3a6ff", outline="")
-        self.text = canvas.create_text(self.box[0], height - 92 * unit, anchor="nw", fill="#f1ecff",
+                                           fill="#e8404f", outline="")
+        self.text = canvas.create_text(self.box[0], height - 92 * unit, anchor="nw", fill="#fbeff0",
                                        width=self.box[2] - self.box[0], text="Starting",
                                        font=("Segoe UI", -max(11, round(14 * unit))))
-        self.close = canvas.create_text(width - 14 * unit, 12 * unit, text="✕", fill="#d9d0f2",
+        self.close = canvas.create_text(width - 14 * unit, 12 * unit, text="✕", fill="#f0cdd1",
                                         font=("Segoe UI", -max(12, round(17 * unit))))
         canvas.tag_bind(self.close, "<Button-1>", lambda e: self.quit())
         root.bind("<Escape>", lambda e: self.quit())
@@ -299,13 +299,26 @@ class Window:
             return None
 
     def draw_fallback(self, w, h):
+        """A cut red stone on a dark background."""
         c = self.canvas
-        c.create_oval(w * 0.60, h * 0.20, w * 0.76, h * 0.36, fill="#ffd9a8", outline="")
-        c.create_polygon(0, h * 0.68, w * 0.30, h * 0.40, w * 0.62, h * 0.72, w * 0.62, h, 0, h,
-                         fill="#4a3d6e", outline="")
-        c.create_polygon(w * 0.25, h, w * 0.68, h * 0.48, w, h * 0.70, w, h, fill="#5d4b8a", outline="")
-        c.create_text(w / 2, h * 0.11, text="LiveImageMaker", fill="#f1ecff",
-                      font=("Segoe UI", -round(w * 0.075), "bold"))
+        for i, color in enumerate(("#2c1619", "#36191e", "#421b22")):        # a soft glow behind it
+            r = w * (0.34 - 0.07 * i)
+            c.create_oval(w / 2 - r, h * 0.47 - r, w / 2 + r, h * 0.47 + r, fill=color, outline="")
+
+        def facet(color, *points):
+            c.create_polygon(*[v for x, y in points for v in (w * x, h * y)], fill=color, outline="")
+
+        top_l, top_r, left, right = (0.40, 0.31), (0.60, 0.31), (0.30, 0.43), (0.70, 0.43)
+        in_l, in_r, bottom = (0.42, 0.43), (0.58, 0.43), (0.50, 0.70)
+        facet("#ff8a90", top_l, top_r, in_r, in_l)
+        facet("#e8404f", top_l, in_l, left)
+        facet("#b81f34", top_r, right, in_r)
+        facet("#c92a3d", left, in_l, bottom)
+        facet("#f25563", in_l, in_r, bottom)
+        facet("#8c1226", in_r, right, bottom)
+        facet("#ffd9dc", (0.43, 0.33), (0.49, 0.33), (0.45, 0.40))
+        c.create_text(w / 2, h * 0.13, text="Rubedo", fill="#fbeff0",
+                      font=("Segoe UI", -round(w * 0.11), "bold"))
 
     def show_in_taskbar(self):
         """A window without a frame has no taskbar button, and could get lost behind others."""
@@ -350,11 +363,11 @@ class Window:
         c = self.canvas
         w, h = int(c["width"]), int(c["height"])
         unit = w / 480
-        c.itemconfigure(self.bar, fill="#ff8a8a")
-        c.create_rectangle(16 * unit, 30 * unit, w - 16 * unit, h - 120 * unit, fill="#1b1629",
-                           outline="#ff8a8a")
-        c.create_text(30 * unit, 44 * unit, anchor="nw", width=w - 60 * unit, fill="#f1ecff",
-                      text="LiveImageMaker could not start\n\n" + text[-600:],
+        c.itemconfigure(self.bar, fill="#ffb03a")
+        c.create_rectangle(16 * unit, 30 * unit, w - 16 * unit, h - 120 * unit, fill="#180d0f",
+                           outline="#ffb03a")
+        c.create_text(30 * unit, 44 * unit, anchor="nw", width=w - 60 * unit, fill="#fbeff0",
+                      text="Rubedo could not start\n\n" + text[-600:],
                       font=("Segoe UI", -max(11, round(13 * unit))))
         c.itemconfigure(self.text, text="Press Esc or ✕ to close. The full messages are in the userdata "
                                         "folder.")

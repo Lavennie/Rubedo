@@ -18,16 +18,16 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from lim import export as exporter, hotkeys
-from lim import easing
-from lim.curves import Track, Range, add_range, set_range
-from lim.media import ImageSource, VideoSource
-from lim.model import Project, Layer, MaskKey
-from lim.morph import morph
-from lim.plugins import discover
-from lim.render import Renderer
-from lim.ui import keyops
-from lim.ui.main_window import MainWindow, EFFECTS_DIR
+from rubedo import export as exporter, hotkeys
+from rubedo import easing
+from rubedo.curves import Track, Range, add_range, set_range
+from rubedo.media import ImageSource, VideoSource
+from rubedo.model import Project, Layer, MaskKey
+from rubedo.morph import morph
+from rubedo.plugins import discover
+from rubedo.render import Renderer
+from rubedo.ui import keyops
+from rubedo.ui.main_window import MainWindow, EFFECTS_DIR
 
 app = QApplication.instance() or QApplication([])
 
@@ -561,8 +561,8 @@ class Interface(unittest.TestCase):
             self.assertGreater(max(values) - min(values), 10, shape)
 
     def test_themes_settings_dialog(self):
-        from lim import themes
-        from lim.ui.settings_dialog import SettingsDialog
+        from rubedo import themes
+        from rubedo.ui.settings_dialog import SettingsDialog
         self.add("water_ripple")
         for name in ("Light", "Lavender", "Slime", "Dark"):
             self.w.settings["theme"] = name

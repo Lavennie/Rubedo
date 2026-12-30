@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QGrid
                                QMenu, QToolButton, QApplication)
 
 from .. import colorspace as cs
+from .widgets import Combo
 
 _settings = None
 
@@ -249,7 +250,7 @@ class ColorPicker(QDialog):
         box_page = QWidget()
         lay = QVBoxLayout(box_page)
         axes = QHBoxLayout()
-        self.x_axis, self.y_axis = QComboBox(), QComboBox()
+        self.x_axis, self.y_axis = Combo(), Combo()
         axes.addWidget(QLabel("Across"))
         axes.addWidget(self.x_axis, 1)
         axes.addWidget(QLabel("Up"))
@@ -262,7 +263,7 @@ class ColorPicker(QDialog):
 
         model_row = QHBoxLayout()
         model_row.addWidget(QLabel("Colour space"))
-        self.models = QComboBox()
+        self.models = Combo()
         self.models.addItems(list(cs.MODELS))
         model_row.addWidget(self.models, 1)
         left.addLayout(model_row)

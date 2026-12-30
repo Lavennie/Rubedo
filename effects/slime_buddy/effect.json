@@ -55,6 +55,17 @@
    "default": 0
   },
   {
+   "id": "face",
+   "label": "Face shows",
+   "type": "choice",
+   "options": [
+    "Eyes and mouth",
+    "Eyes only",
+    "Mouth only"
+   ],
+   "default": 0
+  },
+  {
    "id": "move",
    "label": "Movement",
    "type": "choice",
