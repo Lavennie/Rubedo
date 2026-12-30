@@ -1,0 +1,70 @@
+{
+ "text_size": 11,
+ "theme": "Rubedo",
+ "extra_effects": "",
+ "extra_themes": "",
+ "handle_opacity": 55,
+ "hotkey_scheme": "Default",
+ "hotkey_schemes": {},
+ "favorites": [
+  {
+   "group": "",
+   "effects": [
+    "color_shift",
+    "camera"
+   ]
+  },
+  {
+   "group": "Light",
+   "effects": [
+    "glow",
+    "god_rays",
+    "light_leak",
+    "lens_flare",
+    "vignette"
+   ]
+  },
+  {
+   "group": "Elements",
+   "effects": [
+    "fire",
+    "water",
+    "lightning",
+    "wind",
+    "rain",
+    "snow"
+   ]
+  },
+  {
+   "group": "Characters",
+   "effects": [
+    "chibi_animals",
+    "monsters",
+    "slime_buddy",
+    "cute_shapes",
+    "emotion_symbols"
+   ]
+  },
+  {
+   "group": "Art",
+   "effects": [
+    "art_worlds",
+    "watercolor",
+    "oil_paint",
+    "pencil_sketch",
+    "comic"
+   ]
+  }
+ ],
+ "templates": [],
+ "last_folders": {
+  "open": "P:\\Projects\\Rubedo\\Test Project",
+  "save": "P:\\Projects\\Rubedo\\Test Project"
+ },
+ "recent": [
+  "P:\\Projects\\Rubedo\\Test Project\\project2.limproj"
+ ],
+ "recent_count": 10,
+ "version": 2,
+ "colors": []
+}
