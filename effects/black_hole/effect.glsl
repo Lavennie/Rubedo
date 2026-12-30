@@ -109,12 +109,16 @@ vec3 effect(vec2 uv) {
             vec3 flat_light = hot * disk_ring(rr) * (0.35 + 1.5 * disk_gas(a, rr, turn)) * side * glow;
             front += flat_light * near_half;
             light += flat_light * (1.0 - near_half) * (1.0 - lift) * open_;
-            // light from the far half comes over the top (and faintly under the bottom) of the hole
-            float high = 1.55 + (x - 1.14) * 2.3, ga = atan(q.y, q.x);
+            // light from the far half is bent towards us both ways: a tall arch over the top
+            // and a narrower one underneath the hole
+            float ga = atan(q.y, q.x);
+            float high = 1.55 + (x - 1.14) * 2.3;
             float over = lift * smoothstep(1.05, 1.16, x) * exp(-max(x - 1.45, 0.0) * 5.0);
             light += mix(tint, vec3(1.0), 0.4 * exp(-max(high - 1.6, 0.0) * 1.8)) * over * (0.35 + 1.5 * disk_gas(ga, high, turn)) * (1.0 - 0.45 * cos(ga)) * glow * open_;
-            float under = smoothstep(0.1, 0.7, q.y / max(x, 0.001)) * exp(-abs(x - 1.17) * 17.0);
-            light += tint * under * (0.3 + disk_gas(-ga, 1.9, turn)) * 0.9 * glow * open_;
+            float low = 1.55 + (x - 1.1) * 3.6;
+            float under = smoothstep(0.0, 0.45, q.y / max(x, 0.001)) * smoothstep(1.04, 1.12, x) * exp(-max(x - 1.3, 0.0) * 7.0)
+                        * (1.0 - near_half * sat(disk_ring(rr) * 1.3));              // the near disk is in front of it
+            light += mix(tint, vec3(1.0), 0.4 * exp(-max(low - 1.6, 0.0) * 1.8)) * under * (0.35 + 1.5 * disk_gas(-ga, low, turn)) * (1.0 - 0.45 * cos(ga)) * glow * open_;
             float ring = max(sd, 0.0) / R;
             vec2 flat_d = rot(0.22) * d;
             for (int n = 0; n < 22; n++) {                           // lumps of matter spiralling in

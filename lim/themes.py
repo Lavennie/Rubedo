@@ -3,6 +3,7 @@ import colorsys
 import json
 import random
 import re
+import shutil
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QRectF, QPointF
@@ -79,24 +80,37 @@ BUILTIN["Slime"] = {
 
 current = dict(BUILTIN["Dark"], name="Dark")
 _folder = Path("userdata")
+_extra = None
 _pixmaps = {}
 
 
-def set_folder(folder):
-    global _folder
+def set_folder(folder, extra=""):
+    """folder: the app's data folder (themes in its "themes"); extra: one more folder of themes."""
+    global _folder, _extra
     _folder = Path(folder)
+    _extra = Path(extra) if extra else None
+    _pixmaps.clear()
+
+
+def theme_folders():
+    """Where themes are, the preferred one first."""
+    return ([_extra] if _extra else []) + [_folder / "themes"]
+
+
+def find(name):
+    return next((f / f"{name}.json" for f in theme_folders() if (f / f"{name}.json").is_file()), None)
 
 
 def names():
-    user = sorted(p.stem for p in (_folder / "themes").glob("*.json"))
+    user = sorted({p.stem for f in theme_folders() for p in f.glob("*.json")})
     return list(BUILTIN) + [n for n in user if n not in BUILTIN]
 
 
 def load(name):
     """A full theme; unknown or damaged entries fall back to Dark."""
     base = json.loads(json.dumps(BUILTIN.get(name, BUILTIN["Dark"])))
-    path = _folder / "themes" / f"{name}.json"
-    if name not in BUILTIN and path.is_file():
+    path = find(name)
+    if name not in BUILTIN and path:
         try:
             user = json.loads(path.read_text(encoding="utf-8"))
             base["colors"].update({k: v for k, v in user.get("colors", {}).items()
@@ -104,6 +118,8 @@ def load(name):
             for key in ("curves", "styles", "images"):
                 if user.get(key):
                     base[key] = user[key]
+            base["images"] = {role: str(path.parent / ref) if ref.startswith("images/") else ref
+                              for role, ref in base["images"].items()}
         except (ValueError, OSError, AttributeError, TypeError):
             pass
     else:
@@ -116,15 +132,27 @@ def save(theme):
     name = re.sub(r'[\\/:*?"<>|]', "", theme["name"]).strip()
     if not name or name in BUILTIN:
         raise ValueError("Choose a different theme name.")
-    folder = _folder / "themes"
+    folder = theme_folders()[0]
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{name}.json").write_text(json.dumps(theme, indent=1), encoding="utf-8")
+    images = {}
+    for role, ref in theme.get("images", {}).items():      # pictures travel with the theme
+        source = Path(ref)
+        if not ref.startswith("builtin:") and source.is_file():
+            target = folder / "images" / f"{name} {role}{source.suffix.lower()}"
+            if source.resolve() != target.resolve():
+                target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(source, target)
+            ref = f"images/{target.name}"
+        images[role] = ref
+    (folder / f"{name}.json").write_text(json.dumps(dict(theme, images=images), indent=1),
+                                         encoding="utf-8")
     return name
 
 
 def delete(name):
     if name not in BUILTIN:
-        (_folder / "themes" / f"{name}.json").unlink(missing_ok=True)
+        for folder in theme_folders():
+            (folder / f"{name}.json").unlink(missing_ok=True)
 
 
 def use(theme):

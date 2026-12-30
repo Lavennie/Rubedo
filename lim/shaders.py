@@ -359,8 +359,9 @@ void part(inout vec4 acc, float d, vec3 color, float px, float lw) {      // fil
 // Eyes, brows, mouth and blush. q: face units, eyes at x = +-0.42, y = 0; mouth near y = 0.34.
 // 0 happy, 1 laughing, 2 sad, 3 crying, 4 angry, 5 surprised, 6 shy, 7 sleepy, 8 in love, 9 dizzy,
 // 10 smug, 11 scared, 12 wink, 13 cat smile, 14 deadpan, 15 starry, 16 tongue out, 17 determined,
-// 18 nervous, 19 knocked out
+// 18 nervous, 19 knocked out, 20 fox eyes, 21 no face
 void chibi_face(inout vec4 acc, vec2 q, int e, float t, float px) {
+    if (e == 21) return;
     vec3 ink = vec3(0.13, 0.07, 0.11), pink = vec3(1.0, 0.45, 0.55);
     float side = q.x < 0.0 ? -1.0 : 1.0;
     vec2 m = vec2(abs(q.x) - 0.42, q.y);                        // one eye, mirrored
@@ -369,7 +370,16 @@ void chibi_face(inout vec4 acc, vec2 q, int e, float t, float px) {
     float blush = e == 6 || e == 8 ? 0.85 : e == 14 || e == 19 || e == 11 ? 0.0 : 0.5;
     float b = c_ell(vec2(abs(q.x) - 0.62, q.y - 0.24), vec2(0.17, 0.1));
     float ba = sat(-b / 0.08 + 0.3) * blush; acc = acc * (1.0 - ba) + vec4(pink * ba, ba);
-    if (closed_up) paint(acc, max(abs(length(m - vec2(0.0, 0.07)) - 0.13) - 0.035, m.y - 0.05), ink, px);
+    if (e == 20) {                                     // fox eyes: long and narrow, swept up at the outer corner
+        vec2 z = rot(0.36) * m;
+        paint(acc, c_ell(rot(0.36) * (m - vec2(0.09, -0.07)), vec2(0.17, 0.07)), vec3(0.93, 0.25, 0.22), px);
+        float lens = max(length(z - vec2(0.0, 0.23)) - 0.31, length(z + vec2(0.0, 0.22)) - 0.31);
+        paint(acc, lens - 0.02, ink, px);
+        paint(acc, max(lens + 0.012, length(z) - 0.085), vec3(1.0, 0.78, 0.2), px);
+        paint(acc, max(lens + 0.012, c_ell(z, vec2(0.02, 0.08))), ink, px);
+        paint(acc, c_seg(z, vec2(0.16, -0.01), vec2(0.31, -0.06)) - 0.022, ink, px);
+    }
+    else if (closed_up) paint(acc, max(abs(length(m - vec2(0.0, 0.07)) - 0.13) - 0.035, m.y - 0.05), ink, px);
     else if (e == 7) paint(acc, max(abs(length(m + vec2(0.0, 0.07)) - 0.13) - 0.032, 0.02 - m.y), ink, px);
     else if (e == 19) { vec2 z = abs(rot(PI * 0.25) * m); paint(acc, max(min(z.x, z.y) - 0.035, max(z.x, z.y) - 0.17), ink, px); }
     else if (e == 9) { float r = length(m), a = atan(m.y, m.x); paint(acc, max(abs(fract(r * 11.0 - a * side / TAU - t * 2.0) - 0.5) / 11.0 - 0.018, r - 0.19), ink, px); }
@@ -399,13 +409,24 @@ void chibi_face(inout vec4 acc, vec2 q, int e, float t, float px) {
     else if (e == 2 || e == 3) paint(acc, max(abs(length(o - vec2(0.0, 0.16)) - 0.14) - 0.028, o.y - 0.06), ink, px);
     else if (e == 4) paint(acc, c_ell(o - vec2(0.0, 0.05), vec2(0.17, 0.09 + 0.02 * sin(t * 18.0))), vec3(0.45, 0.08, 0.1), px);
     else if (e == 5) paint(acc, c_ell(o - vec2(0.0, 0.04), vec2(0.09, 0.13)), vec3(0.45, 0.08, 0.12), px);
-    else if (e == 13) paint(acc, max(abs(length(vec2(abs(o.x) - 0.09, o.y)) - 0.09) - 0.025, -o.y), ink, px);
+    else if (e == 13 || e == 20) paint(acc, max(abs(length(vec2(abs(o.x) - 0.09, o.y)) - 0.09) - 0.025, -o.y), ink, px);
     else if (e == 16) { paint(acc, c_ell(o - vec2(0.05, 0.08), vec2(0.09, 0.12)), pink, px); paint(acc, c_seg(o, vec2(-0.17, 0.0), vec2(0.17, 0.0)) - 0.028, ink, px); }
     else if (e == 10) paint(acc, max(abs(length(o - vec2(0.08, -0.12)) - 0.19) - 0.028, max(0.02 - o.y, -o.x + 0.0)), ink, px);
     else if (e == 11 || e == 18) paint(acc, max(abs(o.y - 0.035 * sin(o.x * 36.0 + t * 8.0)) - 0.026, abs(o.x) - 0.18), ink, px);
     else if (e == 14 || e == 17 || e == 7) paint(acc, max(abs(o.x) - (e == 7 ? 0.06 : 0.14), abs(o.y) - 0.026), ink, px);
     else if (e == 6) paint(acc, max(abs(o.y - 0.02 * sin(o.x * 40.0)) - 0.024, abs(o.x) - 0.12), ink, px);
     else paint(acc, c_ell(o - vec2(0.0, 0.03), vec2(0.1, 0.07)), vec3(0.45, 0.08, 0.12), px);
+}
+// A bent, tapering limb from a through b to c, thick r0 at the start and r1 at the end.
+float tube(vec2 p, vec2 a, vec2 b, vec2 c, float r0, float r1) {
+    float d = 1e3; vec2 before = a;
+    for (int i = 1; i <= 10; i++) {
+        float s = float(i) / 10.0; vec2 now = mix(mix(a, b, s), mix(b, c, s), s), e = now - before, w = p - before;
+        float h = sat(dot(w, e) / max(dot(e, e), 1e-6));
+        d = min(d, length(w - e * h) - mix(r0, r1, (float(i - 1) + h) / 10.0));
+        before = now;
+    }
+    return d;
 }
 float c_glow(float d, float w) { return exp(-d * d / (w * w)); }
 // Where buddy number i of n is, and how it is squashed: xy centre, zw scale.
@@ -535,7 +556,7 @@ def effect_source(params, body, together=()):
     """The whole fragment shader of an effect: header, uniforms for its parameters, its code."""
     lines = [HEADER]
     for p in params:
-        if p.id in ("strength", "react", "playback") or p.type in ("field", "warp"):
+        if p.id in ("strength", "shape_only", "react", "playback") or p.type in ("field", "warp"):
             continue
         kind = {"float": "float", "color": "vec3"}.get(p.type, "int")
         lines.append(f"uniform {kind} p_{p.id};\n")

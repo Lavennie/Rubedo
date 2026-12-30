@@ -3,7 +3,7 @@
  "category": "Characters/Animals & Monsters",
  "icon": "👾",
  "order": 4,
- "description": "Friendly monsters: one-eyed blob, imp, mushroom, pumpkin, alien, robot, mimic and more.",
+ "description": "Friendly monsters and fantasy creatures: blob, imp, mimic, carbuncle, phoenix, hydra, dragons, dokkaebi, yeti and more.",
  "params": [
   {
    "id": "kind",
@@ -21,7 +21,15 @@
     "Mimic chest",
     "Cactus",
     "Flame sprite",
-    "Onigiri"
+    "Onigiri",
+    "Carbuncle",
+    "Phoenix",
+    "Hydra",
+    "Chinese dragon",
+    "Basilisk",
+    "Dokkaebi",
+    "Wyvern",
+    "Yeti"
    ],
    "default": 0,
    "sets": [
@@ -60,8 +68,33 @@
     },
     {
      "color": "#fbfaf4"
+    },
+    {
+     "color": "#b9854c"
+    },
+    {
+     "color": "#f2452c"
+    },
+    {
+     "color": "#4aa86a"
+    },
+    {
+     "color": "#e0392e"
+    },
+    {
+     "color": "#6a9c3a"
+    },
+    {
+     "color": "#e8584a"
+    },
+    {
+     "color": "#5b8fd6"
+    },
+    {
+     "color": "#eef5ff"
     }
-   ]
+   ],
+   "sorted": true
   },
   {
    "id": "emotion",
@@ -87,7 +120,9 @@
     "Tongue out",
     "Determined",
     "Nervous",
-    "Knocked out"
+    "Knocked out",
+    "Fox eyes",
+    "No face"
    ],
    "default": 0
   },

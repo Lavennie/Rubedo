@@ -56,14 +56,23 @@ class Document(QObject):
         key = (id(self.effect), *map(id, others))     # asked for constantly while drawing
         cached = self.__dict__.get("_common")
         if cached and cached[0] == key:
-            return cached[1]
+            return self._offered(cached[1])
 
         def same(p, q):
             return q is not None and (p.type, p.options) == (q.type, q.options)
 
         found = [p for p in self.effect.params if all(same(p, e.param(p.id)) for e in others)]
         self._common = (key, found)
-        return found
+        return self._offered(found)
+
+    def _offered(self, params):
+        """"Hide it, use only its shape" means something only when others are applied to it."""
+        layers = self.project.layers
+        for layer in self.layers:
+            track = layer.tracks.get("shape_only")
+            if track and (track.value or track.keys) or any(getattr(layer, "uid", None) in o.targets for o in layers if getattr(o, "targets", None)):
+                return params
+        return [p for p in params if p.id != "shape_only"]
 
     def params(self):
         """Selected properties (may be none)."""

@@ -7,6 +7,9 @@ from pathlib import Path
 DEFAULTS = {
     "text_size": 10,
     "theme": "Dark",
+    "extra_effects": "",           # more effects, from a folder outside the app
+    "extra_themes": "",            # the same for colour themes; new themes are saved there
+    "handle_opacity": 55,          # percent: handles and the mask tint over the picture
     "hotkey_scheme": "Default",
     "hotkey_schemes": {},          # name -> {action: key}, only differences from Default
     "favorites": [

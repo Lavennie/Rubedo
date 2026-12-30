@@ -20,11 +20,17 @@ class Param:
     options: list = field(default_factory=list)
     integrate: bool = False  # shaders also get the running total (for speeds)
     sets: list = field(default_factory=list)   # choice: per option, other properties to set with it
+    sorted: bool = False     # choice: listed by name (the stored number stays the position in options)
 
     @property
     def painted(self):
         """Edited on the picture instead of with a number."""
         return self.type in ("field", "warp")
+
+    def display_order(self):
+        """The option numbers in the order they are offered."""
+        order = range(len(self.options))
+        return sorted(order, key=lambda i: self.options[i].lower()) if self.sorted else list(order)
 
     def clamp(self, v):
         if self.painted:
@@ -37,6 +43,11 @@ STRENGTH = Param("strength", "Strength", default=1.0)
 # on every effect: its strength can follow the music
 REACT = Param("react", "Follows sound", "choice", default=0, max=5, step=1,
               options=["No", "Loudness", "Bass", "Middle tones", "High tones", "Beat"])
+
+# on every effect, shown once others are applied to it: fades it away while they keep its shape
+SHAPE_ONLY = Param("shape_only", "Hide it, use only its shape", default=0.0)
+# the properties the program handles itself: shaders do not see them
+BUILT_IN = ("strength", "shape_only", "playback", "react")
 
 # effects that move can be held still, and those that build up first can skip that part
 ANIMATION = ["Animated", "Still picture"]
@@ -91,7 +102,7 @@ def _make_param(d):
         p.default = parse_color(p.default or "#ffffff")
     if p.painted:
         p.default = []
-    if p.id == "strength" or p.min > p.max:
+    if p.id in ("strength", "shape_only") or p.min > p.max:
         raise ValueError(f"bad parameter '{p.id}'")
     if not p.painted:
         p.default = p.clamp(p.default)
@@ -131,13 +142,13 @@ def _check_handles(handles, params):
 
 def load_effect(folder: Path):
     meta = json.loads((folder / "effect.json").read_text(encoding="utf-8-sig"))
-    params = [STRENGTH] + [_make_param(p) for p in meta.get("params", [])] + [REACT]
+    params = [STRENGTH, SHAPE_ONLY] + [_make_param(p) for p in meta.get("params", [])] + [REACT]
     intro = meta.get("intro", [])
     body = folder / "effect.glsl"
     moves = intro or any(p.integrate for p in params) or (
         body.is_file() and "u_time" in body.read_text(encoding="utf-8-sig"))
     if moves and all(p.id != "playback" for p in params):
-        params.insert(1, playback_param(bool(intro)))
+        params.insert(2, playback_param(bool(intro)))
     by_id = {p.id: p for p in params}
     for item in intro:
         if not isinstance(item, (int, float)) and (item if isinstance(item, str) else item[0]) not in by_id:
@@ -177,15 +188,29 @@ def load_effect(folder: Path):
                   bool(meta.get("audio", False)), meta.get("together", []), intro)
 
 
-def discover(root: Path):
-    """Returns ({id: Effect}, [error messages]). A broken effect never stops the app."""
-    effects, errors = {}, []
-    for folder in sorted(root.iterdir()) if root.is_dir() else []:
-        if not (folder / "effect.json").is_file():
-            continue
+def discover(roots, progress=None):
+    """Returns ({id: Effect}, [error messages]). A broken effect never stops the app.
+
+    roots: a folder or several; a later one replaces effects of the same id from an earlier one.
+    progress(done, total, name) is called for every effect folder."""
+    if isinstance(roots, (str, Path)):
+        roots = [roots]
+    folders, errors = {}, []
+    for root in map(Path, roots):
         try:
-            effects[folder.name] = load_effect(folder)
+            if not root.is_dir():
+                errors.append(f"effects folder not found: {root}")
+                continue
+            folders.update({f.name: f for f in root.iterdir() if (f / "effect.json").is_file()})
+        except OSError as e:
+            errors.append(f"effects folder {root}: {e}")
+    effects = {}
+    for i, (name, folder) in enumerate(sorted(folders.items())):
+        if progress:
+            progress(i, len(folders), name)
+        try:
+            effects[name] = load_effect(folder)
         except Exception as e:
-            errors.append(f"{folder.name}: {e}")
+            errors.append(f"{name}: {e}")
     ordered = sorted(effects.values(), key=lambda e: (e.order, e.name))
     return {e.id: e for e in ordered}, errors

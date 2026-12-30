@@ -165,7 +165,7 @@ def apply_shader(gpu, effect, image, values, ctx, extra=None):
     textures = {"u_original": image}
     has_field = 0
     for p in effect.params:
-        if p.id in ("strength", "react", "playback"):
+        if p.id in ("strength", "shape_only", "react", "playback"):
             continue
         value = values[p.id]
         if p.type == "field":
@@ -257,38 +257,42 @@ class Renderer:
             for member in group or [layer]:
                 mine += [m for m in modifiers.get(member.uid, [])
                          if m not in seen and m not in mine and m.enabled and m.active_range(t)]
-            if layer.hidden and not mine:
-                return image
+            fade = layer.value(effect.param("shape_only"), t)
             try:
                 made = self.apply_layer(gpu, layer, effect, image, t, scale, size, live, listen,
-                                        free=free and not mine and not layer.hidden,
-                                        group=group)
+                                        free=free and not mine and not fade, group=group)
             except Exception as e:
                 self.errors[layer.name] = str(e)
                 return image
-            if layer.hidden:        # only its outline counts: those on it show inside (or outside) it
-                shown = image
+            if made is image:                # nothing was added, so there is nothing to change
+                return image
+            res = (float(size[0]), float(size[1]))
+            shown = None
+            if fade < 1:                     # the effect itself, with those on it
+                shown = made
                 for other in mine:
                     changed = stage(other, shown, seen | {other}, False)
                     if changed is shown:
                         continue
-                    uniforms = {"u_how": 4 if other.how == 2 else 3,
-                                "u_res": (float(size[0]), float(size[1]))}
-                    textures = {"u_before": image, "u_made": made, "u_changed": changed, "u_plain": shown}
-                    shown = gpu.draw(gpus.ONTO, gpu.acquire(size), uniforms, textures)
+                    textures = {"u_before": image, "u_made": shown, "u_changed": changed}
+                    if other.how == 0:       # before + (change of picture with it - change without it)
+                        textures["u_plain"] = stage(other, image, seen | {other}, False)
+                    shown = gpu.draw(gpus.ONTO, gpu.acquire(size),
+                                     {"u_how": int(other.how), "u_res": res}, textures)
+            if fade <= 0:
                 return shown
+            outline = image                  # only its shape counts: those on it show inside or outside
             for other in mine:
-                if made is image:          # nothing was added, so there is nothing to change
-                    break
-                changed = stage(other, made, seen | {other}, False)
-                if changed is made:
+                changed = stage(other, outline, seen | {other}, False)
+                if changed is outline:
                     continue
-                uniforms = {"u_how": int(other.how), "u_res": (float(size[0]), float(size[1]))}
-                textures = {"u_before": image, "u_made": made, "u_changed": changed}
-                if other.how == 0:          # before + (change of picture with it - change without it)
-                    textures["u_plain"] = stage(other, image, seen | {other}, False)
-                made = gpu.draw(gpus.ONTO, gpu.acquire(size), uniforms, textures)
-            return made
+                outline = gpu.draw(gpus.ONTO, gpu.acquire(size),
+                                   {"u_how": 4 if other.how == 2 else 3, "u_res": res},
+                                   {"u_before": image, "u_made": made, "u_changed": changed, "u_plain": outline})
+            if shown is None:
+                return outline
+            return gpu.draw(gpus.MIX, gpu.acquire(size), {"u_strength": float(fade), "u_masked": 0},
+                            {"u_base": shown, "u_effect": outline})
 
         for layer in project.layers:
             if not layer.targets:

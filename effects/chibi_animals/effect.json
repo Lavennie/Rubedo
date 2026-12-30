@@ -34,7 +34,26 @@
     "Sheep",
     "Duck",
     "Turtle",
-    "Axolotl"
+    "Axolotl",
+    "Chicken",
+    "Horse",
+    "Peacock",
+    "Sparrow",
+    "Jellyfish",
+    "Dolphin",
+    "T-Rex",
+    "Brachiosaurus",
+    "Triceratops",
+    "Velociraptor",
+    "Deer",
+    "Eagle",
+    "Vulture",
+    "Shark",
+    "Mantis",
+    "Bee",
+    "Butterfly",
+    "Crow",
+    "Manta ray"
    ],
    "default": 0,
    "sets": [
@@ -137,8 +156,85 @@
     {
      "color": "#ffb6cd",
      "color2": "#ff5f8a"
+    },
+    {
+     "color": "#fbf6ee",
+     "color2": "#e8362e"
+    },
+    {
+     "color": "#b0713f",
+     "color2": "#4a2a1c"
+    },
+    {
+     "color": "#1f6fd0",
+     "color2": "#3fae5a"
+    },
+    {
+     "color": "#a9713f",
+     "color2": "#f1e3cc"
+    },
+    {
+     "color": "#e79be8",
+     "color2": "#ffd0f2"
+    },
+    {
+     "color": "#5aa8d8",
+     "color2": "#e8f6ff"
+    },
+    {
+     "color": "#6fae45",
+     "color2": "#f3e6a6"
+    },
+    {
+     "color": "#63b7a0",
+     "color2": "#dff0c0"
+    },
+    {
+     "color": "#e5a04c",
+     "color2": "#f6d79a"
+    },
+    {
+     "color": "#c96f42",
+     "color2": "#f2ddb0"
+    },
+    {
+     "color": "#c98d55",
+     "color2": "#fff0d8"
+    },
+    {
+     "color": "#6b4530",
+     "color2": "#fbf8f0"
+    },
+    {
+     "color": "#4a3b3a",
+     "color2": "#eaa79a"
+    },
+    {
+     "color": "#6f8ea8",
+     "color2": "#f4f7fa"
+    },
+    {
+     "color": "#74c23c",
+     "color2": "#d6f27a"
+    },
+    {
+     "color": "#ffcc2e",
+     "color2": "#2b2126"
+    },
+    {
+     "color": "#ff8a3d",
+     "color2": "#ffe36b"
+    },
+    {
+     "color": "#34314a",
+     "color2": "#6a6390"
+    },
+    {
+     "color": "#3f5578",
+     "color2": "#e8eef8"
     }
-   ]
+   ],
+   "sorted": true
   },
   {
    "id": "emotion",
@@ -164,7 +260,9 @@
     "Tongue out",
     "Determined",
     "Nervous",
-    "Knocked out"
+    "Knocked out",
+    "Fox eyes",
+    "No face"
    ],
    "default": 0
   },

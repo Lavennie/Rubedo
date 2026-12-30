@@ -16,7 +16,7 @@ vec3 effect(vec2 uv) {
         vec4 a = vec4(0.0); float px = px0 / R;
         part(a, d, c, px, 0.05);
         paint(a, max(d + 0.07, c_ell(rot(0.65) * (q - vec2(-0.36, -0.42)), vec2(0.2, 0.1))), mix(c, vec3(1.0), 0.75), px);
-        int e = p_emotion == 20 ? (i * 7) % 20 : p_emotion;
+        int e = p_emotion == 20 ? (i * 8) % 21 : p_emotion > 20 ? p_emotion - 1 : p_emotion;   // 20 is 'each different'
         vec2 face = vec2(s == 10 ? -0.3 : 0.0, s == 3 || s == 9 ? 0.2 : 0.0); float fs = s == 4 || s == 10 || s == 6 ? 0.55 : 0.72;
         chibi_face(a, (q - face) / fs, e, u_time + fi * 2.1, px / fs);
         col = col * (1.0 - a.a) + a.rgb;

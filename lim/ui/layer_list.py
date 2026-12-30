@@ -202,7 +202,8 @@ class LayerPanel(QWidget):
                     swatch.addPixmap(pixmap, QIcon.Selected)     # not tinted by the highlight
                 item.setData(Qt.DecorationRole, swatch)
                 depth, on = self.describe(layer)
-                if layer.hidden:
+                track = layer.tracks.get("shape_only")
+                if track and (track.value or track.keys):
                     on = f"shape only, {on}" if on else "shape only"
                 item.setData(DEPTH_ROLE, depth)
                 item.setData(ON_ROLE, on)
@@ -271,11 +272,6 @@ class LayerPanel(QWidget):
             self.add_menu_builder(menu.addMenu("Add effect"))
         if self.doc.layer:
             menu.addSeparator()
-            if self.has_children(self.doc.layers):
-                action = menu.addAction("Hide it, only use its shape")
-                action.setCheckable(True)
-                action.setChecked(all(l.hidden for l in self.doc.layers))
-                action.triggered.connect(self.set_hidden)
             if any(l.targets for l in self.doc.layers):
                 menu.addAction("Apply to the whole picture", self.unnest)
             for i in ("rename_effect", "duplicate_effect", "delete",
@@ -315,18 +311,6 @@ class LayerPanel(QWidget):
         rest = [l for l in layers if l not in moved]
         at = max(rest.index(l) for l in with_nested(rest, [parent])) + 1
         self._reorder(rest[:at] + moved + rest[at:], changed=True)
-
-    def has_children(self, layers):
-        """Is something applied to these (or are they hidden already, so it can be undone)?"""
-        return any(l.hidden or any(l.uid in other.targets for other in self.doc.project.layers)
-                   for l in layers)
-
-    def set_hidden(self, hidden):
-        for layer in self.doc.layers:
-            layer.hidden = bool(hidden)
-        self.doc.commit()
-        self.doc.structure.emit()
-        self.doc.changed.emit()
 
     def unnest(self):
         for layer in self.doc.layers:

@@ -21,6 +21,11 @@ def start():
         return run(sys.argv)
     except Exception as e:
         traceback.print_exc()
+        try:
+            from lim import splash
+            splash.done()           # close the loading screen, so the message is not behind it
+        except Exception:
+            pass
         if sys.platform.startswith("win"):
             import ctypes
             where = f"\n\nDetails: {log}" if log else ""

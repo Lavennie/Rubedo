@@ -19,6 +19,14 @@ from .. import themes
 
 GRAB = 10          # how close (pixels) counts as on a handle
 ARM = 56           # length of a direction arrow
+OPACITY = 0.55           # how solid handles and the mask tint are drawn over the picture
+
+
+def set_opacity(percent):
+    global OPACITY
+    OPACITY = min(1.0, max(0.1, percent / 100))
+
+
 WARP_TOOLS = (("push", "Push"), ("twirl_left", "Twirl left"), ("twirl_right", "Twirl right"),
               ("bloat", "Bloat"), ("pinch", "Pinch"), ("restore", "Restore"))
 
@@ -416,6 +424,7 @@ class EffectHandles(QObject):
         if not specs:
             return
         p.save()
+        p.setOpacity(OPACITY)
         p.setRenderHint(QPainter.Antialiasing)
         hot = self._hot
         for i, h in enumerate(specs):
@@ -610,6 +619,7 @@ class ClipHandles(QObject):
             return
         corners, knob = self.points(g)
         p.save()
+        p.setOpacity(OPACITY)
         p.setRenderHint(QPainter.Antialiasing)
         _outline(p, lambda: p.drawPolygon(QPolygonF(corners)), themes.c("accent"))
         top = (corners[0] + corners[1]) / 2

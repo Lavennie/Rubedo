@@ -22,6 +22,8 @@ from ..store import Settings
 from ..media import open_source, IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
+from .. import splash
+from . import handles
 from ..render import Renderer
 from . import color_picker, commands, keyops
 from .canvas import Canvas
@@ -111,14 +113,17 @@ class MainWindow(QMainWindow):
         self.effects_dir = Path(effects_dir)
         self.settings = Settings(data_dir)
         color_picker.configure(self.settings)
-        themes.set_folder(data_dir)
+        themes.set_folder(data_dir, self.settings["extra_themes"])
+        handles.set_opacity(self.settings["handle_opacity"])
         self._import_old_hotkeys()
         themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
                      self.settings["text_size"])
         self.keys, key_warnings = hotkeys.resolve(self.scheme())
         if self.settings.warning:
             key_warnings.insert(0, self.settings.warning)
-        effects, errors = discover(self.effects_dir)
+        effects, errors = discover(self.effect_folders(), _loading_effects)
+        self._loaded_folders = self.effect_folders()
+        splash.report(0.8, "Building the window")
         self.transitions, transition_errors = transition_plugins.discover()
         errors += transition_errors
         self.mode = "effects"
@@ -296,11 +301,19 @@ class MainWindow(QMainWindow):
                 self.settings["hotkey_scheme"] = "Imported"
                 self.settings.save()
 
+    def effect_folders(self):
+        extra = self.settings["extra_effects"]
+        return [self.effects_dir] + ([Path(extra)] if extra else [])
+
     def apply_settings(self):
         try:
             self.settings.save()
         except OSError as e:
             QMessageBox.warning(self, "Settings", f"Could not save: {e}")
+        themes.set_folder(self.settings.folder, self.settings["extra_themes"])
+        handles.set_opacity(self.settings["handle_opacity"])
+        if self.effect_folders() != self._loaded_folders:
+            self.reload_effects()
         themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
                      self.settings["text_size"])
         self.keys, warnings = hotkeys.resolve(self.scheme())
@@ -592,7 +605,7 @@ class MainWindow(QMainWindow):
                 self.action(menu, "toggle_effect", "Turn on/off", lambda: commands.toggle_effect(self))]
         menu.addSeparator()
         for action_id, text, fn in (
-                ("open_effects_folder", "Open effects folder", self.open_effects_folder),
+                ("open_effects_folder", "Open effects folders", self.open_effects_folder),
                 ("reload_effects", "Reload effects and transitions", self.reload_effects)):
             existing = self.actions_by_id.get(action_id)
             if existing:
@@ -601,13 +614,16 @@ class MainWindow(QMainWindow):
                 self.action(menu, action_id, text, fn)
 
     def open_effects_folder(self):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.effects_dir)))
+        for folder in self.effect_folders():
+            if folder.is_dir():
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     def show_key_warnings(self, warnings):
         QMessageBox.warning(self, "Settings", "\n".join(warnings))
 
     def reload_effects(self):
-        effects, errors = discover(self.effects_dir)
+        effects, errors = discover(self.effect_folders())
+        self._loaded_folders = self.effect_folders()
         for a in self.effect_actions:
             self.toolbar.removeAction(a)
             self.actions_by_id = {k: v for k, v in self.actions_by_id.items() if v is not a}
@@ -919,12 +935,20 @@ class MainWindow(QMainWindow):
             e.ignore()
 
 
+def _loading_effects(done, total, name):
+    splash.report(0.2 + 0.6 * done / max(1, total), f"Loading effect: {name}")
+
+
 def run(argv):
+    splash.report(0.1, "Starting")
     app = QApplication(argv)
     app.setStyle("Fusion")
     QImageReader.setAllocationLimit(1024)
+    splash.report(0.2, "Loading effects")
     window = MainWindow()
+    splash.report(0.95, "Opening")
     window.show()
     if len(argv) > 1:
         window.open_path(argv[1])
+    QTimer.singleShot(0, splash.done)          # once the window is on screen
     return app.exec()

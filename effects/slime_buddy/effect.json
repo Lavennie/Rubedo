@@ -21,7 +21,8 @@
     "Drop slime",
     "Ghost slime"
    ],
-   "default": 0
+   "default": 0,
+   "sorted": true
   },
   {
    "id": "emotion",
@@ -47,7 +48,9 @@
     "Tongue out",
     "Determined",
     "Nervous",
-    "Knocked out"
+    "Knocked out",
+    "Fox eyes",
+    "No face"
    ],
    "default": 0
   },

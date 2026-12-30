@@ -103,7 +103,7 @@ class HiddenParentTest(unittest.TestCase):
         near = np.abs(lit - 60).max(axis=2) > 3
         kept = cv2.dilate(near.astype(np.uint8), np.ones((13, 13), np.uint8)) == 0      # well away from it
         parent, child = make("emotion_symbols", radius=0.25), make("invert")
-        parent.hidden = True
+        parent.track(EFFECTS["emotion_symbols"].param("shape_only")).value = 1.0
         child.targets = [parent.uid]
         inside = self.picture(parent, child)
         child.how = 2
@@ -115,9 +115,23 @@ class HiddenParentTest(unittest.TestCase):
 
     def test_a_hidden_effect_without_children_draws_nothing_and_is_saved(self):
         parent = make("emotion_symbols")
-        parent.hidden = True
+        parent.track(EFFECTS["emotion_symbols"].param("shape_only")).value = 1.0
         self.assertEqual(np.abs(self.picture(parent) - 60).max(), 0)
-        self.assertTrue(type(parent).from_dict(parent.to_dict()).hidden)
+        old = parent.to_dict()
+        old["tracks"], old["hidden"] = {}, True
+        self.assertEqual(type(parent).from_dict(old).tracks["shape_only"].value, 1.0)
+
+    def test_the_slider_fades_between_shown_and_shape_only(self):
+        parent, child = make("emotion_symbols", radius=0.25), make("invert")
+        child.targets = [parent.uid]
+        track = parent.track(EFFECTS["emotion_symbols"].param("shape_only"))
+        shown = self.picture(parent, child)
+        track.value = 1.0
+        shape = self.picture(parent, child)
+        track.value = 0.5
+        half = self.picture(parent, child)
+        self.assertGreater(np.abs(shown - shape).max(), 40)
+        self.assertLessEqual(np.abs(half - (shown + shape) / 2).max(), 2)
 
 
 if __name__ == "__main__":

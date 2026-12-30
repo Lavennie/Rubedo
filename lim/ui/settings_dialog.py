@@ -60,7 +60,9 @@ class SettingsDialog(QDialog):
         box.addWidget(buttons)
 
     def apply(self):
+        extra = self.folders["extra_themes"].text().strip()
         try:
+            themes.set_folder(self.window_.settings.folder, extra)     # where the theme is saved to
             if self.theme["name"] not in themes.BUILTIN:
                 themes.save(self.theme)
         except (ValueError, OSError) as e:
@@ -69,10 +71,22 @@ class SettingsDialog(QDialog):
         self.data["theme"] = self.theme["name"]
         self.data["colors"] = self.window_.settings["colors"]     # saved as they are edited
         self.data["text_size"] = self.size.value()
+        self.data["handle_opacity"] = self.handle_opacity.value()
+        for key, edit in self.folders.items():
+            self.data[key] = edit.text().strip()
         self.data["favorites"] = self.read_favorites()
         self.window_.settings.data = copy.deepcopy(self.data)
         self.window_.apply_settings()
         return True
+
+    def reject(self):
+        themes.set_folder(self.window_.settings.folder, self.window_.settings["extra_themes"])
+        super().reject()
+
+    def browse(self, edit):
+        folder = QFileDialog.getExistingDirectory(self, "Choose a folder", edit.text())
+        if folder:
+            edit.setText(folder)
 
     def _general(self):
         page = QWidget()
@@ -82,6 +96,27 @@ class SettingsDialog(QDialog):
         self.size.setValue(self.data["text_size"])
         self.size.setSuffix(" pt")
         form.addRow("Text size", self.size)
+        self.handle_opacity = QSpinBox()
+        self.handle_opacity.setRange(10, 100)
+        self.handle_opacity.setSuffix(" %")
+        self.handle_opacity.setValue(self.data["handle_opacity"])
+        self.handle_opacity.setToolTip("How solid handles, mask tint and mask paths are over the picture")
+        form.addRow("Handle opacity", self.handle_opacity)
+        self.folders = {}
+        for key, label in (("extra_effects", "Extra effects folder"),
+                           ("extra_themes", "Extra themes folder")):
+            edit = QLineEdit(self.data[key])
+            edit.setPlaceholderText("not set")
+            self.folders[key] = edit
+            line = row(edit, button("Browse…", lambda edit=edit: self.browse(edit)),
+                       button("Clear", edit.clear))
+            form.addRow(label, line)
+        note = QLabel("Extra folders are loaded as well as the ones in the app. Keep them outside the "
+                      "app folder and they stay if the app is deleted. An effect or theme there "
+                      "replaces one of the same name. With an extra themes folder, themes you save go "
+                      "into it.")
+        note.setWordWrap(True)
+        form.addRow(note)
         where = QLabel(f"Settings and themes are stored in:\n{self.window_.settings.folder}")
         where.setWordWrap(True)
         form.addRow(where)

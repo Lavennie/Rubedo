@@ -7,8 +7,11 @@ Makes videos from pictures, video and sound. It has two tabs (buttons at the top
 Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3.3 (any from the last
 ten years; update the driver if the preview says it cannot draw).
 
-- **Windows:** double-click `run.bat`. The first start installs the libraries (needs internet).
-  The console window closes once the app is started. Messages and errors go to `userdata/log.txt`.
+- **Windows:** double-click `run.bat` (or `run.pyw`, which skips the console flash). A loading screen
+  stays up until the app opens. The first start also sets up `.venv` there (needs internet).
+  Messages and errors go to `userdata/log.txt`, setup messages to `userdata/setup.log`.
+- **Your own loading picture:** save it as `splash.png` next to `run.pyw`, square, 480x480 or 960x960.
+  The bar and text are drawn over the bottom quarter.
 - **Manually:** `python -m pip install -r requirements.txt`, then `python main.py`
 
 The app itself does not connect to the internet.
@@ -91,9 +94,9 @@ Normally an effect works on the whole picture. It can instead work on what other
 "Change what it added" changes only what those effects drew. "Only inside its shape" and "Everywhere
 except it" use their outline as an area instead.
 
-**Hide it, only use its shape** (on the effect that has others applied to it: panel or right-click)
-stops it being drawn. Those applied to it then show only where it would be, or everywhere else if
-they are set to "Everywhere except it".
+**Hide it, use only its shape** (a 0 to 1 slider on the effect that has others applied to it, can be
+animated) fades that effect out. Those applied to it still show only where it would be, or everywhere
+else if they are set to "Everywhere except it".
 
 ### Animation
 Effects that move have **Animation**: Animated, Still picture, and for those that build up first
@@ -168,7 +171,10 @@ plays the sound and export can include it. Projects keep pictures inside the pro
 video and sound files. Projects from earlier versions still open.
 
 ## Settings (Ctrl+,)
-- **General:** theme and text size.
+- **General:** text size, handle opacity, and an **extra effects folder** and **extra themes folder**.
+  These are loaded as well as the ones in the app, and can live anywhere, so they survive deleting the
+  app. Something there replaces one with the same name. With an extra themes folder set, themes you
+  save go into it, with their pictures.
 - **Themes:** copy a built-in theme (Dark, Light, Lavender, Slime) and change any colour, the curve
   colours and line styles (with palette generators), and background images and icons.
 - **Shortcuts:** several schemes, one active. Copy "Default" to make your own.

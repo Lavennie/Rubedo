@@ -21,7 +21,7 @@ class Group(QGroupBox):
     """A titled section. Unless asked to, clicks in its gaps do not count as "empty space"."""
 
     def __init__(self, title, kind, pass_clicks=False):
-        super().__init__(title)
+        super().__init__(title.replace("&", "&&"))       # a lone & would be read as a shortcut
         self.setObjectName(kind)
         self.pass_clicks = pass_clicks
 
@@ -122,9 +122,11 @@ class ParamRow:
             self.editor.clicked.connect(lambda _: self.edit(int(self.editor.checkState() != Qt.Unchecked)))
         elif param.type == "choice":
             self.editor = QComboBox()
-            self.editor.addItems(param.options)
+            for i in param.display_order():
+                self.editor.addItem(param.options[i], i)
+            self.editor.setMaxVisibleItems(20)
             self.editor.setPlaceholderText("multiple values")
-            self.editor.currentIndexChanged.connect(self.edit)
+            self.editor.currentIndexChanged.connect(lambda row: row >= 0 and self.edit(self.editor.itemData(row)))
         else:
             self.editor = spin(param.min, param.max, param.default, param.step,
                                0 if param.type == "int" else 2)
@@ -305,7 +307,7 @@ class ParamRow:
                                           Qt.Checked if v else Qt.Unchecked)
                 self.editor.setText("multiple values" if mixed else "On")
             elif self.param.type == "choice":
-                self.editor.setCurrentIndex(-1 if mixed else v)
+                self.editor.setCurrentIndex(-1 if mixed else self.editor.findData(int(v)))
             else:
                 self.editor.setValue(v)
                 self.editor.set_mixed(mixed)
@@ -329,14 +331,6 @@ class TargetEditor(Group):
         super().__init__("Applies to", "targets")
         layout = QVBoxLayout(self)
         layers, chosen = doc.project.layers, doc.layers
-        self.hide_it = None
-        if any(l.hidden or any(l.uid in other.targets for other in layers) for l in chosen):
-            self.hide_it = QCheckBox("Hide it, only use its shape")
-            self.hide_it.setChecked(all(l.hidden for l in chosen))
-            self.hide_it.setToolTip("The effects applied to this one then show only where it would be.\n"
-                                    "A child set to \"Everywhere except it\" shows everywhere else.")
-            self.hide_it.clicked.connect(lambda on: self.set_hidden(doc, on))
-            layout.addWidget(self.hide_it)
         allowed = [l for l in layers if l not in chosen
                    and not any(reaches(layers, l, mine) for mine in chosen)]
         self.picture = QCheckBox("The whole picture")
@@ -345,7 +339,7 @@ class TargetEditor(Group):
         layout.addWidget(self.picture)
         self.boxes = []
         for other in allowed:
-            box = QCheckBox(other.name)
+            box = QCheckBox(other.name.replace("&", "&&"))
             box.setChecked(all(other.uid in l.targets for l in chosen))
             box.clicked.connect(lambda on, uid=other.uid: self.choose(doc, uid, on))
             layout.addWidget(box)
@@ -369,12 +363,6 @@ class TargetEditor(Group):
                 layer.targets = layer.targets + [uid]
             elif not on:
                 layer.targets = [u for u in layer.targets if u != uid]
-        QTimer.singleShot(0, lambda: (doc.commit(), doc.structure.emit(), doc.changed.emit()))
-
-    @staticmethod
-    def set_hidden(doc, hidden):
-        for layer in doc.layers:
-            layer.hidden = bool(hidden)
         QTimer.singleShot(0, lambda: (doc.commit(), doc.structure.emit(), doc.changed.emit()))
 
     @staticmethod

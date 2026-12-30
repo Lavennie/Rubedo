@@ -7,7 +7,7 @@ def searchable(effect):
     """Everything an effect can be found by: names of the effect, its category and its styles."""
     words = [effect.name, effect.category, effect.description or ""]
     for p in effect.params:
-        if p.id in ("react", "playback"):
+        if p.id in ("react", "playback", "shape_only"):
             continue
         words += list(getattr(p, "options", None) or [])
     return " ".join(words).lower()
@@ -63,7 +63,7 @@ class EffectSearch(QDialog):
         if item is None:
             return
         effect = next(e for e in self.effects if e.id == item.data(Qt.UserRole))
-        styles = next((p.options for p in effect.params if p.type == "choice" and p.id not in ("react", "playback")), None)
+        styles = next(([p.options[i] for i in p.display_order()] for p in effect.params if p.type == "choice" and p.id not in ("react", "playback", "shape_only")), None)
         text = effect.description or effect.name
         if styles:
             text += "\nIncludes: " + ", ".join(styles)

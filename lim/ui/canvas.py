@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QTimer, QElapsedTimer
 from PySide6.QtGui import QImage, QPainter, QPen, QColor
 from PySide6.QtWidgets import QWidget
 
+from . import handles
 from .. import themes
 from ..model import stamp_stroke
 from .document import MASK
@@ -116,7 +117,7 @@ class Canvas(QWidget):
         if self.painting and self.show_mask and layer:
             mask = live[layer] if live and layer in live else layer.mask_at(self.doc.time)
             if mask is not None:
-                m = cv2.resize(mask, size, interpolation=cv2.INTER_AREA)[..., None] * (0.5 / 255)
+                m = cv2.resize(mask, size, interpolation=cv2.INTER_AREA)[..., None] * (0.65 * handles.OPACITY / 255)
                 tint = themes.c("mask")
                 frame = (frame * (1 - m) + np.float32([tint.red(), tint.green(), tint.blue()]) * m).astype(np.uint8)
         self._image = to_qimage(frame)
@@ -146,10 +147,14 @@ class Canvas(QWidget):
         if self.overlay and not self.painting:
             self.overlay.paint(p)
         if self.painting and self.doc.layer and len(self.doc.layer.mask_keys) > 1:
+            p.save()
+            p.setOpacity(handles.OPACITY)
             self.draw_mask_path(p)
+            p.restore()
         if self.painting and self.doc.layer and self._mouse is not None:
             r = self.radius * self.target_rect().width() / self.doc.project.size[0]
             p.setRenderHint(QPainter.Antialiasing)
+            p.setOpacity(min(1.0, handles.OPACITY + 0.2))      # the brush stays a bit easier to find
             for color, width in ((QColor(0, 0, 0, 180), 3), (QColor(255, 255, 255), 1)):
                 p.setPen(QPen(color, width))
                 p.drawEllipse(self._mouse, r, r)

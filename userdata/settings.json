@@ -1,6 +1,9 @@
 {
- "text_size": 12,
+ "text_size": 11,
  "theme": "Dark",
+ "extra_effects": "",
+ "extra_themes": "",
+ "handle_opacity": 55,
  "hotkey_scheme": "Default",
  "hotkey_schemes": {},
  "favorites": [
@@ -37,5 +40,6 @@
    ]
   }
  ],
- "templates": []
+ "templates": [],
+ "colors": []
 }

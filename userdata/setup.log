@@ -1,0 +1,17 @@
+> P:\Projects\LiveImageMaker\.venv\Scripts\python.exe -m pip install --disable-pip-version-check PySide6>=6.8
+Requirement already satisfied: PySide6>=6.8 in p:\projects\liveimagemaker\.venv\lib\site-packages (6.12.1)
+Requirement already satisfied: PySide6_Essentials==6.12.1 in p:\projects\liveimagemaker\.venv\lib\site-packages (from PySide6>=6.8) (6.12.1)
+Requirement already satisfied: PySide6_Addons==6.12.1 in p:\projects\liveimagemaker\.venv\lib\site-packages (from PySide6>=6.8) (6.12.1)
+Requirement already satisfied: PySide6_WebEngine==6.12.1.140 in p:\projects\liveimagemaker\.venv\lib\site-packages (from PySide6>=6.8) (6.12.1.140)
+Requirement already satisfied: PySide6_Pdf==6.12.1.140 in p:\projects\liveimagemaker\.venv\lib\site-packages (from PySide6>=6.8) (6.12.1.140)
+Requirement already satisfied: shiboken6==6.12.1 in p:\projects\liveimagemaker\.venv\lib\site-packages (from PySide6_Essentials==6.12.1->PySide6>=6.8) (6.12.1)
+> P:\Projects\LiveImageMaker\.venv\Scripts\python.exe -m pip install --disable-pip-version-check numpy>=1.26
+Requirement already satisfied: numpy>=1.26 in p:\projects\liveimagemaker\.venv\lib\site-packages (2.4.6)
+> P:\Projects\LiveImageMaker\.venv\Scripts\python.exe -m pip install --disable-pip-version-check opencv-python-headless>=4.9
+Requirement already satisfied: opencv-python-headless>=4.9 in p:\projects\liveimagemaker\.venv\lib\site-packages (5.1.0.95)
+Requirement already satisfied: numpy>=2 in p:\projects\liveimagemaker\.venv\lib\site-packages (from opencv-python-headless>=4.9) (2.4.6)
+> P:\Projects\LiveImageMaker\.venv\Scripts\python.exe -m pip install --disable-pip-version-check imageio-ffmpeg>=0.5
+Requirement already satisfied: imageio-ffmpeg>=0.5 in p:\projects\liveimagemaker\.venv\lib\site-packages (0.8.2)
+> P:\Projects\LiveImageMaker\.venv\Scripts\python.exe -m pip install --disable-pip-version-check moderngl>=5.10
+Requirement already satisfied: moderngl>=5.10 in p:\projects\liveimagemaker\.venv\lib\site-packages (5.13.0)
+Requirement already satisfied: glcontext>=3.0.0 in p:\projects\liveimagemaker\.venv\lib\site-packages (from moderngl>=5.10) (3.3.0)
