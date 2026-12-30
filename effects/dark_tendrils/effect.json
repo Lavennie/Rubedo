@@ -63,5 +63,8 @@
    "type": "color",
    "default": "#ff2a1f"
   }
+ ],
+ "intro": [
+  "creep"
  ]
 }

@@ -118,5 +118,8 @@
    "y": "tail_y",
    "label": "Tail tip"
   }
+ ],
+ "intro": [
+  "pop"
  ]
 }

@@ -122,5 +122,12 @@
    ],
    "label": "Size"
   }
+ ],
+ "intro": [
+  "start",
+  [
+   "duration",
+   0.45
+  ]
  ]
 }

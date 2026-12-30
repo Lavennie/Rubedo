@@ -1,5 +1,5 @@
 {
- "name": "Ken Burns",
+ "name": "Pan & Zoom (Ken Burns)",
  "category": "Motion & Film/Camera",
  "icon": "🎞",
  "order": 63,
@@ -83,5 +83,6 @@
    ],
    "label": "Camera path"
   }
- ]
+ ],
+ "description": "A slow camera move across a still picture. Named after the documentary maker Ken Burns, who made this look famous."
 }

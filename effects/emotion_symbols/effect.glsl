@@ -15,8 +15,9 @@ float shape(vec2 q, float t) {
     float d = 1e3;
     if (p_symbol == 0) { vec2 w = abs(q * (1.0 + 0.12 * pow(abs(sin(t * 5.0)), 4.0)));
         d = max(abs(length(w - vec2(0.98)) - 0.74) - 0.13, max(w.x - 0.95, w.y - 0.95)); }
-    else if (p_symbol == 1) { vec2 w = q - vec2(0.0, 0.15 + 0.25 * fract(t * 0.7)); float c = length(w - vec2(0.0, 0.25)) - 0.48;
-        float tip = max(abs(w.x) * 0.9 + abs(w.y + 0.2) * 0.5 - 0.42, w.y - 0.05); d = min(c, max(tip, -w.y - 1.0)); }
+    else if (p_symbol == 1) { float y = 0.3 - (q.y - 0.25 * fract(t * 0.7)); vec2 w = vec2(abs(q.x), y);   // a drop: round below, pointed on top
+        float r1 = 0.52, r2 = 0.03, h = 1.25, b_ = (r1 - r2) / h, a_ = sqrt(1.0 - b_ * b_), k = dot(w, vec2(-b_, a_));
+        d = k < 0.0 ? length(w) - r1 : k > a_ * h ? length(w - vec2(0.0, h)) - r2 : dot(w, vec2(a_, b_)) - r1; }
     else if (p_symbol == 2) for (int i = 0; i < 3; i++) { float f = float(i), k = fract(t * 0.5 + f / 3.0);
         vec2 c = vec2((f - 1.0) * 0.8 + 0.15 * sin(t * 2.0 + f), 0.7 - k * 1.7); float s = 0.52 * sin(k * PI) + 0.001; d = min(d, sd_heart((q - c) / s) * s); }
     else if (p_symbol == 3) { vec2 w = rot(sin(t * 3.0) * 0.12) * q; vec2 c = w - vec2(0.0, -0.38); float a = atan(c.x, -c.y);
@@ -58,10 +59,11 @@ float shape(vec2 q, float t) {
         d = min(bulb, neck); d = min(d, max(abs(q.x) - 0.22, abs(q.y - 0.72) - 0.1));
         for (int i = 0; i < 7; i++) { float a = -PI * 0.5 + (float(i) - 3.0) * 0.55; vec2 dir = vec2(cos(a), sin(a)), c = vec2(0.0, -0.25);
             float on = 0.8 + 0.2 * sin(t * 8.0 + float(i)); d = min(d, seg(q, c + dir * 0.78, c + dir * (0.78 + 0.3 * on)) - 0.055); } }
-    else if (p_symbol == 9) { float apart = 0.14 * smoothstep(0.0, 1.0, sat(sin(t * 2.0) * 2.0));
-        float zig = abs(fract(q.y * 1.7) - 0.5) * 0.4 - 0.1, side = sign(q.x - zig);
-        vec2 w = rot(side * apart) * (q - vec2(side * apart, 0.0)); float h = sd_heart(w * 0.85) * 1.1;
-        d = max(h, 0.05 - abs(w.x - zig)); }
+    else if (p_symbol == 9) { float apart = 0.16 * smoothstep(0.0, 1.0, sat(sin(t * 2.0) * 2.0));
+        for (float side = -1.0; side < 2.0; side += 2.0) {      // each half moves on its own: nothing between them
+            vec2 w = rot(side * apart) * (q - vec2(side * apart * 1.4, 0.0));
+            float zig = abs(fract(w.y * 1.7) - 0.5) * 0.4 - 0.1;
+            d = min(d, max(sd_heart(w * 0.85) * 1.1, 0.035 - side * (w.x - zig))); } }
     else if (p_symbol == 10) for (int i = 0; i < 3; i++) { float f = float(i), k = fract(t * 0.6);
         d = min(d, length(q - vec2((f - 1.0) * 0.75, 0.0)) - 0.24 * smoothstep(f * 0.2, f * 0.2 + 0.1, k)); }
     else if (p_symbol == 11) for (int i = 0; i < 4; i++) { float f = float(i);

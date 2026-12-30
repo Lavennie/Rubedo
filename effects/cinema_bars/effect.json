@@ -54,5 +54,9 @@
    "type": "color",
    "default": "#000000"
   }
+ ],
+ "intro": [
+  "start",
+  "slide"
  ]
 }

@@ -91,6 +91,22 @@ Normally an effect works on the whole picture. It can instead work on what other
 "Change what it added" changes only what those effects drew. "Only inside its shape" and "Everywhere
 except it" use their outline as an area instead.
 
+**Hide it, only use its shape** (on the effect that has others applied to it: panel or right-click)
+stops it being drawn. Those applied to it then show only where it would be, or everywhere else if
+they are set to "Everywhere except it".
+
+### Animation
+Effects that move have **Animation**: Animated, Still picture, and for those that build up first
+(cracks, frames, spreading, summoning...) "Animated, without the wind-up".
+
+### Black holes
+Several **Black & White Hole** effects act together: they bend each other's light, shadows merge,
+streams of matter cross between them, and "Holes circle each other" makes them orbit. They are drawn
+together at the place of the first one in the list; blend, opacity, darkening and mask are taken from
+it. "Works on its own" takes one out. Up to 8. For custom effects, `"together": [property ids]` in
+`effect.json` gives the shader `all_count` and `all_<id>[i]`, and `"intro": [ids or seconds]` lists
+the build-up.
+
 ### Sound reactive effects
 **Sound Reactive** holds visualizers and effects driven by the sound of the project (add music in the
 Video editing tab). Without sound they follow a built-in demo beat, so you can try them. Every other

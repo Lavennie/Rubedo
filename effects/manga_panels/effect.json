@@ -74,5 +74,8 @@
    "type": "color",
    "default": "#ffffff"
   }
+ ],
+ "intro": [
+  "reveal"
  ]
 }

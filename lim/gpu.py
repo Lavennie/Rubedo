@@ -232,6 +232,10 @@ void main() {
         cover += smoothstep(0.02, 0.12, max(d.r, max(d.g, d.b)));
     }
     cover = clamp(cover / 8.0, 0.0, 1.0);
+    if (u_how >= 3) {                       // the lower effect is hidden: u_plain is the picture so far
+        f_color = vec4(mix(texture(u_plain, v_uv).rgb, changed, u_how == 3 ? cover : 1.0 - cover), 1.0);
+        return;
+    }
     f_color = vec4(mix(made, changed, u_how == 1 ? cover : 1.0 - cover), 1.0);
 }
 """

@@ -200,5 +200,8 @@
    "type": "color",
    "default": "#8a7a66"
   }
+ ],
+ "intro": [
+  "appear"
  ]
 }

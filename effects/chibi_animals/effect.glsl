@@ -76,6 +76,21 @@ vec4 animal(vec2 q, float px, float t, int k) {
         float fluff = c_ell(q - vec2(0.0, 0.22), vec2(0.8, 0.62)); for (int i = 0; i < 11; i++) { float an = float(i) / 11.0 * TAU; fluff = min(fluff, length(q - vec2(0.0, 0.22) - vec2(cos(an) * 0.78, sin(an) * 0.58)) - 0.24); }
         part(a, fluff, A, px, lw); part(a, c_ell(rot(0.5) * (m - vec2(0.62, -0.28)), vec2(0.3, 0.14)), B, px, lw); part(a, c_ell(q - vec2(0.0, -0.14), vec2(0.52, 0.55)), mix(B, vec3(1.0, 0.86, 0.76), 0.88), px, lw);
         for (int i = -1; i <= 1; i++) part(a, length(q - vec2(float(i) * 0.26, -0.68 + abs(float(i)) * 0.08)) - 0.22, A, px, lw); face = vec2(0.0, -0.1); fs = 0.5;
+    } else if (k == 24) {                                                // axolotl: feathery gills and a paddle tail
+        vec2 z = rot(0.35 + wag) * (q - vec2(0.42, 0.72));
+        part(a, c_ell(z - vec2(0.45, 0.0), vec2(0.6, 0.2)), A, px, lw); paint(a, c_ell(z - vec2(0.55, 0.0), vec2(0.42, 0.07)), B, px);
+        for (int i = 0; i < 3; i++) {                                     // three gill stalks on each side
+            float fi = float(i), sway = sin(t * 2.5 + fi * 1.4) * 0.07;
+            vec2 from_ = vec2(0.66, -0.52 + fi * 0.28), to = vec2(1.16 - 0.04 * fi * fi, -0.9 + fi * 0.45 + sway);
+            float gill = c_seg(m, from_, to) - 0.075;
+            for (int n = 1; n <= 4; n++) { float f = float(n) / 4.6; vec2 at = mix(from_, to, f + 0.12), along = normalize(to - from_), side = vec2(-along.y, along.x);
+                gill = min(gill, min(c_seg(m, at, at + (side + along * 0.5) * 0.14) - 0.035, c_seg(m, at, at - (side - along * 0.5) * 0.14) - 0.035)); }
+            part(a, gill, B, px, lw * 0.7);
+        }
+        part(a, c_ell(q - vec2(0.0, 0.56), vec2(0.5, 0.46)), A, px, lw); paint(a, c_ell(q - vec2(0.0, 0.68), vec2(0.28, 0.27)), mix(A, vec3(1.0), 0.45), px);
+        part(a, c_ell(rot(0.5) * (m - vec2(0.46, 0.6)), vec2(0.21, 0.1)), A, px, lw); part(a, c_ell(m - vec2(0.3, 0.98), vec2(0.19, 0.11)), A, px, lw);
+        part(a, c_ell(q - vec2(0.0, -0.17), vec2(0.92, 0.66)), A, px, lw); face = vec2(0.0, -0.1); fs = 0.68;
+        for (int i = 0; i < 3; i++) paint(a, length(q - vec2((float(i) - 1.0) * 0.17, -0.64 + 0.04 * float(i != 1))) - 0.035, B, px);
     } else {
         float peek = sin(t * 0.9) * 0.05; part(a, c_ell(m - vec2(0.7, 0.72), vec2(0.24, 0.17)), mix(A, vec3(0.9, 0.95, 0.6), 0.45), px, lw);
         part(a, max(c_ell(q - vec2(0.1, 0.48), vec2(0.86, 0.72)), q.y - 0.68), B, px, lw); for (int i = -1; i <= 1; i++) paint(a, abs(c_ell(q - vec2(0.1 + float(i) * 0.46, 0.34 + abs(float(i)) * 0.12), vec2(0.21, 0.19))) - 0.025, B * 0.65, px);

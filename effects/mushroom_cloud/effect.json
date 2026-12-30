@@ -108,5 +108,12 @@
     "center_y"
    ]
   }
+ ],
+ "intro": [
+  "start",
+  [
+   "duration",
+   0.8
+  ]
  ]
 }

@@ -38,6 +38,15 @@ STRENGTH = Param("strength", "Strength", default=1.0)
 REACT = Param("react", "Follows sound", "choice", default=0, max=5, step=1,
               options=["No", "Loudness", "Bass", "Middle tones", "High tones", "Beat"])
 
+# effects that move can be held still, and those that build up first can skip that part
+ANIMATION = ["Animated", "Still picture"]
+SKIP = "Animated, without the wind-up"
+
+
+def playback_param(has_intro):
+    options = ANIMATION + [SKIP] if has_intro else ANIMATION
+    return Param("playback", "Animation", "choice", default=0, max=len(options) - 1, step=1, options=options)
+
 
 @dataclass
 class Effect:
@@ -54,6 +63,8 @@ class Effect:
     passes: int = 1
     handles: list = field(default_factory=list)
     audio: bool = False          # listens to the sound of the project
+    together: list = field(default_factory=list)   # these properties of every copy go to one shader
+    intro: list = field(default_factory=list)      # seconds of build-up: numbers, ids or [id, factor]
 
     def param(self, pid):
         return next((p for p in self.params if p.id == pid), None)
@@ -121,7 +132,16 @@ def _check_handles(handles, params):
 def load_effect(folder: Path):
     meta = json.loads((folder / "effect.json").read_text(encoding="utf-8-sig"))
     params = [STRENGTH] + [_make_param(p) for p in meta.get("params", [])] + [REACT]
+    intro = meta.get("intro", [])
+    body = folder / "effect.glsl"
+    moves = intro or any(p.integrate for p in params) or (
+        body.is_file() and "u_time" in body.read_text(encoding="utf-8-sig"))
+    if moves and all(p.id != "playback" for p in params):
+        params.insert(1, playback_param(bool(intro)))
     by_id = {p.id: p for p in params}
+    for item in intro:
+        if not isinstance(item, (int, float)) and (item if isinstance(item, str) else item[0]) not in by_id:
+            raise ValueError("'intro' refers to an unknown parameter")
     if len(by_id) != len(params):
         raise ValueError("two parameters share the same id")
     for p in params:
@@ -133,7 +153,11 @@ def load_effect(folder: Path):
                 values[pid] = parse_color(value) if target.type == "color" else value
     apply, shader = None, ""
     if (folder / "effect.glsl").is_file():
-        shader = shaders.effect_source(params, (folder / "effect.glsl").read_text(encoding="utf-8-sig"))
+        together = meta.get("together", [])
+        if any(pid not in by_id for pid in together):
+            raise ValueError("'together' refers to an unknown parameter")
+        shader = shaders.effect_source(params, (folder / "effect.glsl").read_text(encoding="utf-8-sig"),
+                                       together)
     else:
         name = f"lim_effect_{folder.name}"
         spec = importlib.util.spec_from_file_location(name, folder / "effect.py")
@@ -150,7 +174,7 @@ def load_effect(folder: Path):
                   meta.get("category", "Effects"), meta.get("description", ""), icon,
                   meta.get("toolbar", True), meta.get("order", 100), shader,
                   max(1, int(meta.get("passes", 1))), _check_handles(meta.get("handles", []), params),
-                  bool(meta.get("audio", False)))
+                  bool(meta.get("audio", False)), meta.get("together", []), intro)
 
 
 def discover(root: Path):

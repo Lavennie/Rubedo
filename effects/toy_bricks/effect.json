@@ -67,5 +67,8 @@
    "type": "color",
    "default": "#e8e2d4"
   }
+ ],
+ "intro": [
+  "build"
  ]
 }

@@ -100,5 +100,12 @@
    "y": "center_y",
    "label": "Lifted piece"
   }
+ ],
+ "intro": [
+  "start",
+  [
+   "duration",
+   0.6
+  ]
  ]
 }

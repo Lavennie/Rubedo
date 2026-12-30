@@ -110,5 +110,12 @@
    "y": "center_y",
    "label": "Center"
   }
+ ],
+ "intro": [
+  "start",
+  [
+   "duration",
+   0.35
+  ]
  ]
 }

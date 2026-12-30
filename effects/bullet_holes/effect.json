@@ -106,5 +106,12 @@
     "center_y"
    ]
   }
+ ],
+ "intro": [
+  "first",
+  [
+   "interval",
+   8
+  ]
  ]
 }

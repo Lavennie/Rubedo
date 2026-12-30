@@ -329,6 +329,14 @@ class TargetEditor(Group):
         super().__init__("Applies to", "targets")
         layout = QVBoxLayout(self)
         layers, chosen = doc.project.layers, doc.layers
+        self.hide_it = None
+        if any(l.hidden or any(l.uid in other.targets for other in layers) for l in chosen):
+            self.hide_it = QCheckBox("Hide it, only use its shape")
+            self.hide_it.setChecked(all(l.hidden for l in chosen))
+            self.hide_it.setToolTip("The effects applied to this one then show only where it would be.\n"
+                                    "A child set to \"Everywhere except it\" shows everywhere else.")
+            self.hide_it.clicked.connect(lambda on: self.set_hidden(doc, on))
+            layout.addWidget(self.hide_it)
         allowed = [l for l in layers if l not in chosen
                    and not any(reaches(layers, l, mine) for mine in chosen)]
         self.picture = QCheckBox("The whole picture")
@@ -361,6 +369,12 @@ class TargetEditor(Group):
                 layer.targets = layer.targets + [uid]
             elif not on:
                 layer.targets = [u for u in layer.targets if u != uid]
+        QTimer.singleShot(0, lambda: (doc.commit(), doc.structure.emit(), doc.changed.emit()))
+
+    @staticmethod
+    def set_hidden(doc, hidden):
+        for layer in doc.layers:
+            layer.hidden = bool(hidden)
         QTimer.singleShot(0, lambda: (doc.commit(), doc.structure.emit(), doc.changed.emit()))
 
     @staticmethod

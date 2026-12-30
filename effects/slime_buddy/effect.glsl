@@ -7,9 +7,14 @@ vec3 effect(vec2 uv) {
         vec4 b = buddy(i, n, p_move, centre, R * (p_kind == 1 ? 0.8 : 1.0), u_time);
         if (p_kind == 4) { s = R * (1.0 - fi * 0.13); float up = 0.0; for (int k = 0; k < i; k++) up += R * (1.0 - float(k) * 0.13) * 1.15; b = vec4(centre.x + sin(u_time * 2.0 + fi * 0.9) * R * 0.07 * fi, centre.y - up, 1.0 + 0.05 * sin(u_time * 4.0 + fi), 1.0 - 0.05 * sin(u_time * 4.0 + fi)); }
         vec2 q = (p - b.xy) / (s * b.zw);
-        if (abs(q.x) > 2.0 || q.y > 1.6 || q.y < -2.2) continue;
+        if (abs(q.x) > 2.6 || q.y > 1.6 || q.y < -2.6) continue;
+        float W = p_wobble, beat = u_time * 4.2 + fi * 1.9, up = 0.66 - q.y;        // the base stays put, the rest jiggles
+        q.x -= 0.11 * W * sin(beat * 0.75) * up * up * 0.6 + 0.035 * W * sin(beat * 1.6 + q.y * 3.5) * sat(up);
+        float squish = 1.0 + 0.085 * W * sin(beat);
+        q = vec2(q.x * squish, 0.66 - up * (2.0 - squish));
         vec3 c = p_rainbow > 0.0 ? mix(p_color, hsv2rgb(vec3(fract(fi * 0.23 + 0.55), 0.6, 1.0)), p_rainbow) : p_color;
-        float wob = 0.035 * sin(atan(q.y, q.x) * 3.0 + u_time * 5.0 + fi);
+        float at = atan(q.y, q.x);
+        float wob = W * (0.035 * sin(at * 3.0 + u_time * 5.0 + fi) + 0.018 * sat(W - 0.8) * sin(at * 5.0 - u_time * 7.0 + fi * 3.0));
         float body = length(q * vec2(0.88, q.y < 0.15 ? 1.0 - 0.18 * sat(-q.y - 0.3) : 1.35)) - 0.92 - wob;
         body = max(body, q.y - 0.66);
         float d = body;

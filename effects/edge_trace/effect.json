@@ -96,5 +96,8 @@
    "type": "field",
    "param": "field"
   }
+ ],
+ "intro": [
+  "speed_"
  ]
 }

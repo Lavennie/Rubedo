@@ -208,5 +208,9 @@
    "param": "radius",
    "label": "Size"
   }
+ ],
+ "intro": [
+  "start",
+  "drop"
  ]
 }

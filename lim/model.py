@@ -44,6 +44,7 @@ class Layer:
         self.uid = uuid.uuid4().hex[:12]
         self.targets = []                      # uids of effects it is applied to; empty: the picture
         self.how = 0                           # with targets: see APPLY_HOW
+        self.hidden = False                    # not drawn itself, only its shape limits those on it
 
     def track(self, param):
         if param.id not in self.tracks:
@@ -140,7 +141,7 @@ class Layer:
     # -- serialising: settings as a dict, masks as a list in a fixed order --
     def to_dict(self):
         return {"effect_id": self.effect_id, "name": self.name, "enabled": self.enabled,
-                "uid": self.uid, "targets": list(self.targets), "how": self.how,
+                "uid": self.uid, "targets": list(self.targets), "how": self.how, "hidden": self.hidden,
                 "ranges": [asdict(r) for r in self.ranges],
                 "tracks": {k: v.to_dict() for k, v in self.tracks.items()},
                 "static_mask": self.mask is not None,
@@ -158,6 +159,7 @@ class Layer:
         layer.uid = d.get("uid") or layer.uid
         layer.targets = list(d.get("targets", []))
         layer.how = d.get("how", 0)
+        layer.hidden = d.get("hidden", False)
         layer.ranges = [Range(**r) for r in d["ranges"]]
         layer.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
         masks = list(masks)

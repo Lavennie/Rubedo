@@ -112,5 +112,10 @@
    ],
    "label": "From - hits here"
   }
+ ],
+ "intro": [
+  "start",
+  "flight",
+  0.3
  ]
 }

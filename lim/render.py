@@ -6,8 +6,10 @@ import numpy as np
 
 from . import analysis
 from . import gpu as gpus
+from . import shaders
 
 STEP = 1 / 60
+STILL_AT = 2.0          # which moment a still effect without a build-up shows
 
 
 class Context:
@@ -21,6 +23,24 @@ class Context:
         self._start = r.start if r else 0.0
         self.time = max(0.0, layer.local_time(t) - self._start)  # seconds since range start
         self.scale = scale   # preview size / full size; multiply pixel values by this
+        playback = effect.param("playback") if effect else None
+        mode = layer.value(playback, t) if playback else 0
+        if mode:
+            intro = self.intro_seconds(t)
+            if mode == 1:                               # a still picture, taken when it is all there
+                self.time = intro if effect.intro else STILL_AT
+            else:
+                self.time += intro
+
+    def intro_seconds(self, t):
+        total = 0.0
+        for item in self._effect.intro:
+            if isinstance(item, (int, float)):
+                total += item
+            else:
+                pid, factor = (item, 1.0) if isinstance(item, str) else item
+                total += factor * self._layer.value(self._effect.param(pid), t)
+        return total
 
     def integrate(self, param_id):
         """Running total of an animated parameter (use for speeds, so motion never jumps)."""
@@ -119,14 +139,33 @@ def build_warp(strokes, aspect, height=360, base=None):
     return disp
 
 
-def apply_shader(gpu, effect, image, values, ctx, target=None):
+def together_uniforms(effect, members):
+    """members: [(values, strength, context)] of the copies of an effect that act together."""
+    n = shaders.TOGETHER
+    members = members[:n]
+    pad = n - len(members)
+    out = {"all_count": len(members), "all_strength": [float(s) for _, s, _ in members] + [0.0] * pad}
+    for p in effect.params:
+        if p.id not in effect.together:
+            continue
+        if p.type == "color":
+            out[f"all_{p.id}"] = [tuple(((v[p.id] >> s) & 255) / 255 for s in (16, 8, 0))
+                                  for v, _, _ in members] + [(0.0, 0.0, 0.0)] * pad
+        else:
+            out[f"all_{p.id}"] = [float(v[p.id]) for v, _, _ in members] + [0.0] * pad
+        if p.integrate:
+            out[f"all_t_{p.id}"] = [float(c.integrate(p.id)) for _, _, c in members] + [0.0] * pad
+    return out
+
+
+def apply_shader(gpu, effect, image, values, ctx, extra=None):
     """Runs a shader effect on a texture and returns a new pooled texture."""
     uniforms = {"u_res": (float(image.size[0]), float(image.size[1])), "u_time": float(ctx.time),
                 "u_scale": float(ctx.scale)}
     textures = {"u_original": image}
     has_field = 0
     for p in effect.params:
-        if p.id in ("strength", "react"):
+        if p.id in ("strength", "react", "playback"):
             continue
         value = values[p.id]
         if p.type == "field":
@@ -141,6 +180,7 @@ def apply_shader(gpu, effect, image, values, ctx, target=None):
         if p.integrate:
             uniforms[f"t_{p.id}"] = float(ctx.integrate(p.id))
     uniforms["u_has_field"] = has_field
+    uniforms.update(extra or {})
     if effect.audio and ctx.listen:
         heard = ctx.listen()
         for name, value in heard.at(ctx.when).items():
@@ -210,14 +250,33 @@ class Renderer:
             if effect is None:
                 self.errors[layer.name] = "effect folder is missing"
                 return image
-            mine = [m for m in modifiers.get(layer.uid, [])
-                    if m not in seen and m.enabled and m.active_range(t)]
+            group = self.group_of(project, layer, effect, t)
+            if group and group[0] is not layer:      # drawn together with the first of its kind
+                return image
+            mine = []
+            for member in group or [layer]:
+                mine += [m for m in modifiers.get(member.uid, [])
+                         if m not in seen and m not in mine and m.enabled and m.active_range(t)]
+            if layer.hidden and not mine:
+                return image
             try:
                 made = self.apply_layer(gpu, layer, effect, image, t, scale, size, live, listen,
-                                        free=free and not mine)
+                                        free=free and not mine and not layer.hidden,
+                                        group=group)
             except Exception as e:
                 self.errors[layer.name] = str(e)
                 return image
+            if layer.hidden:        # only its outline counts: those on it show inside (or outside) it
+                shown = image
+                for other in mine:
+                    changed = stage(other, shown, seen | {other}, False)
+                    if changed is shown:
+                        continue
+                    uniforms = {"u_how": 4 if other.how == 2 else 3,
+                                "u_res": (float(size[0]), float(size[1]))}
+                    textures = {"u_before": image, "u_made": made, "u_changed": changed, "u_plain": shown}
+                    shown = gpu.draw(gpus.ONTO, gpu.acquire(size), uniforms, textures)
+                return shown
             for other in mine:
                 if made is image:          # nothing was added, so there is nothing to change
                     break
@@ -236,20 +295,50 @@ class Renderer:
                 out = stage(layer, out, {layer}, True)
         return out
 
-    def apply_layer(self, gpu, layer, effect, image, t, scale, size, live, listen=None,
-                    free=True):
+    def group_of(self, project, layer, effect, t):
+        """The copies of this effect that act as one, or [] if it works on its own."""
+        if not effect.together:
+            return []
+        alone = effect.param("alone")
+
+        def joins(other):
+            return (other.effect_id == layer.effect_id and other.enabled and other.active_range(t)
+                    and set(other.targets) == set(layer.targets)
+                    and not (alone and other.value(alone, t)))
+
+        return [l for l in project.layers if joins(l)] if joins(layer) else []
+
+    def settings(self, layer, effect, t, listen):
+        """(property values, strength) of one effect at a time."""
         values = {p.id: layer.value(p, t) for p in effect.params}
         strength = values.pop("strength")
         react = values.pop("react", 0)
         if react and listen and strength > 0:
             name = ("level", "bass", "mid", "treble", "beat")[react - 1]
             strength *= 0.1 + 0.9 * listen().at(t)[name]
+        return values, strength
+
+    def apply_layer(self, gpu, layer, effect, image, t, scale, size, live, listen=None,
+                    free=True, group=()):
+        values, strength = self.settings(layer, effect, t, listen)
+        extra = None
+        if effect.together:
+            members = []
+            for member in group or [layer]:
+                v, s = self.settings(member, effect, t, listen)
+                if s > 0:
+                    members.append((v, min(s, 1.0) if len(group) > 1 else 1.0, Context(member, effect, t, scale, listen)))
+            if not members:
+                return image
+            extra = together_uniforms(effect, members)
+            if len(group) > 1:          # each copy has its own strength inside the shader
+                strength = 1.0
         if strength <= 0:
             return image
         mask = live[layer] if live and layer in live else layer.mask_at(t)
         ctx = Context(layer, effect, t, scale, listen)
         if effect.shader:
-            result = apply_shader(gpu, effect, image, values, ctx)
+            result = apply_shader(gpu, effect, image, values, ctx, extra)
         else:                       # a Python effect works on the pixels in main memory
             pixels = gpu.read(image)
             output = effect.apply(pixels.copy(), values, ctx)
@@ -264,7 +353,14 @@ class Renderer:
         textures = {"u_base": image, "u_effect": result}
         if mask is not None:
             uniforms["u_masked"] = 1
-            textures["u_mask"] = gpu.upload(self.scaled_mask(mask, size), ("mask", id(mask), size), keep=mask)
+            if live and layer in live:
+                # The mask being painted is changed in place, so it must never come from a cache.
+                small = mask if (mask.shape[1], mask.shape[0]) == size \
+                    else cv2.resize(mask, size, interpolation=cv2.INTER_AREA)
+                textures["u_mask"] = gpu.upload(small, ("painting", layer.uid, size))
+            else:
+                textures["u_mask"] = gpu.upload(self.scaled_mask(mask, size), ("mask", id(mask), size),
+                                                keep=mask)
         mixed = gpu.draw(gpus.MIX, gpu.acquire(size), uniforms, textures)
         gpu.free(result)
         if free:

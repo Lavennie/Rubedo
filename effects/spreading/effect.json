@@ -155,5 +155,9 @@
    ],
    "label": "Reach"
   }
+ ],
+ "intro": [
+  "start",
+  "duration"
  ]
 }

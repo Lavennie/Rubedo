@@ -56,5 +56,12 @@
    "type": "color",
    "default": "#080204"
   }
+ ],
+ "intro": [
+  "start",
+  [
+   "duration",
+   0.5
+  ]
  ]
 }

@@ -508,8 +508,12 @@ Water water(vec2 p, float cell, float amount, float t, float running, float fade
 }
 """
 
+# Many graphics cards return rubbish for pow() of a negative number, even with an even exponent
+# (half of a picture turns black). Shaders here mean the size of the number, so say so.
+SAFE_POW = "#define pow(a, b) pow(abs(a), b)\n"
+
 HEADER = """#version 330
-uniform sampler2D u_image, u_original, u_field, u_warp;
+""" + SAFE_POW + """uniform sampler2D u_image, u_original, u_field, u_warp;
 uniform vec2 u_res;
 uniform float u_time, u_scale;
 uniform int u_pass, u_has_field, u_beats;
@@ -524,23 +528,34 @@ out vec4 f_color;
 """
 
 
-def effect_source(params, body):
+TOGETHER = 8          # how many copies of one effect can act together
+
+
+def effect_source(params, body, together=()):
     """The whole fragment shader of an effect: header, uniforms for its parameters, its code."""
     lines = [HEADER]
     for p in params:
-        if p.id in ("strength", "react") or p.type in ("field", "warp"):
+        if p.id in ("strength", "react", "playback") or p.type in ("field", "warp"):
             continue
         kind = {"float": "float", "color": "vec3"}.get(p.type, "int")
         lines.append(f"uniform {kind} p_{p.id};\n")
         if p.integrate:
             lines.append(f"uniform float t_{p.id};\n")
+    if together:          # arrays with one entry per copy of the effect: all_<id>[i], all_count
+        lines.append(f"uniform int all_count;\nuniform float all_strength[{TOGETHER}];\n")
+        for p in params:
+            if p.id in together:
+                kind = "vec3" if p.type == "color" else "float"
+                lines.append(f"uniform {kind} all_{p.id}[{TOGETHER}];\n")
+                if p.integrate:
+                    lines.append(f"uniform float all_t_{p.id}[{TOGETHER}];\n")
     return "".join(lines) + LIBRARY + SAMPLING + SPRITES + CHIBI + WATER + "\n#line 1\n" + body + """
 void main() { f_color = vec4(sat(effect(v_uv)), 1.0); }
 """
 
 
 def transition_source(params, body):
-    lines = ["#version 330\nuniform sampler2D u_from, u_to;\nuniform vec2 u_res;\nuniform float u_progress;\n"
+    lines = ["#version 330\n" + SAFE_POW + "uniform sampler2D u_from, u_to;\nuniform vec2 u_res;\nuniform float u_progress;\n"
              "in vec2 v_uv;\nout vec4 f_color;\n"]
     for p in params:
         kind = {"float": "float", "color": "vec3"}.get(p.type, "int")

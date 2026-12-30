@@ -66,6 +66,33 @@
    "integrate": true
   },
   {
+   "id": "drag",
+   "label": "Drags space around",
+   "min": 0,
+   "max": 2,
+   "default": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "orbit",
+   "label": "Holes circle each other",
+   "min": -1,
+   "max": 1,
+   "default": 0,
+   "step": 0.01,
+   "integrate": true
+  },
+  {
+   "id": "alone",
+   "label": "With other holes",
+   "type": "choice",
+   "options": [
+    "Acts together with them",
+    "Works on its own"
+   ],
+   "default": 0
+  },
+  {
    "id": "color",
    "label": "Disk color",
    "type": "color",
@@ -122,5 +149,17 @@
    ]
   }
  ],
- "description": "A black hole, a white hole pouring out light, or a wormhole to another place."
+ "description": "A black hole, white hole or wormhole that bends light around itself. Add several: they bend each other's light, pull streams of matter across and can circle each other.",
+ "together": [
+  "type",
+  "center_x",
+  "center_y",
+  "radius",
+  "pull",
+  "disk",
+  "spin",
+  "drag",
+  "color"
+ ],
+ "passes": 1
 }

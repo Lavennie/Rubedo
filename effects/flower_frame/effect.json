@@ -120,5 +120,8 @@
    "type": "color",
    "default": "#2f7d32"
   }
+ ],
+ "intro": [
+  "grow"
  ]
 }

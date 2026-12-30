@@ -149,5 +149,9 @@
    "param": "radius",
    "label": "Size"
   }
+ ],
+ "intro": [
+  "start",
+  2.5
  ]
 }

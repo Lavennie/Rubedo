@@ -115,5 +115,9 @@
    ],
    "label": "Cut from - to"
   }
+ ],
+ "intro": [
+  "hit",
+  0.35
  ]
 }

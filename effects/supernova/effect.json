@@ -108,5 +108,13 @@
     "center_y"
    ]
   }
+ ],
+ "intro": [
+  "start",
+  "charge",
+  [
+   "duration",
+   0.15
+  ]
  ]
 }

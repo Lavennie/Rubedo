@@ -121,5 +121,9 @@
    "type": "field",
    "param": "field"
   }
+ ],
+ "intro": [
+  "start",
+  "duration"
  ]
 }

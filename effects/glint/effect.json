@@ -103,5 +103,11 @@
     "center_y"
    ]
   }
+ ],
+ "intro": [
+  [
+   "duration",
+   0.5
+  ]
  ]
 }

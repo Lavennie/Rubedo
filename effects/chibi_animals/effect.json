@@ -33,7 +33,8 @@
     "Hamster",
     "Sheep",
     "Duck",
-    "Turtle"
+    "Turtle",
+    "Axolotl"
    ],
    "default": 0,
    "sets": [
@@ -132,6 +133,10 @@
     {
      "color": "#4f9a56",
      "color2": "#c9a25a"
+    },
+    {
+     "color": "#ffb6cd",
+     "color2": "#ff5f8a"
     }
    ]
   },
