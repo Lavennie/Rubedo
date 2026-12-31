@@ -1,5 +1,7 @@
 # Rubedo
 
+Version 1.0.0 (set in `rubedo/__init__.py`; also written into projects, settings and themes).
+
 Makes videos from pictures, video and sound. It has two tabs (buttons at the top right):
 **Video editing** puts the material together, **Post processing** adds animated effects on top.
 
@@ -7,12 +9,16 @@ Makes videos from pictures, video and sound. It has two tabs (buttons at the top
 Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3.3 (any from the last
 ten years; update the driver if the preview says it cannot draw).
 
-- **Windows:** double-click `rubedo.bat` (or `rubedo.pyw`, which skips the console flash). A loading screen
+- **Windows:** double-click `Rubedo.exe`. It needs Python installed: it only finds it and runs `rubedo.pyw`
+  without a console window. Keep it in the Rubedo folder (make a shortcut for the desktop). The exe is not
+  signed, so Windows may warn the first time; its source is in `launcher/`. A loading screen
   stays up until the app opens. The first start also sets up `.venv` there (needs internet).
   Messages and errors go to `userdata/log.txt`, setup messages to `userdata/setup.log`.
-- **Your own loading picture:** save it as `splash.png` next to `rubedo.pyw`, square, 480x480 or 960x960.
+- **Your own loading picture:** save it as `splash.png` next to `Rubedo.exe`, square, 480x480 or 960x960.
+  Without it you get the blossom from `rubedo/assets/`.
   The bar and text are drawn over the bottom quarter.
-- **Manually:** `python -m pip install -r requirements.txt`, then `python main.py`
+- **The icon and that picture** are drawn by `launcher/draw_art.py`; `launcher/build.sh` rebuilds the exe.
+- **Other systems, or manually:** `python -m pip install -r requirements.txt`, then `python main.py`
 
 The app itself does not connect to the internet.
 
@@ -69,7 +75,7 @@ and `transition.glsl`, then press F5:
 ```glsl
 vec4 transition(vec2 uv) { return mix(from_(uv), to_(uv), u_progress); }
 ```
-(See the shipped ones. A Python `transition.py` with `apply(a, b, progress, p)` also still works.)
+(See the shipped ones. A Python `transition.py` with `apply(a, b, progress, p)` works too, on the processor.)
 
 ## Post processing (Alt+2)
 Effects apply to the whole edited video.
@@ -168,15 +174,15 @@ speed and path (Mask panel or right-click).
 ### Video input
 Opening a file makes the picture the size of that file, with its length and frame rate. The preview
 plays the sound and export can include it. Projects keep pictures inside the project file and link to
-video and sound files. Projects from earlier versions still open.
+video and sound files.
 
 ## Settings (Ctrl+,)
 - **General:** text size, the number of files in **File > Open recent**, handle opacity, and an **extra effects folder** and **extra themes folder**.
   These are loaded as well as the ones in the app, and can live anywhere, so they survive deleting the
   app. Something there replaces one with the same name. With an extra themes folder set, themes you
   save go into it, with their pictures.
-- **Themes:** Dark, Light, Graphite (neutral greys with one color), Rubedo, Amethyst, Emerald, Ocean
-  (all built on Graphite), Slime, Blossom and Wheat Field. **New variant…** builds on the chosen theme:
+- **Themes:** Rubedo (the default), Dark, Light, Graphite (neutral greys with one color), Amethyst,
+  Emerald and Ocean (built on Graphite, like Rubedo), Slime, Blossom and Wheat Field. **New variant…** builds on the chosen theme:
   shift its hue, saturation and brightness (pictures shift too) and change only the colors you want.
   Those are marked ●, and ↺ takes them from the base again. **New copy…** duplicates a theme.
   "Based on" changes the base later.
@@ -184,10 +190,10 @@ video and sound files. Projects from earlier versions still open.
 - **Favorite effects:** which effects are on the toolbar, and in which groups.
 
 Your settings and themes are stored in the `userdata/` folder. Updating the app does not touch it
-(add `userdata/` to `.gitignore`). An old `hotkeys.json` is imported once as the scheme "Imported".
+(add `userdata/` to `.gitignore`).
 
 File dialogs start in the folder you used last for opening, saving or exporting. Projects are saved as
-`.rubedo`; `.limproj` files from before the rename still open.
+`.rubedo`.
 
 Drop-down lists tick the chosen entry. In the property panels, the wheel over the striped right end
 of a list steps through its choices; anywhere else it scrolls the panel. Characters have **Face shows**
@@ -235,7 +241,7 @@ vec3 effect(vec2 uv) {                 // uv: (0,0) is the top left corner
 }
 ```
 Each parameter is a uniform `p_<id>`. Helper functions are in `rubedo/shaders.py`. A Python `effect.py`
-with `apply(image, p, ctx)` still works too, but runs on the processor; it runs with your permissions,
+with `apply(image, p, ctx)` works too, but runs on the processor; it runs with your permissions,
 so only add ones you trust.
 
 ### Handles

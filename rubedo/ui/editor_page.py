@@ -1,10 +1,9 @@
 """The video editing tab."""
 import os
-from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QScrollArea, QMenu,
-                               QInputDialog, QMessageBox, QFileDialog, QCheckBox, QPushButton)
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QSplitter, QScrollArea, QMenu, QInputDialog,
+                               QMessageBox, QFileDialog, QCheckBox)
 
 from .. import PROJECT_EXTS
 from ..curves import MIN_LEN

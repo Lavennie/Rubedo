@@ -23,10 +23,12 @@ vec4 monster2(vec2 q, float px, float t, int k) {
         part(a, c_ell(m - vec2(0.27, 0.99), vec2(0.19, 0.11)), pale, px, lw);
         part(a, c_ell(m - vec2(0.17, 0.62), vec2(0.1, 0.13)), pale, px, lw * 0.8);
         float twitch = sin(t * 2.2) * 0.04;
-        for (int i = 1; i >= 0; i--) {                                                     // the lower ears first
-            vec2 at = i == 0 ? vec2(0.62, -0.84 + twitch) : vec2(0.92, -0.24 - twitch); float turn = i == 0 ? 0.55 : 1.25;
-            vec2 e = rot(-turn) * (m - at); vec2 size = i == 0 ? vec2(0.34, 0.46) : vec2(0.25, 0.37);
-            part(a, c_ell(e, size), A, px, lw); paint(a, c_ell(e - vec2(0.0, 0.03), size * 0.6), vec3(1.0, 0.68, 0.76), px);
+        for (int i = 1; i >= 0; i--) {                                                     // four pointed ears, the lower pair first
+            vec2 base = i == 0 ? vec2(0.4, -0.52) : vec2(0.56, -0.16);
+            vec2 bend = i == 0 ? vec2(0.66, -0.92) : vec2(0.92, -0.32);
+            vec2 tip = i == 0 ? vec2(0.82, -1.24 + twitch) : vec2(1.21, -0.27 - twitch);
+            float ear = tube(m, base, bend, tip, i == 0 ? 0.33 : 0.24, 0.008); part(a, ear, A, px, lw);
+            paint(a, tube(m, mix(base, bend, 0.45), mix(bend, tip, 0.12), mix(bend, tip, 0.68), i == 0 ? 0.17 : 0.11, 0.006), vec3(1.0, 0.68, 0.76), px);
         }
         float head = c_ell(q - vec2(0.0, -0.14), vec2(0.73, 0.63)); part(a, head, A, px, lw);
         paint(a, c_ell(q - vec2(0.0, 0.17), vec2(0.34, 0.22)), pale, px);

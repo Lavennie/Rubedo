@@ -2,10 +2,9 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QVBoxLayout,
-                               QListWidget, QComboBox, QPushButton, QLineEdit, QFileDialog, QLabel,
-                               QInputDialog, QSpinBox, QProgressDialog, QApplication)
+                               QListWidget, QPushButton, QLineEdit, QFileDialog, QLabel, QInputDialog,
+                               QSpinBox, QProgressDialog, QApplication)
 
 from ..edit import lyrics
 from ..edit.model import TEMPLATES

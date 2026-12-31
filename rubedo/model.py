@@ -10,14 +10,13 @@ import cv2
 import numpy as np
 
 from .curves import Track, Range, find_range
-from .media import ImageSource, VideoSource, VIDEO_EXT
+from .media import VideoSource, VIDEO_EXT
 from .edit import sound
 from .edit.compose import Composer, read_picture
 from .edit.model import Timeline, Clip, AUDIO_EXT, walk, walk_dicts
-from . import easing
+from . import easing, VERSION
 from .morph import morph, travel, trajectories
 
-TRANSITIONS = ("shift", "teleport")
 
 
 @dataclass(eq=False)
@@ -155,20 +154,16 @@ class Layer:
     def from_dict(cls, d, masks=()):
         layer = cls(d["effect_id"], d["name"], 1.0)
         layer.enabled = d["enabled"]
-        layer.uid = d.get("uid") or layer.uid
-        layer.targets = list(d.get("targets", []))
-        layer.how = d.get("how", 0)
+        layer.uid = d["uid"]
+        layer.targets = list(d["targets"])
+        layer.how = d["how"]
         layer.ranges = [Range(**r) for r in d["ranges"]]
         layer.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
-        if d.get("hidden"):                    # an earlier version had a switch for this
-            layer.tracks["shape_only"] = Track(1.0)
         masks = list(masks)
         if d["static_mask"]:
             layer.mask = masks.pop(0)
         layer.mask_keys = [MaskKey(mask=m, **k) for k, m in zip(d["mask_keys"], masks)]
         layer.mask_loops = [Range(**r) for r in d["mask_loops"]]
-        if layer.effect_id == "mirror":
-            _upgrade_mirror(layer)
         return layer
 
     def copy(self):
@@ -205,21 +200,6 @@ def with_nested(layers, chosen):
                 found.append(layer)
                 grew = True
     return [l for l in layers if l in found]
-
-
-def _upgrade_mirror(layer):
-    """Projects made before the mirror had its own line: Top and Bottom become a level line."""
-    side = layer.tracks.get("side")
-    if side is None or "x1" in layer.tracks:
-        return
-    values = [k.v for k in side.keys] or [side.value]
-    if max(values) < 2:
-        return
-    for pid, value in (("x1", 0.05), ("y1", 0.5), ("x2", 0.95), ("y2", 0.5)):
-        layer.tracks[pid] = Track(value)
-    for key in side.keys:
-        key.v = 1 if key.v == 2 else 0
-    side.value = 1 if side.value == 2 else 0
 
 
 class Project:
@@ -310,23 +290,18 @@ class Project:
         """An independent copy (its own video decoder) for background export."""
         p = Project()
         p.restore(self.snapshot())
-        p.source = self.source.clone(p) if self.timeline else self.source.clone()
+        p.source = self.source.clone(p)
         return p
 
     def save(self, path):
         folder = os.path.dirname(os.path.abspath(path))
-        data = {"version": 3 if self.timeline else 2,
+        data = {"app_version": VERSION,
                 "duration": self.duration, "fps": self.fps, "layers": []}
         fd, tmp = tempfile.mkstemp(dir=folder, suffix=".tmp")
         os.close(fd)
         try:
             with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-                if self.timeline:
-                    data["timeline"] = self._timeline_dict(z, folder)
-                elif self.source.path:     # videos are linked, not copied
-                    data["video"] = _relative(self.source.path, folder)
-                else:
-                    z.writestr("image.png", _png(cv2.cvtColor(self.source.image, cv2.COLOR_RGB2BGR)))
+                data["timeline"] = self._timeline_dict(z, folder)
                 for i, layer in enumerate(self.layers):
                     d = layer.to_dict()
                     d["files"] = [f"mask{i}_{n}.png" for n in range(len(layer.masks()))]
@@ -379,38 +354,20 @@ class Project:
                 return found[stored]
 
             p.duration, p.fps = data["duration"], data["fps"]
-            if "timeline" in data:
-                images, pictures = [], {}
-                for track in data["timeline"]["tracks"]:
-                    for clip in walk_dicts(track["clips"]):
-                        name = clip.get("embedded")
-                        if name:
-                            if name not in pictures:
-                                pictures[name] = _rgb(img(name, cv2.IMREAD_UNCHANGED))
-                            images.append(pictures[name])
-                        elif clip.get("path"):
-                            clip["path"] = locate(clip["path"], "Media file")
-                p.set_timeline(Timeline.from_dict(data["timeline"], images), transitions)
-            else:                           # projects from before the video editor
-                if "video" in data:
-                    video = locate(data["video"], "Video")
-                    source = VideoSource(video)
-                    size = source.size
-                    clip = Clip("video", path=video, name=os.path.basename(video),
-                                media_duration=source.duration)
-                else:
-                    picture = _rgb(img("image.png", cv2.IMREAD_UNCHANGED))
-                    size = (picture.shape[1], picture.shape[0])
-                    clip = Clip("image", name="Picture", image=picture)
-                clip.duration = p.duration
-                p.set_timeline(Timeline(*size), transitions)
-                p.timeline.place(clip, start=0.0)
+            images, pictures = [], {}
+            for track in data["timeline"]["tracks"]:
+                for clip in walk_dicts(track["clips"]):
+                    name = clip.get("embedded")
+                    if name:
+                        if name not in pictures:
+                            pictures[name] = _rgb(img(name, cv2.IMREAD_UNCHANGED))
+                        images.append(pictures[name])
+                    elif clip.get("path"):
+                        clip["path"] = locate(clip["path"], "Media file")
+            p.set_timeline(Timeline.from_dict(data["timeline"], images), transitions)
             for d in data["layers"]:
-                if data["version"] == 1:
-                    p.layers.append(_from_version1(d, img))
-                else:
-                    masks = [_fit(img(n, cv2.IMREAD_GRAYSCALE), p.source.size) for n in d["files"]]
-                    p.layers.append(Layer.from_dict(d, masks))
+                masks = [_fit(img(n, cv2.IMREAD_GRAYSCALE), p.source.size) for n in d["files"]]
+                p.layers.append(Layer.from_dict(d, masks))
         return p
 
 
@@ -455,16 +412,6 @@ def _fit(mask, size):
     if (mask.shape[1], mask.shape[0]) == size:
         return mask
     return cv2.resize(mask, size, interpolation=cv2.INTER_LINEAR)
-
-
-def _from_version1(d, img):
-    layer = Layer(d["effect_id"], d["name"], d["end"])
-    layer.enabled = d["enabled"]
-    layer.ranges = [Range(d["start"], d["end"], d["loop"], d["period"], d["pingpong"])]
-    layer.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
-    if "mask" in d:
-        layer.mask = (img(d["mask"], cv2.IMREAD_UNCHANGED) // 257).astype(np.uint8)
-    return layer
 
 
 def _png(array):

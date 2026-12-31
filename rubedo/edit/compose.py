@@ -2,7 +2,6 @@
 import os
 from collections import OrderedDict
 
-import cv2
 import numpy as np
 from PySide6.QtCore import Qt, QPointF
 from PySide6.QtGui import (QImage, QImageReader, QPainter, QPainterPath, QPen, QColor, QFont,

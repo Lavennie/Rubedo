@@ -129,7 +129,6 @@ class Clip:
         clip.tracks = {k: Track.from_dict(v) for k, v in d.get("tracks", {}).items()}
         clip.image = image
         clip.children = [cls.from_dict(c) for c in d.get("children", [])]
-        _upgrade_transition(clip)
         return clip
 
     def copy(self):
@@ -138,16 +137,6 @@ class Clip:
             mine.image = theirs.image
         c.uid = new_id()
         return c
-
-
-def _upgrade_transition(clip):
-    """Transition settings saved by earlier versions, in today's names."""
-    for attr, params in (("transition", "transition_params"), ("transition_out", "transition_out_params")):
-        old = getattr(clip, params)
-        if getattr(clip, attr) == "fade_black" and "white" in old:
-            setattr(clip, params, {"tint": 0xFFFFFF if old["white"] else 0})
-        elif getattr(clip, attr) == "slime_wipe" and isinstance(old.get("tint"), float) and old["tint"] <= 1:
-            setattr(clip, params, {**{k: v for k, v in old.items() if k != "tint"}, "rim": old["tint"]})
 
 
 def walk(clips):

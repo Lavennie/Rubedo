@@ -6,7 +6,7 @@ from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
 from PySide6.QtWidgets import QWidget, QMenu
 
 from .. import themes
-from ..curves import Range, add_range, set_range, find_range, MIN_LEN
+from ..curves import add_range, set_range, find_range
 from . import keyops
 from .document import MASK
 

@@ -38,7 +38,7 @@ def discover(root=FOLDER):
                 shader = shaders.transition_source(
                     params, (folder / "transition.glsl").read_text(encoding="utf-8-sig"))
             else:
-                name = f"lim_transition_{folder.name}"
+                name = f"rubedo_transition_{folder.name}"
                 spec = importlib.util.spec_from_file_location(name, folder / "transition.py")
                 module = importlib.util.module_from_spec(spec)
                 sys.modules[name] = module

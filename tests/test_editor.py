@@ -2,7 +2,6 @@
 import os
 import tempfile
 import unittest
-import wave
 from pathlib import Path
 
 import cv2
@@ -15,7 +14,7 @@ from PySide6.QtTest import QTest
 
 from rubedo import export as exporter
 from rubedo.edit import lyrics, sound, transitions
-from rubedo.edit.model import Clip, Timeline, KIND_PROPS
+from rubedo.edit.model import Clip, KIND_PROPS
 from rubedo.model import Project, Layer, make_clip
 from rubedo.plugins import discover
 from rubedo.render import Renderer
@@ -149,7 +148,7 @@ class Model(unittest.TestCase):
         track.remove_singer(1)
         self.assertEqual(len(track.clips), 1)
 
-    def test_save_load_and_old_projects(self):
+    def test_save_load(self):
         with tempfile.TemporaryDirectory() as d:
             video = os.path.join(d, "in.mp4")
             make_video(video)
@@ -163,7 +162,7 @@ class Model(unittest.TestCase):
             layer = Layer("pixelate", "p", self.p.duration)
             layer.mask = np.full((36, 64), 128, np.uint8)
             self.p.layers.append(layer)
-            path = os.path.join(d, "a.limproj")
+            path = os.path.join(d, "a.rubedo")
             self.p.save(path)
             q = Project.load(path)
             self.assertEqual(q.timeline.size, (64, 36))

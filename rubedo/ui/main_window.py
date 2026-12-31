@@ -1,15 +1,16 @@
 """Main window: menus, toolbar, playback, files and export."""
 import shutil
 import tempfile
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
 from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter,
                            QPixmap, QFont)
-from PySide6.QtWidgets import (QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
-                               QScrollArea, QDialog, QDialogButtonBox, QComboBox, QFormLayout,
-                               QProgressDialog, QCheckBox, QWidget, QMenu, QToolButton, QScrollBar,
-                               QVBoxLayout, QHBoxLayout, QStackedWidget, QButtonGroup)
+from PySide6.QtWidgets import (QLabel, QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
+                               QScrollArea, QDialog, QDialogButtonBox, QFormLayout, QProgressDialog,
+                               QCheckBox, QWidget, QMenu, QToolButton, QScrollBar, QVBoxLayout,
+                               QHBoxLayout, QStackedWidget, QButtonGroup)
 
 from .. import export as exporter
 from .. import gpu as gpus
@@ -19,10 +20,10 @@ from ..audio import AudioPlayer
 from ..edit import sound, transitions as transition_plugins
 from ..edit.model import AUDIO_EXT
 from ..store import Settings
-from ..media import open_source, IMAGE_EXT, VIDEO_EXT
+from ..media import IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
-from .. import splash, PROJECT_EXTS
+from .. import splash, PROJECT_EXTS, APP_ID, VERSION
 from . import handles
 from ..render import Renderer
 from . import color_picker, commands, keyops
@@ -101,6 +102,13 @@ class ExportThread(QThread):
             gpus.release()          # this thread's share of the graphics card
 
 
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+
+def app_icon():
+    return QIcon(str(ASSETS / "icon.ico"))
+
+
 class Page(QWidget):
     """Central page that can show the theme's window image."""
 
@@ -116,7 +124,6 @@ class MainWindow(QMainWindow):
         color_picker.configure(self.settings)
         themes.set_folder(data_dir, self.settings["extra_themes"])
         handles.set_opacity(self.settings["handle_opacity"])
-        self._import_old_hotkeys()
         themes.apply(QApplication.instance(), themes.load(self.settings["theme"]),
                      self.settings["text_size"])
         self.keys, key_warnings = hotkeys.resolve(self.scheme())
@@ -220,7 +227,7 @@ class MainWindow(QMainWindow):
             view.menu_actions = self.actions_by_id
 
     def _build_mode_buttons(self):
-        holder = self.mode_holder = QWidget(self.menuBar())
+        holder = QWidget(self.menuBar())
         row = QHBoxLayout(holder)
         row.setContentsMargins(0, 0, 6, 0)
         row.setSpacing(2)
@@ -292,15 +299,6 @@ class MainWindow(QMainWindow):
     # -- settings ----------------------------------------------------------------
     def scheme(self):
         return self.settings["hotkey_schemes"].get(self.settings["hotkey_scheme"], {})
-
-    def _import_old_hotkeys(self):
-        old = ROOT / "hotkeys.json"
-        if old.is_file() and self.settings.folder == DATA_DIR and not self.settings.file.exists():
-            changes = hotkeys.read_old_file(old)
-            if changes:
-                self.settings["hotkey_schemes"] = {"Imported": changes}
-                self.settings["hotkey_scheme"] = "Imported"
-                self.settings.save()
 
     def effect_folders(self):
         extra = self.settings["extra_effects"]
@@ -480,6 +478,12 @@ class MainWindow(QMainWindow):
         self.toolbar = self.addToolBar("Main")
         self.toolbar.setMovable(False)
         self.toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.setWindowIcon(app_icon())
+        badge = QLabel()
+        badge.setPixmap(app_icon().pixmap(24, 24))
+        badge.setContentsMargins(4, 0, 6, 0)
+        badge.setToolTip("Rubedo")
+        self.toolbar.addWidget(badge)
         bar = self.menuBar()
         f = bar.addMenu("&File")
         act(f, "new", "New project…", self.new_project, True)
@@ -676,7 +680,7 @@ class MainWindow(QMainWindow):
         self.actions_by_id["undo"].setEnabled(self.doc.can_undo)
         self.actions_by_id["redo"].setEnabled(self.doc.can_redo)
         name = Path(self.doc.path).name if self.doc.path else "Untitled"
-        self.setWindowTitle(f"{name}{' *' if self.doc.dirty else ''} - Rubedo")
+        self.setWindowTitle(f"{name}{' *' if self.doc.dirty else ''} - Rubedo v{VERSION}")
 
     # -- actions -----------------------------------------------------------
     def add_effect(self, effect_id):
@@ -802,7 +806,7 @@ class MainWindow(QMainWindow):
     def open_dialog(self):
         media = " ".join(f"*{e}" for e in IMAGE_EXT + VIDEO_EXT + AUDIO_EXT)
         path, _ = QFileDialog.getOpenFileName(
-            self, "Open", self.settings.folder_for("open"), f"Images, videos and projects (*.rubedo *.limproj {media});;All files (*)")
+            self, "Open", self.settings.folder_for("open"), f"Images, videos and projects (*.rubedo {media});;All files (*)")
         if path:
             self.open_path(path)
 
@@ -868,7 +872,7 @@ class MainWindow(QMainWindow):
         if ask or not path:
             path, _ = QFileDialog.getSaveFileName(
                 self, "Save project", path or self.settings.folder_for("save", "project.rubedo"),
-                                                  "Rubedo project (*.rubedo *.limproj)")
+                                                  "Rubedo project (*.rubedo)")
             if not path:
                 return False
             if not path.lower().endswith(PROJECT_EXTS):
@@ -983,7 +987,11 @@ def _loading_effects(done, total, name):
 
 def run(argv):
     splash.report(0.1, "Starting")
+    if sys.platform.startswith("win"):          # before any window exists
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     app = QApplication(argv)
+    app.setWindowIcon(app_icon())
     app.setStyle("Fusion")
     QImageReader.setAllocationLimit(1024)
     splash.report(0.2, "Loading effects")

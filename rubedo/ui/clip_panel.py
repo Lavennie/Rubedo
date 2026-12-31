@@ -1,10 +1,9 @@
 """Right-hand panel of the video editor: what the selected clips are."""
 from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QComboBox,
-                               QPushButton, QCheckBox, QPlainTextEdit)
+from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QPushButton,
+                               QCheckBox, QPlainTextEdit)
 
-from .. import themes
 from ..edit.model import FITS
 from .color_picker import HexColorButton
 from .panels import Group, Body, ParamRow, WheelGuard

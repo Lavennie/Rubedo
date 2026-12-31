@@ -1,7 +1,6 @@
 """The loading screen's steps (rubedo.pyw), tried without a window."""
 import importlib.machinery
 import importlib.util
-import os
 import sys
 import tempfile
 import unittest

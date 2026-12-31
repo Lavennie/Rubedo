@@ -448,7 +448,7 @@ class TimelineView(QWidget):
         kind = self.drag[0]
         if kind == "move" and self.drag[5]:
             self.page.settle(list(self.drag[3]))
-        drag, self.drag = self.drag, None
+        self.drag = None
         if kind == "scrub":
             self.doc.scrubbing = False
         if kind in ("move", "trim"):

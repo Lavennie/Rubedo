@@ -1,5 +1,4 @@
 """Run with:  python -m unittest discover tests"""
-import json
 import os
 import subprocess
 import sys
@@ -9,6 +8,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cv2
 import imageio_ffmpeg
@@ -21,13 +21,14 @@ from PySide6.QtWidgets import QApplication
 from rubedo import export as exporter, hotkeys
 from rubedo import easing
 from rubedo.curves import Track, Range, add_range, set_range
-from rubedo.media import ImageSource, VideoSource
+from rubedo.media import VideoSource
 from rubedo.model import Project, Layer, MaskKey
 from rubedo.morph import morph
 from rubedo.plugins import discover
 from rubedo.render import Renderer
 from rubedo.ui import keyops
 from rubedo.ui.main_window import MainWindow, EFFECTS_DIR
+from still import still
 
 app = QApplication.instance() or QApplication([])
 
@@ -61,8 +62,7 @@ class Core(unittest.TestCase):
     def setUp(self):
         self.effects, errors = discover(EFFECTS_DIR)
         self.assertEqual(errors, [])
-        self.project = Project()
-        self.project.source = ImageSource(picture())
+        self.project = still(picture())
         self.project.duration, self.project.fps = 0.5, 10
 
     def add(self, eid):
@@ -97,7 +97,7 @@ class Core(unittest.TestCase):
         layer.ranges = [Range(0, 0.1), Range(0.3, 0.5)]
         r = Renderer(self.effects)
         for t, on in ((0, True), (0.2, False), (0.4, True)):
-            changed = (r.render(self.project, t) != self.project.source.image).any()
+            changed = (r.render(self.project, t) != picture()).any()
             self.assertEqual(bool(changed), on, t)
 
     def test_property_loop(self):
@@ -192,10 +192,10 @@ class Core(unittest.TestCase):
         layer.mask_keys = [MaskKey(0.1, disc(90, 90, size=(241, 321)), "teleport")]
         layer.ranges.append(Range(0.6, 0.9, True, 0.1, True))
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "čšž.limproj")
+            path = os.path.join(d, "čšž.rubedo")
             self.project.save(path)
             loaded = Project.load(path)
-        np.testing.assert_array_equal(loaded.timeline.clips()[0].image, self.project.source.image)
+        np.testing.assert_array_equal(loaded.timeline.clips()[0].image, picture())
         for a, b in zip(loaded.layers[0].masks(), layer.masks()):
             np.testing.assert_array_equal(a, b)
         self.assertEqual(loaded.layers[0].to_dict(), layer.to_dict())
@@ -227,8 +227,8 @@ class Core(unittest.TestCase):
                 self.assertTrue((late != early).any())
                 np.testing.assert_array_equal(v.frame(1.5), late)     # seeking is repeatable
                 v.frame(99)
-                project = Project()
-                project.source, project.duration, project.fps = v, 1.0, 10
+                project = Project.from_media(path)
+                project.duration, project.fps = 1.0, 10
                 project.layers = [Layer("pixelate", "p", 1.0)]
                 for fmt, (ext, args) in exporter.FORMATS.items():
                     if args is None:
@@ -236,18 +236,14 @@ class Core(unittest.TestCase):
                     out = exporter.export(project.clone(), Renderer(self.effects),
                                           os.path.join(d, "out" + ext), fmt)
                     self.assertEqual("Audio:" in streams(out), sound and ext != ".gif", fmt)
-                project.save(os.path.join(d, "v.limproj"))
-                self.assertEqual(Project.load(os.path.join(d, "v.limproj")).timeline.clips()[0].media_duration, 2.0)
+                project.save(os.path.join(d, "v.rubedo"))
+                self.assertEqual(Project.load(os.path.join(d, "v.rubedo")).timeline.clips()[0].media_duration, 2.0)
 
     def test_hotkeys(self):
         keys, warnings = hotkeys.resolve({"play": "P", "open": "", "save": "Nonsense+++", "nope": "A"})
         self.assertEqual((keys["play"], keys["open"], keys["save"]), (["P"], [], ["Ctrl+S"]))
         self.assertEqual(len(warnings), 1)
         self.assertEqual(hotkeys.resolve({})[1], [])
-        with tempfile.TemporaryDirectory() as d:
-            old = Path(d, "hotkeys.json")
-            old.write_text(json.dumps({"play": "P", "undo": "Ctrl+Z", "remove_effect": "Shift+Delete"}))
-            self.assertEqual(hotkeys.read_old_file(old), {"play": "P"})
 
 
 def settle():

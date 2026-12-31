@@ -1,0 +1,29 @@
+#include <windows.h>
+#include "version.h"      /* written by build.sh from rubedo/__init__.py */
+
+1 ICON "../rubedo/assets/icon.ico"
+1 RT_MANIFEST "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Rubedo"
+      VALUE "ProductName", "Rubedo"
+      VALUE "InternalName", "Rubedo"
+      VALUE "OriginalFilename", "Rubedo.exe"
+      VALUE "FileVersion", VERSION_TEXT
+      VALUE "ProductVersion", VERSION_TEXT
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

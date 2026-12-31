@@ -6,9 +6,9 @@ from PySide6.QtCore import Qt, Signal, QPointF, QRectF, QEventLoop, QTimer, QSig
 from PySide6.QtGui import (QImage, QPainter, QPen, QColor, QPixmap, QIcon, QGuiApplication,
                            QCursor)
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QTabWidget,
-                               QComboBox, QLabel, QSlider, QDoubleSpinBox, QLineEdit, QPushButton,
-                               QDialogButtonBox, QListWidget, QListWidgetItem, QInputDialog,
-                               QMenu, QToolButton, QApplication)
+                               QLabel, QSlider, QDoubleSpinBox, QLineEdit, QPushButton, QDialogButtonBox,
+                               QListWidget, QListWidgetItem, QInputDialog, QMenu,
+                               QToolButton)
 
 from .. import colorspace as cs
 from .widgets import Combo

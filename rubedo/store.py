@@ -4,9 +4,11 @@ import json
 import os
 from pathlib import Path
 
+from . import VERSION
+
 DEFAULTS = {
     "text_size": 11,
-    "theme": "Dark",
+    "theme": "Rubedo",            # the same name as themes.DEFAULT
     "extra_effects": "",           # more effects, from a folder outside the app
     "extra_themes": "",            # the same for colour themes; new themes are saved there
     "handle_opacity": 55,          # percent: handles and the mask tint over the picture
@@ -24,19 +26,10 @@ DEFAULTS = {
     "last_folders": {},            # "open", "save", "export" -> the folder used last
     "recent": [],                  # files opened or saved, newest first
     "recent_count": 10,            # how many of them File > Open recent offers (0: none)
-    "version": 2,
     "colors": [],                  # [{"name", "color": "#rrggbb"}] saved in any colour picker
 }
 
 
-# what version 1 came with: settings still equal to these follow the new defaults
-OLD_TEXT_SIZE = 10
-OLD_FAVORITES = [
-    {"group": "", "effects": ["color_shift", "water_ripple", "pixelate"]},
-    {"group": "Light", "effects": ["glow", "vignette", "light_leak", "light_sweep"]},
-    {"group": "Retro", "effects": ["glitch", "vhs", "film_grain", "scanlines"]},
-    {"group": "Weather", "effects": ["snow", "rain", "fog", "fireflies"]},
-]
 RECENT_MAX = 30
 
 
@@ -52,12 +45,6 @@ class Settings:
                 for key, value in user.items():
                     if key in DEFAULTS and isinstance(value, type(DEFAULTS[key])):
                         self.data[key] = value
-                if user.get("version", 1) < 2:
-                    if self.data["text_size"] == OLD_TEXT_SIZE:
-                        self.data["text_size"] = DEFAULTS["text_size"]
-                    if self.data["favorites"] == OLD_FAVORITES:
-                        self.data["favorites"] = copy.deepcopy(DEFAULTS["favorites"])
-                    self.data["version"] = 2
         except (ValueError, OSError) as e:
             self.warning = f"settings.json could not be read, using defaults: {e}"
 
@@ -98,5 +85,5 @@ class Settings:
     def save(self):
         self.folder.mkdir(parents=True, exist_ok=True)
         tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.data, indent=1), encoding="utf-8")
+        tmp.write_text(json.dumps({"app_version": VERSION, **self.data}, indent=1), encoding="utf-8")
         os.replace(tmp, self.file)

@@ -4,10 +4,10 @@ import copy
 from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QColor, QKeySequence, QPixmap, QIcon
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QWidget,
-                               QTabWidget, QDialogButtonBox, QComboBox, QPushButton, QSpinBox,
-                               QLabel, QFileDialog, QListWidget, QListWidgetItem, QInputDialog, QMessageBox,
-                               QScrollArea, QTableWidget, QTableWidgetItem, QKeySequenceEdit,
-                               QHeaderView, QTreeWidget, QTreeWidgetItem, QLineEdit, QApplication, QSlider)
+                               QTabWidget, QDialogButtonBox, QPushButton, QSpinBox, QLabel,
+                               QFileDialog, QListWidget, QListWidgetItem, QInputDialog, QMessageBox, QScrollArea,
+                               QTableWidget, QTableWidgetItem, QKeySequenceEdit, QHeaderView,
+                               QTreeWidget, QTreeWidgetItem, QLineEdit, QSlider)
 
 from .. import themes, hotkeys
 from ..store import RECENT_MAX
@@ -192,7 +192,7 @@ class SettingsDialog(QDialog):
     # -- themes ------------------------------------------------------------------
     # self.theme is what the theme says itself (themes.spec): for one built on another, only its changes.
     def read_theme(self, name):
-        return copy.deepcopy(themes.spec(themes.load(name)["name"]) or themes.spec("Dark"))
+        return copy.deepcopy(themes.spec(themes.load(name)["name"]) or themes.spec(themes.DEFAULT))
 
     def _themes(self):
         page = QWidget()
@@ -407,7 +407,7 @@ class SettingsDialog(QDialog):
 
     def delete_theme(self):
         themes.delete(self.theme["name"])
-        self.fill_themes("Dark")
+        self.fill_themes(themes.DEFAULT)
 
     def pick_color(self, key):
         color = pick_hex(self, themes.resolve(self.theme)["colors"][key])

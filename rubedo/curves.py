@@ -2,7 +2,6 @@
 import bisect
 from dataclasses import dataclass, asdict
 
-MODES = ("smooth", "linear", "hold", "free")
 EPS = 1e-4
 MIN_LEN = 0.01
 

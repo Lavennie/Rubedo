@@ -4,16 +4,14 @@ import unittest
 import cv2
 import numpy as np
 
-from test_v7 import EFFECTS, make
+from test_effect_links import EFFECTS, make
 
-from rubedo.media import ImageSource
-from rubedo.model import Project
 from rubedo.render import Renderer
+from still import still
 
 
 def project_of(*layers, colour=60):
-    project = Project()
-    project.source = ImageSource(np.full((90, 160, 3), colour, np.uint8))
+    project = still(np.full((90, 160, 3), colour, np.uint8))
     project.layers = list(layers)
     return project
 
@@ -43,7 +41,8 @@ class HolesTest(unittest.TestCase):
         image = np.zeros((90, 160, 3), np.uint8)
         image[::6] = 200
         image[:, ::6] = 200
-        project.source = ImageSource(image)
+        layers_of, project = project, still(image)
+        project.layers = layers_of.layers
         out = renderer.render(project, 1.0).astype(int)
         self.assertFalse(renderer.errors, renderer.errors)
         return out
@@ -117,9 +116,7 @@ class HiddenParentTest(unittest.TestCase):
         parent = make("emotion_symbols")
         parent.track(EFFECTS["emotion_symbols"].param("shape_only")).value = 1.0
         self.assertEqual(np.abs(self.picture(parent) - 60).max(), 0)
-        old = parent.to_dict()
-        old["tracks"], old["hidden"] = {}, True
-        self.assertEqual(type(parent).from_dict(old).tracks["shape_only"].value, 1.0)
+        self.assertEqual(type(parent).from_dict(parent.to_dict()).tracks["shape_only"].value, 1.0)
 
     def test_the_slider_fades_between_shown_and_shape_only(self):
         parent, child = make("emotion_symbols", radius=0.25), make("invert")

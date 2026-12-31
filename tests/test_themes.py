@@ -1,5 +1,4 @@
-"""Themes built on other themes, new defaults, remembered folders and recent files."""
-import json
+"""Themes built on other themes, remembered folders and recent files."""
 import os
 import tempfile
 import sys
@@ -69,9 +68,6 @@ class Themes(unittest.TestCase):
         own["name"], own["colors"]["accent"] = "E", "#123456"
         self.assertEqual(themes.on_base(own, "Graphite")["colors"], {"accent": "#123456"})
 
-    def test_old_name(self):
-        self.assertEqual(themes.load("Lavender")["name"], "Amethyst")
-
 
 class DropDowns(unittest.TestCase):
     def test_only_the_marked_end_takes_the_wheel(self):
@@ -93,17 +89,6 @@ class DropDowns(unittest.TestCase):
 
 
 class Settings(unittest.TestCase):
-    def test_old_defaults_follow_but_choices_stay(self):
-        with tempfile.TemporaryDirectory() as folder:
-            file = Path(folder) / "settings.json"
-            file.write_text(json.dumps({"text_size": 10, "favorites": store.OLD_FAVORITES}))
-            s = store.Settings(folder)
-            self.assertEqual(s["text_size"], 11)
-            self.assertEqual(s["favorites"], store.DEFAULTS["favorites"])
-            file.write_text(json.dumps({"text_size": 13, "favorites": []}))
-            s = store.Settings(folder)
-            self.assertEqual((s["text_size"], s["favorites"]), (13, []))
-
     def test_folders_and_recent(self):
         with tempfile.TemporaryDirectory() as folder:
             s = store.Settings(folder)

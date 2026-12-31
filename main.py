@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def start():
-    """Runs the app. Without a console (rubedo.bat uses pythonw), problems go to a log file and a box."""
+    """Runs the app. Without a console (Rubedo.exe uses pythonw), problems go to a log file and a box."""
     log = None
     if sys.stderr is None or sys.stdout is None:
         folder = Path(__file__).resolve().parent / "userdata"

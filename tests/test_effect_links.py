@@ -7,9 +7,9 @@ import numpy as np
 from test_app import app, picture, settle          # noqa: F401 (sets up Qt)
 
 from rubedo import analysis, plugins
-from rubedo.media import ImageSource
-from rubedo.model import Layer, Project, reaches, with_nested
+from rubedo.model import Layer, reaches, with_nested
 from rubedo.render import Renderer
+from still import still
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,10 +24,9 @@ def make(effect_id, **values):
 
 
 def render(*layers, t=1.0):
-    project = Project()
     img = np.full((90, 160, 3), 60, np.uint8)
     img[20:50, 30:70] = (200, 40, 40)
-    project.source = ImageSource(img)
+    project = still(img)
     project.layers = list(layers)
     renderer = Renderer(EFFECTS)
     out = renderer.render(project, t)

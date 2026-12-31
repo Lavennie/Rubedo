@@ -135,7 +135,7 @@ class Interaction(unittest.TestCase):
         drag(self.canvas, ov.screen(0.4, 0.5), ov.screen(0.6, 0.4), steps=20)
         self.assertGreater(len(ov.val("warp")), 3)
         self.assertEqual(self.canvas.renderer.errors, {})
-        path = os.path.join(self.tmp.name, "p.limproj")
+        path = os.path.join(self.tmp.name, "p.rubedo")
         self.doc.project.save(path)
         again = Project.load(path)
         warp = self.doc.effect.param("warp")

@@ -1,7 +1,4 @@
-"""Keyboard shortcuts: defaults, overridden by hotkeys.json."""
-import json
-from pathlib import Path
-
+"""Keyboard shortcuts: the defaults, and the differences a scheme makes to them."""
 from PySide6.QtGui import QKeySequence
 
 DEFAULTS = {
@@ -53,18 +50,6 @@ def resolve(overrides):
                 warnings.append(f"'{text}' is set for both '{used[text]}' and '{action}'")
             used[text] = action
     return keys, warnings
-
-
-def read_old_file(path):
-    """Changes a user made in the hotkeys.json of an earlier version."""
-    try:
-        user = json.loads(Path(path).read_text(encoding="utf-8-sig"))
-        old_defaults = {"delete_keyframes": "Delete", "remove_effect": "Shift+Delete"}
-        return {k: v for k, v in user.items()
-                if not k.startswith("_") and v != DEFAULTS.get(k, "") and v != old_defaults.get(k)
-                and k not in ("open_hotkeys_file", "reload_hotkeys")}
-    except (OSError, ValueError, AttributeError):
-        return {}
 
 
 def _as_list(value):

@@ -3,7 +3,8 @@
 On the first start (or when requirements.txt changes) it also sets up .venv. Only the standard library
 is used here, because nothing else is installed yet.
 
-Put your own square picture in splash.png next to this file (480x480 or 960x960 look best).
+The picture is rubedo/assets/loading_*.png; a square splash.png next to this file replaces it
+(480x480 or 960x960 look best).
 """
 import os
 import queue
@@ -16,6 +17,10 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from rubedo import VERSION                  # noqa: E402  (plain constants, nothing to install)
+
+ASSETS = HERE / "rubedo" / "assets"
 SIZE = 480                       # side of the loading screen at 100 % screen scaling
 WINDOWS = sys.platform.startswith("win")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -229,6 +234,10 @@ class Window:
         self.tk = tk
         if WINDOWS:
             import ctypes
+            try:                                  # group with the app's own windows, not with Python
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Rubedo.App")
+            except (OSError, AttributeError):
+                pass
             try:
                 ctypes.windll.shcore.SetProcessDpiAwareness(1)     # sharp on scaled screens
             except (OSError, AttributeError):
@@ -236,6 +245,7 @@ class Window:
         self.root = root = tk.Tk()
         root.withdraw()
         root.title("Rubedo")
+        self.set_icon()
         self.scale = max(1.0, root.winfo_fpixels("1i") / 96.0)
         side = round(SIZE * self.scale)
         picture = self.load_picture(side)
@@ -250,17 +260,20 @@ class Window:
         if picture:
             self.picture = picture                # Tk forgets pictures nobody holds
             canvas.create_image(0, 0, anchor="nw", image=picture)
-        else:
-            self.draw_fallback(width, height)
+        else:                                     # no pictures at all: just the name on the flat colour
+            canvas.create_text(width / 2, height * 0.3, text="Rubedo", fill="#ffd0d5",
+                               font=("Segoe UI", -round(width * 0.11), "bold"))
 
         unit = width / 480
+        canvas.create_text(14 * unit, 12 * unit, anchor="w", text=f"v{VERSION}", fill="#c9737c",
+                           font=("Segoe UI", -max(10, round(12 * unit))))
         self.box = (28 * unit, height - 40 * unit, width - 28 * unit, height - 28 * unit)
         canvas.create_rectangle(16 * unit, height - 104 * unit, width - 16 * unit, height - 14 * unit,
                                 fill="#180d0f", outline="#8c2f3b")
         canvas.create_rectangle(*self.box, fill="#3d2529", outline="")
         self.bar = canvas.create_rectangle(self.box[0], self.box[1], self.box[0], self.box[3],
                                            fill="#e8404f", outline="")
-        self.text = canvas.create_text(self.box[0], height - 92 * unit, anchor="nw", fill="#fbeff0",
+        self.text = canvas.create_text(self.box[0], height - 92 * unit, anchor="nw", fill="#ffd0d5",
                                        width=self.box[2] - self.box[0], text="Starting",
                                        font=("Segoe UI", -max(11, round(14 * unit))))
         self.close = canvas.create_text(width - 14 * unit, 12 * unit, text="✕", fill="#f0cdd1",
@@ -284,41 +297,34 @@ class Window:
         root.after(30, self.poll)
 
     def load_picture(self, side):
-        path = HERE / "splash.png"
-        if not path.exists():
-            return None
+        """Your own splash.png if there is one, otherwise the violets that come with the app."""
+        own = [HERE / "splash.png"]
+        violets = sorted((ASSETS / f"loading_{n}.png" for n in (480, 960)),
+                         key=lambda p: abs(int(p.stem.split("_")[1]) - side))
+        for path in own + violets:
+            if not path.exists():
+                continue
+            try:
+                picture = self.tk.PhotoImage(file=str(path))
+                enlarge, shrink = picture_factors(picture.width(), side)
+                if enlarge > 1:
+                    picture = picture.zoom(enlarge)
+                if shrink > 1:
+                    picture = picture.subsample(shrink)
+                return picture
+            except self.tk.TclError:              # not a picture Tk can read: try the next
+                continue
+        return None
+
+    def set_icon(self):
         try:
-            picture = self.tk.PhotoImage(file=str(path))
-            enlarge, shrink = picture_factors(picture.width(), side)
-            if enlarge > 1:
-                picture = picture.zoom(enlarge)
-            if shrink > 1:
-                picture = picture.subsample(shrink)
-            return picture
-        except self.tk.TclError:                  # not a picture Tk can read: use the fallback
-            return None
-
-    def draw_fallback(self, w, h):
-        """A cut red stone on a dark background."""
-        c = self.canvas
-        for i, color in enumerate(("#2c1619", "#36191e", "#421b22")):        # a soft glow behind it
-            r = w * (0.34 - 0.07 * i)
-            c.create_oval(w / 2 - r, h * 0.47 - r, w / 2 + r, h * 0.47 + r, fill=color, outline="")
-
-        def facet(color, *points):
-            c.create_polygon(*[v for x, y in points for v in (w * x, h * y)], fill=color, outline="")
-
-        top_l, top_r, left, right = (0.40, 0.31), (0.60, 0.31), (0.30, 0.43), (0.70, 0.43)
-        in_l, in_r, bottom = (0.42, 0.43), (0.58, 0.43), (0.50, 0.70)
-        facet("#ff8a90", top_l, top_r, in_r, in_l)
-        facet("#e8404f", top_l, in_l, left)
-        facet("#b81f34", top_r, right, in_r)
-        facet("#c92a3d", left, in_l, bottom)
-        facet("#f25563", in_l, in_r, bottom)
-        facet("#8c1226", in_r, right, bottom)
-        facet("#ffd9dc", (0.43, 0.33), (0.49, 0.33), (0.45, 0.40))
-        c.create_text(w / 2, h * 0.13, text="Rubedo", fill="#fbeff0",
-                      font=("Segoe UI", -round(w * 0.11), "bold"))
+            if WINDOWS:
+                self.root.iconbitmap(default=str(ASSETS / "icon.ico"))
+            else:
+                self.icon = self.tk.PhotoImage(file=str(ASSETS / "icon.png"))
+                self.root.iconphoto(True, self.icon)
+        except self.tk.TclError:
+            pass
 
     def show_in_taskbar(self):
         """A window without a frame has no taskbar button, and could get lost behind others."""
@@ -363,10 +369,10 @@ class Window:
         c = self.canvas
         w, h = int(c["width"]), int(c["height"])
         unit = w / 480
-        c.itemconfigure(self.bar, fill="#ffb03a")
+        c.itemconfigure(self.bar, fill="#ff8f9a")
         c.create_rectangle(16 * unit, 30 * unit, w - 16 * unit, h - 120 * unit, fill="#180d0f",
-                           outline="#ffb03a")
-        c.create_text(30 * unit, 44 * unit, anchor="nw", width=w - 60 * unit, fill="#fbeff0",
+                           outline="#ff8f9a")
+        c.create_text(30 * unit, 44 * unit, anchor="nw", width=w - 60 * unit, fill="#ffd0d5",
                       text="Rubedo could not start\n\n" + text[-600:],
                       font=("Segoe UI", -max(11, round(13 * unit))))
         c.itemconfigure(self.text, text="Press Esc or ✕ to close. The full messages are in the userdata "

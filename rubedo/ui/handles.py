@@ -13,7 +13,7 @@ Effects say in effect.json which of their properties have handles ("handles": [.
 import math
 
 from PySide6.QtCore import Qt, QPointF, QRectF, QTimer, QObject
-from PySide6.QtGui import QPainter, QPen, QColor, QPainterPath, QPolygonF
+from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
 
 from .. import themes
 

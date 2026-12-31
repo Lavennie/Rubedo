@@ -11,7 +11,7 @@ import numpy as np
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QPalette, QImage, QPixmap, QFont
 
-from . import theme_art
+from . import theme_art, VERSION
 
 COLOR_NAMES = {
     "window": "Window", "base": "Lists and fields", "panel": "Group boxes", "button": "Buttons",
@@ -115,9 +115,8 @@ BUILTIN["Wheat Field"] = {
     "images": {r: f"builtin:wheat_{r}" for r in ("toolbar", "effect_list", "curves", "property_icon",
                                                  "effect_icon")}}
 
-RENAMED = {"Lavender": "Amethyst"}        # themes of earlier versions
+DEFAULT = "Rubedo"
 
-current = dict(BUILTIN["Dark"], name="Dark", shift=NO_SHIFT)
 _folder = Path("userdata")
 _extra = None
 _pixmaps = {}
@@ -176,7 +175,6 @@ def spec(name):
            "colors": {k: v for k, v in colors.items() if k in COLOR_NAMES and isinstance(v, str)
                       and QColor(v).isValid()},
            "images": {}}
-    out["base"] = RENAMED.get(out["base"], out["base"])
     for key in ("curves", "styles"):
         if isinstance(data.get(key), list) and data[key]:
             out[key] = list(data[key])
@@ -232,9 +230,11 @@ def resolve(own, seen=()):
 
 
 def load(name):
-    """A full theme; unknown or damaged entries fall back to Dark."""
-    name = RENAMED.get(name, name) if not find(name) else name
-    return resolve(spec(name) or spec("Dark"))
+    """A full theme; unknown or damaged entries fall back to the default one."""
+    return resolve(spec(name) or spec(DEFAULT))
+
+
+current = load(DEFAULT)         # the theme in use
 
 
 def builds_on(name, other):
@@ -292,7 +292,8 @@ def save(theme):
                 shutil.copyfile(source, target)
             ref = f"images/{target.name}"
         images[role] = ref
-    data = {k: v for k, v in theme.items() if k != "name"}
+    data = {"app_version": VERSION,
+            **{k: v for k, v in theme.items() if k not in ("name", "app_version")}}
     data["images"] = images
     if not data.get("base"):
         data.pop("base", None)

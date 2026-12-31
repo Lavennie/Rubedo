@@ -47,7 +47,6 @@ REACT = Param("react", "Follows sound", "choice", default=0, max=5, step=1,
 # on every effect, shown once others are applied to it: fades it away while they keep its shape
 SHAPE_ONLY = Param("shape_only", "Hide it, use only its shape", default=0.0)
 # the properties the program handles itself: shaders do not see them
-BUILT_IN = ("strength", "shape_only", "playback", "react")
 
 # effects that move can be held still, and those that build up first can skip that part
 ANIMATION = ["Animated", "Still picture"]
@@ -170,7 +169,7 @@ def load_effect(folder: Path):
         shader = shaders.effect_source(params, (folder / "effect.glsl").read_text(encoding="utf-8-sig"),
                                        together)
     else:
-        name = f"lim_effect_{folder.name}"
+        name = f"rubedo_effect_{folder.name}"
         spec = importlib.util.spec_from_file_location(name, folder / "effect.py")
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module

@@ -4,7 +4,6 @@ Textures are RGBA8, row 0 is the top of the picture, and uv (0,0) is the top lef
 Each thread gets its own context (preview thread, export thread)."""
 import sys
 import threading
-import weakref
 from collections import OrderedDict
 
 import moderngl
