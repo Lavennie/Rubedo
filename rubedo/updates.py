@@ -5,10 +5,13 @@ A release zip holds one folder, "Rubedo", with manifest.json in it: every file o
 SHA-256. Comparing the installed manifest with the new one says what to replace and what to delete.
 Files that are in neither are yours and are never touched."""
 import hashlib
+import io
 import json
 import os
 import re
 import shutil
+import ssl
+import subprocess
 import tempfile
 import time
 import urllib.error
@@ -42,10 +45,49 @@ def is_newer(version, than=VERSION):
     return bool(parse(version)) and parse(version) > parse(than)
 
 
+HEADERS = {"User-Agent": f"Rubedo/{VERSION}", "Accept": "application/vnd.github+json"}
+
+
 def _open(url, timeout):
-    request = urllib.request.Request(url, headers={"User-Agent": f"Rubedo/{VERSION}",
-                                                   "Accept": "application/vnd.github+json"})
-    return urllib.request.urlopen(request, timeout=timeout)
+    try:
+        return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=timeout)
+    except urllib.error.URLError as e:
+        # Python on Windows checks certificates against a copy of the system's list, which can hold
+        # expired entries and miss current ones. Windows' own curl asks Windows itself to check.
+        curl = system_curl()
+        if not (isinstance(e.reason, ssl.SSLCertVerificationError) and curl and url.startswith("https://")):
+            raise
+        return _with_curl(curl, url, timeout)
+
+
+def system_curl():
+    """curl.exe as shipped with Windows 10 and 11, or None. Only the one in System32 is trusted."""
+    if os.name != "nt":
+        return None
+    path = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe")
+    return path if os.path.isfile(path) else None
+
+
+def _with_curl(curl, url, timeout):
+    """The same request made by curl, returned like urlopen's answer. Certificates are still checked."""
+    handle, name = tempfile.mkstemp(prefix="rubedo_net_")
+    os.close(handle)
+    command = [curl, "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https",
+               "--connect-timeout", str(timeout), "--speed-limit", "1", "--speed-time", str(timeout),
+               "--max-filesize", str(LARGEST), "--output", name, "--write-out", "%{http_code}"]
+    for key, value in HEADERS.items():
+        command += ["--header", f"{key}: {value}"]
+    try:
+        done = subprocess.run([*command, url], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if done.returncode:
+            raise OSError(done.stderr.strip() or f"curl failed with code {done.returncode}")
+        status = int(done.stdout.strip() or 0)
+        if status >= 400:
+            raise urllib.error.HTTPError(url, status, "request refused", {}, None)
+        return io.BytesIO(Path(name).read_bytes())
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def latest(timeout=8, url=API):
@@ -58,7 +100,9 @@ def latest(timeout=8, url=API):
             return None
         raise UpdateError(f"GitHub answered with error {e.code}. Try again later.") from e
     except (OSError, ValueError) as e:
-        raise UpdateError(f"GitHub could not be reached: {e}") from e
+        hint = ("\nCheck that the computer's date is right. An antivirus that inspects secure "
+                "connections can also cause this.") if "certificate" in str(e).lower() else ""
+        raise UpdateError(f"GitHub could not be reached: {e}{hint}") from e
     version = parse(data.get("tag_name", ""))
     if not version:
         raise UpdateError(f"The latest release has an unexpected tag: {data.get('tag_name')!r}")

@@ -5,7 +5,7 @@ rain, glow, characters, transitions and a few hundred more. Free to use, and you
 computer.
 
 ## Get started (Windows)
-1. **Install Python** (64-bit, 3.10 or newer) from [python.org](https://www.python.org/downloads/windows/).
+1. **Install Python** (64-bit, version 3.10 to 3.15) from [python.org](https://www.python.org/downloads/windows/).
    The default options are fine.
 2. **Download Rubedo:** on the [releases page](https://github.com/Lavennie/Rubedo/releases/latest), get
    `Rubedo-x.y.z.zip` (not "Source code").
@@ -29,7 +29,7 @@ never updates on its own. When you want to, either:
 
 Your settings, themes and projects are kept, and so are effects and transitions you added yourself. If
 you changed a file that came with Rubedo, your copy is saved in `userdata/update_backup/`. Projects and
-settings from version 1.0.0 onwards open in every later version.
+settings from version 1.0.0 onward open in every later version.
 
 ## Your privacy
 Rubedo goes online only to download its parts on the first start (and after updates that need new ones),
@@ -70,14 +70,14 @@ Next line
 ```
 
 `<Name>` switches the singer. Without names the singer is "Singer 1" (lines starting with `&` go to
-"Singer 2"). Each singer has a row, colour and height on screen, so lines may overlap.
+"Singer 2"). Each singer has a row, color and height on screen, so lines may overlap.
 
 Timing methods:
 - **Follow the sound:** a rough guess from the energy in the voice range. It uses the audio tracks
   (else the videos' sound). Mark the sung part first to leave out intro and outro, then fix by dragging.
 - **Spread evenly:** by line length.
 - **Time stamps** like `[01:12.50]` in the file are used exactly.
-- **Speech recognition** is experimental and needs an extra package; see DEVELOPING.md.
+- **Speech recognition** is experimental and needs the `faster-whisper` package, which is not included.
 
 ## Post processing (Alt+2)
 Effects apply to the whole edited video.
@@ -110,21 +110,13 @@ else if they are set to "Everywhere except it".
 Effects that move have **Animation**: Animated, Still picture, and for those that build up first
 (cracks, frames, spreading, summoning...) "Animated, without the wind-up".
 
-### Black holes and sound
-Several **Black & White Hole** effects act together: they bend each other's light, and "Holes circle
-each other" makes them orbit. "Works on its own" takes one out.
-
+### Sound reactive effects
 **Sound Reactive** effects move with the music of your project (add it in the Video editing tab; without
 sound they follow a demo beat). Every other effect has **Follows sound**, which ties its strength to the
 loudness, the bass, middle or high tones, or the beat.
 
-### Characters and decorations
-**Characters** has chibi faces with changeable emotions, animals, slimes, monsters, shapes with faces,
-accessories (glasses, hats, ears...) and silly happenings. Drag the point to place them; most can be
-keyframed to move or change expression. **Manga & Horror** has borders and emotion symbols.
-
 ### Handles, energy fields and liquify
-Many effects put handles on the picture: centres, radius circles, direction and twist arrows, the
+Many effects put handles on the picture: centers, radius circles, direction and twist arrows, the
 mirror line. Drag them; double-click resets one; Shift snaps angles. H hides them.
 - **Fire, water, wind, fog, smoke and others** have an *energy field*: click or drag on the picture to
   say where they act (dragging also gives a direction). Drag a dot to move it, Shift+drag to aim it,
@@ -134,51 +126,16 @@ mirror line. Drag them; double-click resets one; Shift snaps angles. H hides the
 
 Fields and brush strokes themselves do not take keyframes; everything else about those effects does.
 
-### Colours
-Every colour field opens a picker with a wheel, 2D boxes and sliders in HSV, HSL, RGB, OKLCH, CIE Lab
-or CMYK. The star button lists your **saved colours** (also managed in Settings). The drop button is
-an **eyedropper** for any pixel on any screen, including other programs: click to take it, Esc cancels.
-Colours can be keyframed like numbers.
-
-### Selecting several things
-- **Effects:** Ctrl/Shift+click in the list. Shared properties, timing, loops and mask painting
-  then apply to all of them.
-- **Properties:** Ctrl/Shift+click their names (panel or timeline).
-- **Keyframes:** drag a box, or Ctrl+click. Move, delete and change curve type together.
-- When the selected effects or keyframes have different values, the field says
-  **multiple values**. Typing a number sets all of them.
-
-**Delete** removes effects if you last clicked in the effect list, otherwise the selected keyframes.
-
-### Timeline and curves
-- **Zoom:** Ctrl+wheel (or Ctrl+= / Ctrl+-, fit with Ctrl+Shift+0). Shift+wheel, middle-drag or the
-  scrollbar pans.
-- **Loop a part:** drag in the thin strip under the time labels, or Shift+drag in the ruler, then
-  choose what should loop. This never selects keyframes. Ctrl+L loops the marked part, Esc clears it.
-- **Active (on)** row: when the effect runs. It can have several ranges, each with repeat and ping-pong.
-- Double-click a curve to add a key. Right-click a key to set both sides, the left or the right side.
-- **Generate curve** (Ctrl+G) fills the selected properties with a shape (sine, triangle, sawtooth,
-  steps, random and more).
-- Animated properties have coloured names; non-animated curves are grey.
-
 ### Mask
 Press B and paint. Right mouse erases, `[` `]` or Ctrl+wheel change the radius. To animate, press M,
 move the playhead and paint the new shape. Each mask keyframe can shift or teleport, with its own
 speed and path (Mask panel or right-click).
 
-### Opening files
-Opening a file makes the picture the size of that file, with its length and frame rate. The preview
-plays the sound and export can include it. Projects keep pictures inside the project file and link to
-video and sound files.
-
-
 ## Settings (Ctrl+,)
 - **General:** text size, how many files **File > Open recent** lists, how solid the handles are, whether
   to look for new versions, and an extra folder each for your own effects and themes. Those folders can be
   anywhere, so they survive even if you delete Rubedo.
-- **Themes:** Rubedo (the default), Dark, Light, Graphite, Amethyst, Emerald, Ocean, Slime, Blossom and
-  Wheat Field. **New variant…** builds on the chosen theme: shift its colours and change only the ones you
-  want. **New copy…** duplicates a theme.
+- **Appearance:** the interface is fully customizable.
 - **Shortcuts:** several sets, one active. Copy "Default" to make your own. Ctrl+C / X / V copies
   keyframes, clips or effects (whatever you clicked last), V turns the selected effects on and off, I / O
   mark the start and end of a section.
@@ -189,11 +146,3 @@ video and sound files.
 - If the app no longer starts, delete the `.venv` folder inside `Rubedo` and start again: it downloads its
   parts afresh. Your work is not in there.
 - To remove Rubedo, delete its folder. Copy `userdata` first if you want to keep your settings and themes.
-
-## Make your own
-You can add your own effects and transitions: see
-[DEVELOPING.md](https://github.com/Lavennie/Rubedo/blob/HEAD/DEVELOPING.md). On macOS or Linux (not
-tested), run `python -m pip install -r requirements.txt` and then `python main.py`.
-
----
-Made by [Lavennie](https://lavennie.github.io/). © 2026 Lavennie. All rights reserved.

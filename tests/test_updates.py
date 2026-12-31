@@ -2,6 +2,8 @@
 import io
 import json
 import shutil
+import ssl
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -185,6 +187,29 @@ class Looking(unittest.TestCase):
             with mock.patch.object(updates, "_open", none):
                 self.assertIsNone(updates.latest())
                 self.assertEqual(updates.look(d), "")
+
+    def test_windows_curl_is_used_when_python_rejects_the_certificate(self):
+        def rejected(*a, **k):
+            raise urllib.error.URLError(ssl.SSLCertVerificationError("certificate has expired"))
+
+        def curl(status, code=0):
+            def run(command, **k):
+                Path(command[command.index("--output") + 1]).write_bytes(b'{"tag_name": "v9.0.0", "assets": '
+                    b'[{"name": "Rubedo.zip", "browser_download_url": "u"}]}')
+                self.assertNotIn("--insecure", command)
+                return subprocess.CompletedProcess(command, code, status, "curl: it failed")
+            return run
+
+        with mock.patch.object(updates.urllib.request, "urlopen", rejected):
+            with mock.patch.object(updates, "system_curl", lambda: "curl.exe"):
+                with mock.patch.object(updates.subprocess, "run", curl("200")):
+                    self.assertEqual(updates.latest()["version"], "9.0.0")
+                with mock.patch.object(updates.subprocess, "run", curl("404")):
+                    self.assertIsNone(updates.latest())                 # no release yet
+                with mock.patch.object(updates.subprocess, "run", curl("000", 60)):
+                    self.assertRaisesRegex(updates.UpdateError, "it failed", updates.latest)
+            with mock.patch.object(updates, "system_curl", lambda: None):
+                self.assertRaisesRegex(updates.UpdateError, "computer's date", updates.latest)
 
     def test_running_app_is_noticed(self):
         with tempfile.TemporaryDirectory() as d:
