@@ -1,0 +1,14 @@
+{
+ "format": 1,
+ "app_version": "1.0.0",
+ "base": "Graphite",
+ "shift": {
+  "hue": 40,
+  "saturation": 90,
+  "brightness": 105
+ },
+ "colors": {
+  "accent": "#e0405a"
+ },
+ "images": {}
+}

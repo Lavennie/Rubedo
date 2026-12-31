@@ -2,9 +2,10 @@
 import copy
 import json
 import os
+import shutil
 from pathlib import Path
 
-from . import VERSION
+from . import VERSION, formats
 
 DEFAULTS = {
     "text_size": 11,
@@ -26,6 +27,7 @@ DEFAULTS = {
     "last_folders": {},            # "open", "save", "export" -> the folder used last
     "recent": [],                  # files opened or saved, newest first
     "recent_count": 10,            # how many of them File > Open recent offers (0: none)
+    "check_updates": True,         # look for a newer release when the app starts
     "colors": [],                  # [{"name", "color": "#rrggbb"}] saved in any colour picker
 }
 
@@ -39,14 +41,34 @@ class Settings:
         self.file = self.folder / "settings.json"
         self.data = copy.deepcopy(DEFAULTS)
         self.warning = ""
+        self.format = formats.SETTINGS
+        self.kept = {}            # what a newer version saved and this one does not know
         try:
             if self.file.is_file():
-                user = json.loads(self.file.read_text(encoding="utf-8-sig"))
-                for key, value in user.items():
-                    if key in DEFAULTS and isinstance(value, type(DEFAULTS[key])):
-                        self.data[key] = value
-        except (ValueError, OSError) as e:
+                self._read()
+        except (ValueError, OSError, AttributeError, KeyError, TypeError) as e:
             self.warning = f"settings.json could not be read, using defaults: {e}"
+            self._set_aside("settings.unreadable.json")
+
+    def _read(self):
+        user, newer = formats.upgrade("settings", json.loads(self.file.read_text(encoding="utf-8-sig")))
+        if newer:
+            self.format = formats.number(user)
+            self.warning = ("These settings were saved by a newer Rubedo. A copy was kept in "
+                            f"userdata as settings.format{self.format}.json.")
+            self._set_aside(f"settings.format{self.format}.json")
+        for key, value in user.items():
+            if key in DEFAULTS and isinstance(value, type(DEFAULTS[key])):
+                self.data[key] = value
+            elif key not in ("format", "app_version") and (newer or key not in DEFAULTS):
+                self.kept[key] = value
+
+    def _set_aside(self, name):
+        try:
+            if not (self.folder / name).exists():
+                shutil.copyfile(self.file, self.folder / name)
+        except OSError:
+            pass
 
     def __getitem__(self, key):
         return self.data[key]
@@ -85,5 +107,6 @@ class Settings:
     def save(self):
         self.folder.mkdir(parents=True, exist_ok=True)
         tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"app_version": VERSION, **self.data}, indent=1), encoding="utf-8")
+        data = {"format": self.format, "app_version": VERSION, **self.data, **self.kept}
+        tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
         os.replace(tmp, self.file)

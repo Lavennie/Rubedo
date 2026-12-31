@@ -14,7 +14,7 @@ from .media import VideoSource, VIDEO_EXT
 from .edit import sound
 from .edit.compose import Composer, read_picture
 from .edit.model import Timeline, Clip, AUDIO_EXT, walk, walk_dicts
-from . import easing, VERSION
+from . import easing, formats, VERSION
 from .morph import morph, travel, trajectories
 
 
@@ -295,7 +295,7 @@ class Project:
 
     def save(self, path):
         folder = os.path.dirname(os.path.abspath(path))
-        data = {"app_version": VERSION,
+        data = {"format": formats.PROJECT, "app_version": VERSION,
                 "duration": self.duration, "fps": self.fps, "layers": []}
         fd, tmp = tempfile.mkstemp(dir=folder, suffix=".tmp")
         os.close(fd)
@@ -335,7 +335,10 @@ class Project:
     def load(cls, path, locate_video=None, transitions=None):
         p = cls()
         with zipfile.ZipFile(path) as z:
-            data = json.loads(z.read("project.json"))
+            data, newer = formats.upgrade("project", json.loads(z.read("project.json")))
+            if newer:
+                raise ValueError(f"This project was saved by a newer Rubedo (v{data.get('app_version', '?')}).\n"
+                                 "Update Rubedo to open it.")
 
             def img(name, flags):
                 return cv2.imdecode(np.frombuffer(z.read(name), np.uint8), flags)

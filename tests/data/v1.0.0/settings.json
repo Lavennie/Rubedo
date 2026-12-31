@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "app_version": "1.0.0",
+ "text_size": 13,
+ "theme": "Mine",
+ "extra_effects": "",
+ "extra_themes": "",
+ "handle_opacity": 80,
+ "hotkey_scheme": "My keys",
+ "hotkey_schemes": {
+  "My keys": {
+   "play": "P",
+   "split": [
+    "S",
+    "Ctrl+K"
+   ]
+  }
+ },
+ "favorites": [
+  {
+   "group": "",
+   "effects": [
+    "glow"
+   ]
+  },
+  {
+   "group": "Mine",
+   "effects": [
+    "rain",
+    "monsters"
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "name": "Phone",
+   "width": 1080,
+   "height": 1920,
+   "fps": 60,
+   "background": "#101010"
+  }
+ ],
+ "last_folders": {
+  "save": "C:\\videos"
+ },
+ "recent": [
+  "C:\\videos\\a.rubedo"
+ ],
+ "recent_count": 4,
+ "check_updates": true,
+ "colors": [
+  {
+   "name": "brand",
+   "color": "#123456"
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import copy
 
 from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QColor, QKeySequence, QPixmap, QIcon
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QWidget,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QWidget,
                                QTabWidget, QDialogButtonBox, QPushButton, QSpinBox, QLabel,
                                QFileDialog, QListWidget, QListWidgetItem, QInputDialog, QMessageBox, QScrollArea,
                                QTableWidget, QTableWidgetItem, QKeySequenceEdit, QHeaderView,
@@ -74,6 +74,7 @@ class SettingsDialog(QDialog):
         self.data["text_size"] = self.size.value()
         self.data["handle_opacity"] = self.handle_opacity.value()
         self.data["recent_count"] = self.recent_count.value()
+        self.data["check_updates"] = self.check_updates.isChecked()
         for key in ("recent", "last_folders"):      # may have changed while this window was open
             self.data[key] = copy.deepcopy(self.window_.settings[key])
         for key, edit in self.folders.items():
@@ -111,6 +112,10 @@ class SettingsDialog(QDialog):
         self.recent_count.setSpecialValueText("off")
         self.recent_count.setValue(self.data["recent_count"])
         form.addRow("Files in “Open recent”", self.recent_count)
+        self.check_updates = QCheckBox("Look for a new version when Rubedo starts")
+        self.check_updates.setChecked(self.data["check_updates"])
+        self.check_updates.setToolTip("Asks GitHub for the newest version number. Nothing is updated by itself.")
+        form.addRow("Updates", self.check_updates)
         self.folders = {}
         for key, label in (("extra_effects", "Extra effects folder"),
                            ("extra_themes", "Extra themes folder")):

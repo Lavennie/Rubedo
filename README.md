@@ -1,30 +1,41 @@
 # Rubedo
 
-Version 1.0.0 (set in `rubedo/__init__.py`; also written into projects, settings and themes).
+Make videos from your pictures, clips and music, then bring them to life with animated effects: fire,
+rain, glow, characters, transitions and a few hundred more. Free to use, and your files stay on your
+computer.
 
-Makes videos from pictures, video and sound. It has two tabs (buttons at the top right):
-**Video editing** puts the material together, **Post processing** adds animated effects on top.
+## Get started (Windows)
+1. **Install Python** (64-bit, 3.10 or newer) from [python.org](https://www.python.org/downloads/windows/).
+   The default options are fine.
+2. **Download Rubedo:** on the [releases page](https://github.com/Lavennie/Rubedo/releases/latest), get
+   `Rubedo-x.y.z.zip` (not "Source code").
+3. **Unzip it** anywhere you like, for example in your Documents.
+4. **Double-click `Rubedo.exe`** in the `Rubedo` folder.
 
-## Run
-Needs 64-bit Python 3.10 or newer (python.org) and a graphics card with OpenGL 3.3 (any from the last
-ten years; update the driver if the preview says it cannot draw).
+The first start takes a few minutes, because Rubedo downloads what it needs into its own folder. The
+loading screen shows how far it is. Later starts are quick.
 
-- **Windows:** double-click `Rubedo.exe`. It needs Python installed: it only finds it and runs `rubedo.pyw`
-  without a console window. Keep it in the Rubedo folder (make a shortcut for the desktop). The exe is not
-  signed, so Windows may warn the first time; its source is in `launcher/`. A loading screen
-  stays up until the app opens. The first start also sets up `.venv` there (needs internet).
-  Messages and errors go to `userdata/log.txt`, setup messages to `userdata/setup.log`.
-- **Your own loading picture:** save it as `splash.png` next to `Rubedo.exe`, square, 480x480 or 960x960.
-  Without it you get the blossom from `rubedo/assets/`.
-  The bar and text are drawn over the bottom quarter.
-- **The icon and that picture** are drawn by `launcher/draw_art.py`; `launcher/build.sh` rebuilds the exe.
-- **Other systems, or manually:** `python -m pip install -r requirements.txt`, then `python main.py`
+Windows may warn you the first time, because the program is not signed: choose **More info**, then
+**Run anyway**. For a desktop icon, right-click `Rubedo.exe` and create a shortcut (do not move the file).
 
-The app itself does not connect to the internet.
+You need a graphics card with OpenGL 3.3, which nearly every computer from the last ten years has. If the
+preview says it cannot draw, update your graphics driver.
 
-Pictures, effects and transitions are computed on the graphics card. Video decoding and encoding use
-the processor. When the preview cannot keep up it draws at lower resolution while things move, and
-sharpens when they stop. Export is always full quality.
+## Updating
+Rubedo tells you when there is a newer version, on the loading screen and at the top of its window. It
+never updates on its own. When you want to, either:
+- choose **Help > Update**: it offers to save your work, updates, and opens your project again, or
+- close Rubedo and double-click `update.bat` in its folder.
+
+Your settings, themes and projects are kept, and so are effects and transitions you added yourself. If
+you changed a file that came with Rubedo, your copy is saved in `userdata/update_backup/`. Projects and
+settings from version 1.0.0 onwards open in every later version.
+
+## Your privacy
+Rubedo goes online only to download its parts on the first start (and after updates that need new ones),
+to ask GitHub for the newest version number when it starts, and when you click a link. It sends nothing
+about you or your work. The version check can be turned off in **Settings > General**. (The optional
+speech recognition for lyrics downloads its model the first time you use it.)
 
 ## Video editing (Alt+1)
 - **New project** (Ctrl+N): pick a template (YouTube HD, Shorts, TikTok, square, cinema...) or set the
@@ -66,16 +77,7 @@ Timing methods:
   (else the videos' sound). Mark the sung part first to leave out intro and outro, then fix by dragging.
 - **Spread evenly:** by line length.
 - **Time stamps** like `[01:12.50]` in the file are used exactly.
-- **Speech recognition** (optional, experimental, not tested): `pip install faster-whisper` into the
-  app's `.venv`. The first use downloads a model from the internet; after that it runs locally.
-
-### Add a transition
-Make `transitions/my_transition/` with `transition.json` (`name`, `order`, `params` like for effects)
-and `transition.glsl`, then press F5:
-```glsl
-vec4 transition(vec2 uv) { return mix(from_(uv), to_(uv), u_progress); }
-```
-(See the shipped ones. A Python `transition.py` with `apply(a, b, progress, p)` works too, on the processor.)
+- **Speech recognition** is experimental and needs an extra package; see DEVELOPING.md.
 
 ## Post processing (Alt+2)
 Effects apply to the whole edited video.
@@ -108,20 +110,13 @@ else if they are set to "Everywhere except it".
 Effects that move have **Animation**: Animated, Still picture, and for those that build up first
 (cracks, frames, spreading, summoning...) "Animated, without the wind-up".
 
-### Black holes
-Several **Black & White Hole** effects act together: they bend each other's light, shadows merge,
-streams of matter cross between them, and "Holes circle each other" makes them orbit. They are drawn
-together at the place of the first one in the list; blend, opacity, darkening and mask are taken from
-it. "Works on its own" takes one out. Up to 8. For custom effects, `"together": [property ids]` in
-`effect.json` gives the shader `all_count` and `all_<id>[i]`, and `"intro": [ids or seconds]` lists
-the build-up.
+### Black holes and sound
+Several **Black & White Hole** effects act together: they bend each other's light, and "Holes circle
+each other" makes them orbit. "Works on its own" takes one out.
 
-### Sound reactive effects
-**Sound Reactive** holds visualizers and effects driven by the sound of the project (add music in the
-Video editing tab). Without sound they follow a built-in demo beat, so you can try them. Every other
-effect also has **Follows sound**: its strength then moves with the loudness, bass, middle or high
-tones, or the beat. Custom effects add `"audio": true` to `effect.json` and can use `u_level`,
-`u_bass`, `u_mid`, `u_treble`, `u_beat`, `heard_spec(x)`, `heard_wave(x)` and `heard_past(x, age)`.
+**Sound Reactive** effects move with the music of your project (add it in the Video editing tab; without
+sound they follow a demo beat). Every other effect has **Follows sound**, which ties its strength to the
+loudness, the bass, middle or high tones, or the beat.
 
 ### Characters and decorations
 **Characters** has chibi faces with changeable emotions, animals, slimes, monsters, shapes with faces,
@@ -171,95 +166,34 @@ Press B and paint. Right mouse erases, `[` `]` or Ctrl+wheel change the radius. 
 move the playhead and paint the new shape. Each mask keyframe can shift or teleport, with its own
 speed and path (Mask panel or right-click).
 
-### Video input
+### Opening files
 Opening a file makes the picture the size of that file, with its length and frame rate. The preview
 plays the sound and export can include it. Projects keep pictures inside the project file and link to
 video and sound files.
 
+
 ## Settings (Ctrl+,)
-- **General:** text size, the number of files in **File > Open recent**, handle opacity, and an **extra effects folder** and **extra themes folder**.
-  These are loaded as well as the ones in the app, and can live anywhere, so they survive deleting the
-  app. Something there replaces one with the same name. With an extra themes folder set, themes you
-  save go into it, with their pictures.
-- **Themes:** Rubedo (the default), Dark, Light, Graphite (neutral greys with one color), Amethyst,
-  Emerald and Ocean (built on Graphite, like Rubedo), Slime, Blossom and Wheat Field. **New variant…** builds on the chosen theme:
-  shift its hue, saturation and brightness (pictures shift too) and change only the colors you want.
-  Those are marked ●, and ↺ takes them from the base again. **New copy…** duplicates a theme.
-  "Based on" changes the base later.
-- **Shortcuts:** several schemes, one active. Copy "Default" to make your own.
+- **General:** text size, how many files **File > Open recent** lists, how solid the handles are, whether
+  to look for new versions, and an extra folder each for your own effects and themes. Those folders can be
+  anywhere, so they survive even if you delete Rubedo.
+- **Themes:** Rubedo (the default), Dark, Light, Graphite, Amethyst, Emerald, Ocean, Slime, Blossom and
+  Wheat Field. **New variant…** builds on the chosen theme: shift its colours and change only the ones you
+  want. **New copy…** duplicates a theme.
+- **Shortcuts:** several sets, one active. Copy "Default" to make your own. Ctrl+C / X / V copies
+  keyframes, clips or effects (whatever you clicked last), V turns the selected effects on and off, I / O
+  mark the start and end of a section.
 - **Favorite effects:** which effects are on the toolbar, and in which groups.
 
-Your settings and themes are stored in the `userdata/` folder. Updating the app does not touch it
-(add `userdata/` to `.gitignore`).
+## If something goes wrong
+- Messages are written to `userdata/log.txt`, and those of the first start to `userdata/setup.log`.
+- If the app no longer starts, delete the `.venv` folder inside `Rubedo` and start again: it downloads its
+  parts afresh. Your work is not in there.
+- To remove Rubedo, delete its folder. Copy `userdata` first if you want to keep your settings and themes.
 
-File dialogs start in the folder you used last for opening, saving or exporting. Projects are saved as
-`.rubedo`.
+## Make your own
+You can add your own effects and transitions: see
+[DEVELOPING.md](https://github.com/Lavennie/Rubedo/blob/HEAD/DEVELOPING.md). On macOS or Linux (not
+tested), run `python -m pip install -r requirements.txt` and then `python main.py`.
 
-Drop-down lists tick the chosen entry. In the property panels, the wheel over the striped right end
-of a list steps through its choices; anywhere else it scrolls the panel. Characters have **Face shows**
-(eyes and mouth, eyes only, mouth only).
-
-## More shortcuts
-Ctrl+X / C / V copies keyframes, clips or effects (whatever you clicked last). V turns the selected
-effects on and off. I / O mark the start and end of a section. All of them can be changed in Settings.
-
-## Add an effect
-Create `effects/my_effect/` with two files, then press F5 in the app.
-
-`effect.json`
-```json
-{
-  "name": "Spot",
-  "category": "Light",
-  "description": "A coloured spot.",
-  "icon": "🔦",
-  "order": 40,
-  "params": [
-    {"id": "color", "label": "Color", "type": "color", "default": "#ffcc66"},
-    {"id": "radius", "label": "Radius", "min": 0.02, "max": 1, "default": 0.25},
-    {"id": "x", "label": "Center X", "min": 0, "max": 1, "default": 0.5},
-    {"id": "y", "label": "Center Y", "min": 0, "max": 1, "default": 0.5}
-  ],
-  "handles": [
-    {"type": "point", "x": "x", "y": "y", "label": "Center"},
-    {"type": "radius", "param": "radius", "center": ["x", "y"], "label": "Radius"}
-  ]
-}
-```
-- `category`: submenu in the Effects menu (a new name makes a new group, `"Group/Sub"` nests). `icon`: emoji or image file.
-- Parameter `type`: `float` (default), `int`, `bool`, `choice` (with `options`), `color`, `field`, `warp`.
-  `"integrate": true` also gives the shader `t_<id>`, the running total, for speeds.
-- A `choice` parameter can have `"sets"`, one `{"param_id": value}` per option, applied when that
-  option is picked (for example, default colours for each kind of flower).
-- Every effect also gets `strength`, a mask, timing and looping automatically.
-
-`effect.glsl`
-```glsl
-vec3 effect(vec2 uv) {                 // uv: (0,0) is the top left corner
-    float d = length((uv - vec2(p_x, p_y)) * vec2(u_res.x / u_res.y, 1.0));
-    return tex(uv) + p_color * smoothstep(p_radius, 0.0, d);
-}
-```
-Each parameter is a uniform `p_<id>`. Helper functions are in `rubedo/shaders.py`. A Python `effect.py`
-with `apply(image, p, ctx)` works too, but runs on the processor; it runs with your permissions,
-so only add ones you trust.
-
-### Handles
-Any numeric property can get a handle by naming it in `handles`:
-
-| type | keys | drags |
-|---|---|---|
-| `point` | `x`, `y` | a spot |
-| `radius` | `param`, `center`, `unit` | a circle |
-| `distance` | `param`, `center`, `unit` | a dashed circle |
-| `angle` | `param`, `center`, `zero` | a direction or twist, degrees clockwise |
-| `level` | `param` | a horizontal line, such as a horizon or water level |
-| `line` | `start: [x, y]`, `end: [x, y]` | a line with two ends |
-| `field` | `param` | an energy field |
-| `warp` | `param` | liquify strokes |
-
-`center` is `[x id, y id]` (left out: middle of the picture). `unit` is `height` (default), `halfmax`
-or `halfaxes`.
-
-## Tests
-`python -m unittest discover tests` (run from the app folder)
+---
+Made by [Lavennie](https://lavennie.github.io/). © 2026 Lavennie. All rights reserved.

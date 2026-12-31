@@ -20,7 +20,7 @@ def icon_svg(size):
     else:
         look = dict(cells=(6, 4), wire=0.25, rim_width=0.6, glow=0.03)
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-            + mesh_svg(yaw=26, pitch=16, roll=-6, box=(1.5, 1.5, 62.5, 62.5), **look) + '</svg>')
+            + mesh_svg(box=(1.5, 1.5, 62.5, 62.5), **look) + '</svg>')     # the loading screen's view
 
 def splash_svg():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">'

@@ -14,11 +14,12 @@ import sys
 import tempfile
 import threading
 import time
+import webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from rubedo import VERSION                  # noqa: E402  (plain constants, nothing to install)
+from rubedo import DEVELOPER, HOMEPAGE, VERSION, updates   # noqa: E402  (nothing to install for these)
 
 ASSETS = HERE / "rubedo" / "assets"
 SIZE = 480                       # side of the loading screen at 100 % screen scaling
@@ -265,8 +266,9 @@ class Window:
                                font=("Segoe UI", -round(width * 0.11), "bold"))
 
         unit = width / 480
-        canvas.create_text(14 * unit, 12 * unit, anchor="w", text=f"v{VERSION}", fill="#c9737c",
-                           font=("Segoe UI", -max(10, round(12 * unit))))
+        self.version = canvas.create_text(14 * unit, 14 * unit, anchor="w", text=f"v{VERSION}",
+                                          fill="#c9737c", font=("Segoe UI", -max(10, round(12 * unit))))
+        self.add_made_by(width / 2, 88 * unit, unit)
         self.box = (28 * unit, height - 40 * unit, width - 28 * unit, height - 28 * unit)
         canvas.create_rectangle(16 * unit, height - 104 * unit, width - 16 * unit, height - 14 * unit,
                                 fill="#180d0f", outline="#8c2f3b")
@@ -295,6 +297,34 @@ class Window:
         root.focus_force()
         threading.Thread(target=self.starter.run, daemon=True).start()
         root.after(30, self.poll)
+        self.watch_updates(HERE / "userdata")
+
+    def add_made_by(self, x, y, unit):
+        """"Made by <developer>", the name being a link."""
+        canvas, size = self.canvas, -max(11, round(14 * unit))
+        plain = canvas.create_text(0, y, anchor="w", text="Made by ", fill="#c9737c", font=("Segoe UI", size))
+        link = canvas.create_text(0, y, anchor="w", text=DEVELOPER, fill="#ff8f9a",
+                                  font=("Segoe UI", size, "underline"), tags="link")
+        widths = [canvas.bbox(item)[2] - canvas.bbox(item)[0] for item in (plain, link)]
+        left = x - sum(widths) / 2
+        canvas.coords(plain, left, y)
+        canvas.coords(link, left + widths[0], y)
+        canvas.tag_bind(link, "<Button-1>", lambda e: webbrowser.open(HOMEPAGE))
+        canvas.tag_bind(link, "<Enter>", lambda e: canvas.configure(cursor="hand2"))
+        canvas.tag_bind(link, "<Leave>", lambda e: canvas.configure(cursor=""))
+
+    def show_update(self, version):
+        if version:
+            self.canvas.itemconfigure(self.version, fill="#ff8f9a",
+                                      text=f"v{VERSION}  ·  version {version} is available")
+
+    def watch_updates(self, userdata):
+        """Says that there is a newer version; updating is left to the person. Never delays the start."""
+        if not updates.wanted(userdata):
+            return
+        self.show_update(updates.remembered(userdata))
+        threading.Thread(target=lambda: self.messages.put(("update", 0, updates.look(userdata))),
+                         daemon=True).start()
 
     def load_picture(self, side):
         """Your own splash.png if there is one, otherwise the violets that come with the app."""
@@ -352,6 +382,9 @@ class Window:
         try:
             while True:
                 kind, fraction, text = self.messages.get_nowait()
+                if kind == "update":
+                    self.show_update(text)
+                    continue
                 if kind == "done":
                     self.root.destroy()
                     return

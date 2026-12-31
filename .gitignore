@@ -20,5 +20,10 @@ exports/
 *.mov
 *.avi
 *.gif
-*.limproj
 *.zip
+# settings, themes and logs: yours, never part of the app
+userdata/
+
+# release.bat output (the sample project in tests must stay)
+dist/
+!tests/data/**

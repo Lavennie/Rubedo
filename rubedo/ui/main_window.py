@@ -23,7 +23,7 @@ from ..store import Settings
 from ..media import IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
 from ..plugins import discover
-from .. import splash, PROJECT_EXTS, APP_ID, VERSION
+from .. import splash, updates, PROJECT_EXTS, APP_ID, VERSION
 from . import handles
 from ..render import Renderer
 from . import color_picker, commands, keyops
@@ -38,6 +38,8 @@ from .layer_list import LayerPanel
 from .panels import PropertyPanel
 from .settings_dialog import SettingsDialog, CurveDialog
 from .timeline import DopeSheet
+from .updating import Updating
+from .about import AboutDialog
 from .widgets import Combo
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,6 +123,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.effects_dir = Path(effects_dir)
         self.settings = Settings(data_dir)
+        self.updating, self.leaving = Updating(self), False
         color_picker.configure(self.settings)
         themes.set_folder(data_dir, self.settings["extra_themes"])
         handles.set_opacity(self.settings["handle_opacity"])
@@ -201,6 +204,7 @@ class MainWindow(QMainWindow):
         QApplication.instance().installEventFilter(self)
         self._build_actions()
         self._build_effect_menu()
+        self._build_help_menu()
         self.build_favorites()
         self._build_mode_buttons()
         self.layers.add_menu_builder = self.fill_add_menu
@@ -232,6 +236,14 @@ class MainWindow(QMainWindow):
         row.setContentsMargins(0, 0, 6, 0)
         row.setSpacing(2)
         group = QButtonGroup(holder)
+        self.update_button = QToolButton()           # shown when a newer release exists
+        self.update_button.setFocusPolicy(Qt.NoFocus)
+        self.update_button.setStyleSheet("QToolButton { font-weight: bold; border: 1px solid palette(highlight); "
+                                         "background: transparent; padding: 3px 10px; }")
+        self.update_button.clicked.connect(lambda _=False: self.updating.update())
+        self.update_button.hide()
+        row.addWidget(self.update_button)
+        row.addSpacing(8)
         self.mode_buttons = {}
         for mode, text in (("edit", "Video editing"), ("effects", "Post processing")):
             button = QToolButton()
@@ -582,7 +594,12 @@ class MainWindow(QMainWindow):
         self.toolbar.addSeparator()
 
     def _build_effect_menu(self):
-        menu = self.menuBar().addMenu("E&ffects")
+        menu = QMenu("E&ffects", self)
+        help_menu = getattr(self, "help_menu", None)
+        if help_menu:                            # rebuilt after a reload: stays in front of Help
+            self.menuBar().insertMenu(help_menu.menuAction(), menu)
+        else:
+            self.menuBar().addMenu(menu)
         self.effect_menu = menu
         if getattr(self, "find_action", None) is None:
             self.find_action = self.action(menu, "find_effect", "Find effect…", self.find_effect)
@@ -620,6 +637,28 @@ class MainWindow(QMainWindow):
                 menu.addAction(existing)
             else:
                 self.action(menu, action_id, text, fn)
+
+    def _build_help_menu(self):
+        self.help_menu = self.menuBar().addMenu("&Help")
+        self.a_update = self.help_menu.addAction("Update…", lambda: self.updating.update())
+        self.a_update.setVisible(False)
+        self.help_menu.addAction("Check for updates", lambda: self.updating.check())
+        self.help_menu.addSeparator()
+        self.help_menu.addAction("About Rubedo", self.about)
+
+    def show_update(self, version):
+        """The notice next to the tab buttons and in Help; "" takes it away."""
+        for thing in (self.update_button, self.a_update):
+            thing.setText(f"Update to v{version}…")
+            thing.setVisible(bool(version))
+        self.update_button.setToolTip(f"Version {version} is available" if version else "")
+        holder = self.update_button.parentWidget()
+        holder.adjustSize()
+        self.menuBar().setCornerWidget(holder, Qt.TopRightCorner)
+        holder.show()
+
+    def about(self):
+        AboutDialog(self).exec()
 
     def open_effects_folder(self):
         for folder in self.effect_folders():
@@ -965,7 +1004,7 @@ class MainWindow(QMainWindow):
         thread.start()
 
     def closeEvent(self, e):
-        if self.confirm_discard():
+        if self.leaving or self.confirm_discard():
             self.stop()
             if self.export_thread:
                 self.export_thread.stop = True
@@ -995,10 +1034,15 @@ def run(argv):
     app.setStyle("Fusion")
     QImageReader.setAllocationLimit(1024)
     splash.report(0.2, "Loading effects")
+    running = updates.mark_running(DATA_DIR)     # the updater waits while this is held
     window = MainWindow()
     splash.report(0.95, "Opening")
     window.show()
+    window.updating.start()
     if len(argv) > 1:
         window.open_path(argv[1])
     QTimer.singleShot(0, splash.done)          # once the window is on screen
-    return app.exec()
+    code = app.exec()
+    if running:
+        running.close()
+    return code

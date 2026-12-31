@@ -11,7 +11,7 @@ import numpy as np
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QPalette, QImage, QPixmap, QFont
 
-from . import theme_art, VERSION
+from . import theme_art, formats, VERSION
 
 COLOR_NAMES = {
     "window": "Window", "base": "Lists and fields", "panel": "Group boxes", "button": "Buttons",
@@ -163,10 +163,11 @@ def spec(name):
         if not path:
             return None
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
             folder = path.parent
             if not isinstance(data, dict):
                 return None
+            data, _ = formats.upgrade("theme", data)      # a newer theme: use what is understood
         except (ValueError, OSError):
             return None
     colors = data.get("colors") if isinstance(data.get("colors"), dict) else {}
@@ -292,8 +293,8 @@ def save(theme):
                 shutil.copyfile(source, target)
             ref = f"images/{target.name}"
         images[role] = ref
-    data = {"app_version": VERSION,
-            **{k: v for k, v in theme.items() if k not in ("name", "app_version")}}
+    data = {"format": formats.THEME, "app_version": VERSION,
+            **{k: v for k, v in theme.items() if k not in ("name", "format", "app_version")}}
     data["images"] = images
     if not data.get("base"):
         data.pop("base", None)

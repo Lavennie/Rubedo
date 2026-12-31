@@ -1,0 +1,17067 @@
+{
+"effects": {
+"accessories": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"item": {
+"type": "choice",
+"choices": [
+"Sunglasses",
+"Pixel \"deal with it\" glasses",
+"Round glasses",
+"Googly eyes",
+"Crown",
+"Party hat",
+"Santa hat",
+"Witch hat",
+"Top hat",
+"Cat ears",
+"Bunny ears",
+"Devil horns",
+"Halo",
+"Ribbon bow",
+"Bow tie",
+"Mustache",
+"Headphones",
+"Blush & sparkle cheeks",
+"Clown nose",
+"Flower crown"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"drop": {
+"type": "float"
+},
+"bob": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"adjust": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"brightness": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"gamma": {
+"type": "float"
+},
+"temperature": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"anaglyph": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"depth": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"radial": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Red / Cyan",
+"Green / Magenta",
+"Amber / Blue"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"anamorphic": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"art_worlds": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Anime cel",
+"Pop art panels",
+"Japanese woodblock",
+"Cubist shards",
+"Starry swirls",
+"Embroidery",
+"Golden repair (kintsugi)",
+"Topographic map",
+"Spray stencil",
+"Vaporwave",
+"Crayon drawing",
+"Light painting",
+"Glass blocks",
+"Little planet"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ascii": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "int"
+},
+"mode": {
+"type": "choice",
+"choices": [
+"Picture colors",
+"Terminal green",
+"Single color"
+]
+},
+"color": {
+"type": "color"
+},
+"background": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_frame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Bars on the edges",
+"Glowing frame",
+"Wavy frame",
+"Corner pulses",
+"Running lights",
+"Dripping colors"
+]
+},
+"size": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_landscape": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Ridge lines",
+"Neon terrain",
+"Heat map waterfall",
+"Echo tunnel",
+"Layered hills"
+]
+},
+"horizon": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_meter": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"VU needles",
+"Pumping speaker",
+"LED level columns",
+"Cassette tape",
+"Heartbeat monitor"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"opacity": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_party": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Fireworks on the beat",
+"Dancing spotlights",
+"Pulsing light dots",
+"Floating music notes",
+"Lightning on the beat",
+"Bubbles with the volume",
+"Laser fan",
+"Confetti bursts",
+"Hearts to the beat"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_reactor": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Zoom on the beat",
+"Shake",
+"Color split",
+"Color flash",
+"Ripple from a spot",
+"Glitch slices",
+"Bass bulge",
+"Sound slices",
+"Brightness pump",
+"Neon outlines on the beat",
+"Mirror flip on the beat",
+"Spin kick"
+]
+},
+"amount": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_ring": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Spikes",
+"Wobbly blob",
+"Petals",
+"Rings of dots",
+"Spinning record",
+"Sun rays",
+"Pulsing rings",
+"Double helix ring"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"audio_waveform": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Glowing line",
+"Filled mirror",
+"Thin bars",
+"Dotted",
+"Three ribbons",
+"Circle",
+"Electric",
+"Stacked echoes"
+]
+},
+"height": {
+"type": "float"
+},
+"base": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"aura": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Power-up flames",
+"Soft halo",
+"Dark miasma",
+"Rainbow"
+]
+},
+"height": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"hollow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"aurora": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"waviness": {
+"type": "float"
+},
+"color1": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"black_hole": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"type": {
+"type": "choice",
+"choices": [
+"Black hole",
+"White hole",
+"Wormhole"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"pull": {
+"type": "float"
+},
+"disk": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"drag": {
+"type": "float"
+},
+"orbit": {
+"type": "float"
+},
+"alone": {
+"type": "choice",
+"choices": [
+"Acts together with them",
+"Works on its own"
+]
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"black_white": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"red": {
+"type": "float"
+},
+"green": {
+"type": "float"
+},
+"blue": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bleach_bypass": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"blood_screen": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"bpm": {
+"type": "float"
+},
+"splatter": {
+"type": "float"
+},
+"veins": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"blood_splatter": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"splats": {
+"type": "int"
+},
+"drops": {
+"type": "float"
+},
+"drips": {
+"type": "float"
+},
+"wet": {
+"type": "float"
+},
+"hit": {
+"type": "float"
+},
+"seed": {
+"type": "int"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bloom_soft": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"warmth": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"blueprint": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"grid": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"paper": {
+"type": "color"
+},
+"ink": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"blush_tears": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Blush",
+"Waterfall tears",
+"Tear drops",
+"Sparkly eyes",
+"Glowing eyes",
+"Shadowed eyes"
+]
+},
+"size": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"appear": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bokeh_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"highlights": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Round",
+"Hexagon",
+"Heart",
+"Star",
+"Moon",
+"Lightning",
+"Diamond",
+"Flower",
+"Clover",
+"Music note",
+"Paw",
+"Ring",
+"Drop"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bokeh_lights": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Round",
+"Hexagon",
+"Heart",
+"Star",
+"Moon",
+"Lightning",
+"Diamond",
+"Flower",
+"Clover",
+"Music note",
+"Paw",
+"Ring",
+"Drop"
+]
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"twinkle": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bounce": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"speed": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"squash": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"box_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"broken_mirror": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"pieces": {
+"type": "int"
+},
+"offset": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"brush_paint": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"follow": {
+"type": "float"
+},
+"bristles": {
+"type": "float"
+},
+"boil": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bubble_pile": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"fill": {
+"type": "float"
+},
+"rate": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"variety": {
+"type": "float"
+},
+"settle": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Rainbow film",
+"Tinted glass",
+"Solid candy",
+"Neon outline",
+"Thin and clear"
+]
+},
+"color": {
+"type": "color"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bubbles": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"variety": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"wind": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Rainbow film",
+"Tinted glass",
+"Solid candy",
+"Neon outline",
+"Thin and clear"
+]
+},
+"color": {
+"type": "color"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bulge": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"bullet_holes": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"first": {
+"type": "float"
+},
+"interval": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"cracks": {
+"type": "float"
+},
+"refract": {
+"type": "float"
+},
+"seed": {
+"type": "int"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"burn_away": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"ragged": {
+"type": "float"
+},
+"char": {
+"type": "float"
+},
+"sparks": {
+"type": "float"
+},
+"smoke_": {
+"type": "float"
+},
+"behind": {
+"type": "choice",
+"choices": [
+"Black",
+"A color",
+"White"
+]
+},
+"color": {
+"type": "color"
+},
+"back": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"butterflies": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Butterflies",
+"Bats",
+"Birds",
+"Dragonflies",
+"Bees",
+"Fairies",
+"Moths"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"camera": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"pan_x": {
+"type": "float"
+},
+"pan_y": {
+"type": "float"
+},
+"rotate": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"camera_flashes": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"rate": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"white": {
+"type": "float"
+},
+"area_y": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"sides": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"camera_hud": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Video recorder",
+"Old camcorder",
+"Security camera",
+"Phone photo",
+"Drone"
+]
+},
+"zoom": {
+"type": "float"
+},
+"battery": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cartoon_boom": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Boom cloud",
+"Poof of smoke",
+"Comic pow star",
+"Dust landing"
+]
+},
+"lines": {
+"type": "float"
+},
+"outline": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cd_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"radius": {
+"type": "float"
+},
+"reflect": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"back": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cells": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fill": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Membranes",
+"Constellation",
+"Crystals"
+]
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"censor": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Pixels",
+"Blur",
+"Black bar",
+"Scribble",
+"Sticker emoji",
+"Mosaic glass",
+"Swirl",
+"Heart",
+"Flower bunch",
+"Glitch bars"
+]
+},
+"wide": {
+"type": "float"
+},
+"strength_": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"chalkboard": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"dust": {
+"type": "float"
+},
+"board": {
+"type": "color"
+},
+"chalk": {
+"type": "color"
+},
+"color": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"charcoal": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"strength_c": {
+"type": "float"
+},
+"grain": {
+"type": "float"
+},
+"smear": {
+"type": "float"
+},
+"paper": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"chibi_animals": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"animal": {
+"type": "choice",
+"choices": [
+"Cat",
+"Dog",
+"Wolf",
+"Fox",
+"Bunny",
+"Bear",
+"Panda",
+"Frog",
+"Penguin",
+"Bird",
+"Whale",
+"Snake",
+"Octopus",
+"Dragon",
+"Bat",
+"Ghost",
+"Pig",
+"Mouse",
+"Owl",
+"Fish",
+"Hamster",
+"Sheep",
+"Duck",
+"Turtle",
+"Axolotl",
+"Chicken",
+"Horse",
+"Peacock",
+"Sparrow",
+"Jellyfish",
+"Dolphin",
+"T-Rex",
+"Brachiosaurus",
+"Triceratops",
+"Velociraptor",
+"Deer",
+"Eagle",
+"Vulture",
+"Shark",
+"Mantis",
+"Bee",
+"Butterfly",
+"Crow",
+"Manta ray"
+]
+},
+"emotion": {
+"type": "choice",
+"choices": [
+"Happy",
+"Laughing",
+"Sad",
+"Crying",
+"Angry",
+"Surprised",
+"Shy",
+"Sleepy",
+"In love",
+"Dizzy",
+"Smug",
+"Scared",
+"Wink",
+"Cat smile",
+"Deadpan",
+"Starry eyes",
+"Tongue out",
+"Determined",
+"Nervous",
+"Knocked out",
+"Fox eyes",
+"No face"
+]
+},
+"face": {
+"type": "choice",
+"choices": [
+"Eyes and mouth",
+"Eyes only",
+"Mouth only"
+]
+},
+"move": {
+"type": "choice",
+"choices": [
+"Gentle bobbing",
+"Hopping",
+"Walking across",
+"Peeking from below",
+"Still",
+"Floating about"
+]
+},
+"count": {
+"type": "int"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"chibi_face": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"head": {
+"type": "choice",
+"choices": [
+"Only the face (put it on anything)",
+"Round blob",
+"Girl with bob",
+"Girl with twin tails",
+"Boy with spiky hair",
+"Cat ears",
+"Bunny ears",
+"Hoodie",
+"Little witch"
+]
+},
+"emotion": {
+"type": "choice",
+"choices": [
+"Happy",
+"Laughing",
+"Sad",
+"Crying",
+"Angry",
+"Surprised",
+"Shy",
+"Sleepy",
+"In love",
+"Dizzy",
+"Smug",
+"Scared",
+"Wink",
+"Cat smile",
+"Deadpan",
+"Starry eyes",
+"Tongue out",
+"Determined",
+"Nervous",
+"Knocked out",
+"Fox eyes",
+"No face"
+]
+},
+"face": {
+"type": "choice",
+"choices": [
+"Eyes and mouth",
+"Eyes only",
+"Mouth only"
+]
+},
+"move": {
+"type": "choice",
+"choices": [
+"Gentle bobbing",
+"Hopping",
+"Still"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"skin": {
+"type": "color"
+},
+"hair": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"chromatic": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"falloff": {
+"type": "float"
+},
+"steps": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"chrome_ball": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"radius": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"warp_amount": {
+"type": "float"
+},
+"background_blur": {
+"type": "float"
+},
+"shadow": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cinema_bars": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"ratio": {
+"type": "float"
+},
+"slide": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"direction": {
+"type": "choice",
+"choices": [
+"Top and bottom",
+"Left and right"
+]
+},
+"push": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"circuit": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"clarity": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"clay": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"prints": {
+"type": "float"
+},
+"gloss": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"boil": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cloak": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"visible": {
+"type": "float"
+},
+"bend": {
+"type": "float"
+},
+"shimmer": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"flicker": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cloud_shadows": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"strength_": {
+"type": "float"
+},
+"sun": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"from_y": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"clouds": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"cover": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"shade": {
+"type": "color"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"color_flicker": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"rate": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"spots": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"color_glaze": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"mode": {
+"type": "choice",
+"choices": [
+"Normal",
+"Multiply",
+"Screen",
+"Overlay",
+"Soft light",
+"Color"
+]
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"color_pencil": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"length": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"outline": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"boil": {
+"type": "float"
+},
+"paper": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"color_shift": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"hue": {
+"type": "float"
+},
+"cycle": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"split": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"comic": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"levels": {
+"type": "int"
+},
+"outline": {
+"type": "float"
+},
+"dots": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"condensation": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"fog": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"drops": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"drop_size": {
+"type": "float"
+},
+"refog": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"confetti": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Paper bits",
+"Circles",
+"Stars",
+"Hearts",
+"Triangles",
+"Diamonds",
+"Rings",
+"Lightning bolts",
+"Music notes"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"constellation": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"size": {
+"type": "float"
+},
+"links": {
+"type": "float"
+},
+"follow": {
+"type": "float"
+},
+"night": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"twinkle": {
+"type": "float"
+},
+"build": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"countdown": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Old film leader",
+"Neon",
+"Game pop",
+"Digital clock"
+]
+},
+"start_at": {
+"type": "int"
+},
+"begin": {
+"type": "float"
+},
+"interval": {
+"type": "float"
+},
+"dim": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"crack_spread": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"material": {
+"type": "choice",
+"choices": [
+"Glass",
+"Dry earth with glow",
+"Ice",
+"Reality tearing"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cross_process": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"crosshatch": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"spacing": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"outline": {
+"type": "float"
+},
+"ink": {
+"type": "color"
+},
+"paper": {
+"type": "color"
+},
+"color": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"crystal_ball": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"radius": {
+"type": "float"
+},
+"mist": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"speed": {
+"type": "float"
+},
+"outside": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"cute_shapes": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Mixed",
+"Circle",
+"Square",
+"Triangle",
+"Star",
+"Heart",
+"Diamond",
+"Pentagon",
+"Cloud",
+"Drop",
+"Moon",
+"Flower"
+]
+},
+"emotion": {
+"type": "choice",
+"choices": [
+"Happy",
+"Laughing",
+"Sad",
+"Crying",
+"Angry",
+"Surprised",
+"Shy",
+"Sleepy",
+"In love",
+"Dizzy",
+"Smug",
+"Scared",
+"Wink",
+"Cat smile",
+"Deadpan",
+"Starry eyes",
+"Tongue out",
+"Determined",
+"Nervous",
+"Knocked out",
+"Each different",
+"Fox eyes",
+"No face"
+]
+},
+"face": {
+"type": "choice",
+"choices": [
+"Eyes and mouth",
+"Eyes only",
+"Mouth only"
+]
+},
+"move": {
+"type": "choice",
+"choices": [
+"Gentle bobbing",
+"Hopping",
+"Walking across",
+"Peeking from below",
+"Still",
+"Floating about"
+]
+},
+"count": {
+"type": "int"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"dark_tendrils": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Shadow tendrils",
+"Black veins",
+"Ink bleeding in",
+"Cobwebs"
+]
+},
+"amount": {
+"type": "float"
+},
+"creep": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"eyes": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"glow": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"dehaze": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"disco_ball": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"spots": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"dark": {
+"type": "float"
+},
+"ball": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"disintegrate": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Ash",
+"Pixels",
+"Light",
+"Petals",
+"Leaves",
+"Snow",
+"Hearts",
+"Embers and smoke"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"back": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"dither": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "int"
+},
+"contrast": {
+"type": "float"
+},
+"dark": {
+"type": "color"
+},
+"light": {
+"type": "color"
+},
+"pattern": {
+"type": "choice",
+"choices": [
+"Ordered",
+"Noise",
+"Lines"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"dot_wave": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"across": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"horizon": {
+"type": "float"
+},
+"waves": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"double_exposure": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"fill": {
+"type": "choice",
+"choices": [
+"Galaxy",
+"Forest",
+"City lights",
+"Flames",
+"Ocean",
+"Flowers",
+"Clouds"
+]
+},
+"where": {
+"type": "choice",
+"choices": [
+"Dark areas",
+"Bright areas",
+"Painted area",
+"Everywhere softly"
+]
+},
+"amount": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"droplets": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"running": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"highlight": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"duotone": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Sepia",
+"Lavender",
+"Slime",
+"Sunset",
+"Ocean",
+"Noir",
+"Custom"
+]
+},
+"dark": {
+"type": "color"
+},
+"light": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"dust": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"earthquake": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ecg": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"y": {
+"type": "float"
+},
+"amplitude": {
+"type": "float"
+},
+"bpm": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"beats": {
+"type": "float"
+},
+"trail": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"echo": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"copies": {
+"type": "int"
+},
+"distance": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"edge_trace": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"speed_": {
+"type": "float"
+},
+"trail": {
+"type": "float"
+},
+"sensitivity": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"dim": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"keep": {
+"type": "bool"
+},
+"loop": {
+"type": "bool"
+},
+"rainbow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"electric_arc": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"jag": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"branches": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"embers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"emboss": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"depth": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"gray": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"emotion_symbols": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"symbol": {
+"type": "choice",
+"choices": [
+"Anger vein",
+"Sweat drop",
+"Hearts",
+"Question",
+"Surprise !",
+"Sleep Zzz",
+"Music notes",
+"Dizzy stars",
+"Light bulb (idea)",
+"Broken heart",
+"Speechless ...",
+"Sparkles",
+"Skull",
+"Angry steam",
+"Happy flowers",
+"Double !!",
+"Surprised ?!",
+"Snot bubble",
+"Soul leaving",
+"Burning passion",
+"Cross / wrong",
+"Check / right"
+]
+},
+"pop": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"outline": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"edge": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"energy_blade": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"blade": {
+"type": "choice",
+"choices": [
+"Blue",
+"Green",
+"Red",
+"Purple",
+"Golden",
+"Unstable",
+"White",
+"Pink",
+"Cyan",
+"Orange"
+]
+},
+"width": {
+"type": "float"
+},
+"ignite": {
+"type": "float"
+},
+"hum": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"hilt": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"energy_orb": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Lightning",
+"Fire",
+"Holy light",
+"Dark matter",
+"Frost",
+"Nature",
+"Water",
+"Blood magic",
+"Star core",
+"Wind"
+]
+},
+"speed": {
+"type": "float"
+},
+"charge": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"engraving": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"spacing": {
+"type": "float"
+},
+"wave": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Single ink",
+"Keep colors",
+"Two-ink print (riso)"
+]
+},
+"misprint": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"paper_": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"epicycles": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"draws": {
+"type": "choice",
+"choices": [
+"Star",
+"Square",
+"Heart",
+"Flower",
+"Infinity"
+]
+},
+"circles": {
+"type": "int"
+},
+"period": {
+"type": "float"
+},
+"arms": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"equalizer": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Bars",
+"Mirrored",
+"Blocks",
+"Around a circle",
+"Mountain curve",
+"Dots",
+"City skyline",
+"Flame bars",
+"Hanging from the top",
+"Sides"
+]
+},
+"bars": {
+"type": "int"
+},
+"height": {
+"type": "float"
+},
+"base": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"explosion": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"progress": {
+"type": "float"
+},
+"rate": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"smoke": {
+"type": "float"
+},
+"sparks": {
+"type": "int"
+},
+"shake": {
+"type": "float"
+},
+"core": {
+"type": "color"
+},
+"color": {
+"type": "color"
+},
+"dark": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"eye_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"radius": {
+"type": "float"
+},
+"iris": {
+"type": "color"
+},
+"pupil": {
+"type": "float"
+},
+"reflect": {
+"type": "float"
+},
+"curve": {
+"type": "float"
+},
+"lids": {
+"type": "float"
+},
+"blink": {
+"type": "float"
+},
+"skin": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"eyes_open": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"motion": {
+"type": "choice",
+"choices": [
+"Wake up",
+"Fall asleep",
+"Slow blinks",
+"Dazed, double vision"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"lids": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"feathers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Feathers",
+"Maple seeds",
+"Dandelion seeds",
+"Leaves"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"film_grain": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"color_noise": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fire": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"turbulence": {
+"type": "float"
+},
+"core": {
+"type": "color"
+},
+"color": {
+"type": "color"
+},
+"edge": {
+"type": "color"
+},
+"heat": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fire_breath": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"turb": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Fire",
+"Blue fire",
+"Frost",
+"Poison gas",
+"Shadow",
+"Holy light",
+"Love",
+"Toxic acid"
+]
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fire_ring": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"draw": {
+"type": "float"
+},
+"sparks": {
+"type": "float"
+},
+"middle": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fireflies": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fireworks": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"rate": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"sparks": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fisheye": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"flag": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amplitude": {
+"type": "float"
+},
+"folds": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"shade": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"flame_source": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"source": {
+"type": "choice",
+"choices": [
+"Campfire",
+"Torch",
+"Candle",
+"Row of candles",
+"Gas flame",
+"Burning barrel"
+]
+},
+"count": {
+"type": "int"
+},
+"spread": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"wind": {
+"type": "float"
+},
+"sparks": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"night": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"flash": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"rate": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"decay": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"float_hover": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"floating_runes": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"flower_frame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"flower": {
+"type": "choice",
+"choices": [
+"Red roses",
+"Pink roses",
+"Cherry blossom",
+"White daisies",
+"Sunflowers",
+"Blue blooms"
+]
+},
+"layout": {
+"type": "choice",
+"choices": [
+"All around",
+"Corners",
+"Top and bottom",
+"Sides",
+"Two opposite corners"
+]
+},
+"size": {
+"type": "float"
+},
+"depth": {
+"type": "float"
+},
+"grow": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"petals": {
+"type": "float"
+},
+"shade": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"flowers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"type": {
+"type": "choice",
+"choices": [
+"Cherry blossom",
+"Daisy",
+"Rose",
+"Tulip",
+"Sunflower",
+"Mixed",
+"Lotus",
+"Poppy",
+"Lily",
+"Lavender",
+"Hydrangea",
+"Dandelion",
+"Forget-me-not",
+"Hibiscus"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"focus_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"falloff": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fog": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"density": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"billow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Rolling",
+"Thin mist",
+"Thick banks",
+"Wisps"
+]
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"foliage": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"plant": {
+"type": "choice",
+"choices": [
+"Grass",
+"Wheat",
+"Reeds",
+"Meadow flowers",
+"Seaweed",
+"Lavender"
+]
+},
+"height": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"wind": {
+"type": "float"
+},
+"bend": {
+"type": "float"
+},
+"shade": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"force_shield": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"cells": {
+"type": "float"
+},
+"pulse": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"bend": {
+"type": "float"
+},
+"grow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"fractal": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"a": {
+"type": "float"
+},
+"b": {
+"type": "float"
+},
+"morph": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color1": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"frost": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"frosted_glass": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"function_plot": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"curve": {
+"type": "choice",
+"choices": [
+"Sine wave",
+"Heart",
+"Spiral",
+"Rose curve",
+"Butterfly",
+"Lissajous",
+"Star loop"
+]
+},
+"draw": {
+"type": "float"
+},
+"axes": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"param": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"galaxy": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"arms": {
+"type": "int"
+},
+"twist": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"stars": {
+"type": "float"
+},
+"core": {
+"type": "color"
+},
+"color": {
+"type": "color"
+},
+"dust": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"glass_blocks": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"glass_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"reflect": {
+"type": "float"
+},
+"glare": {
+"type": "float"
+},
+"thickness": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"speed": {
+"type": "float"
+},
+"room": {
+"type": "color"
+},
+"room_amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"glint": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"points": {
+"type": "int"
+},
+"turn": {
+"type": "float"
+},
+"ring": {
+"type": "float"
+},
+"sweep": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"glitch": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"rate": {
+"type": "float"
+},
+"blocks": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"glow": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"god_rays": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"flicker": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"golden_spiral": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Dots",
+"Petals",
+"Squares",
+"Triangles",
+"Rings"
+]
+},
+"count": {
+"type": "int"
+},
+"grow": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"hollow": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"gradient_map": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"low": {
+"type": "color"
+},
+"mid": {
+"type": "color"
+},
+"high": {
+"type": "color"
+},
+"balance": {
+"type": "float"
+},
+"cycle": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"grid3d": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"horizon": {
+"type": "float"
+},
+"spacing": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"ceiling": {
+"type": "bool"
+},
+"hills": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ground_floor": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"ground": {
+"type": "choice",
+"choices": [
+"Grass",
+"Sand dunes",
+"Snow",
+"Cracked earth",
+"Lava",
+"Cobblestones",
+"Wooden floor",
+"Checkerboard",
+"Neon grid",
+"Ocean",
+"Mossy forest",
+"Flower meadow",
+"Marble tiles",
+"Frozen lake",
+"Sea of clouds",
+"Starry void"
+]
+},
+"horizon": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"blend": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ground_ripples": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"horizon": {
+"type": "float"
+},
+"drops": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"reflect": {
+"type": "float"
+},
+"wet": {
+"type": "float"
+},
+"splash": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"hail": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"halftone": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"mode": {
+"type": "choice",
+"choices": [
+"Color dots",
+"CMYK print",
+"Ink on paper",
+"Lines"
+]
+},
+"angle": {
+"type": "float"
+},
+"ink": {
+"type": "color"
+},
+"paper": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"halo": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"what": {
+"type": "choice",
+"choices": [
+"Halo",
+"Halo and wings",
+"Wings only",
+"Devil horns and tail",
+"Crown"
+]
+},
+"glow_amount": {
+"type": "float"
+},
+"flap": {
+"type": "float"
+},
+"float_": {
+"type": "float"
+},
+"appear": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"heartbeat": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"bpm": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"intensity": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"hearts": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Hearts",
+"Paw prints",
+"Clovers",
+"Music notes",
+"Drops",
+"Clouds",
+"Moons",
+"Cat faces"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"heat_haze": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"hologram": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"glitches": {
+"type": "float"
+},
+"beam": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"see_through": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"hyperspace": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"charge": {
+"type": "float"
+},
+"streak": {
+"type": "float"
+},
+"stars": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"flash": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ice_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"facets": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"frost": {
+"type": "float"
+},
+"shine": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"tint_amount": {
+"type": "float"
+},
+"glint": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"impact_frame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"rate": {
+"type": "float"
+},
+"hold": {
+"type": "float"
+},
+"strength_fx": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Ink black & white",
+"Inverted",
+"Color slam",
+"Red flash",
+"Sketch burst"
+]
+},
+"zoom": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"split": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ink_wash": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"ink": {
+"type": "color"
+},
+"paper": {
+"type": "color"
+},
+"splatter": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"interlace": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"interlace": {
+"type": "float"
+},
+"blocks": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"rate": {
+"type": "float"
+},
+"quality": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"invert": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"iris_frame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Circle",
+"Heart",
+"Star",
+"Keyhole",
+"Binoculars",
+"Sniper scope",
+"Spyglass",
+"Diamond",
+"Cat",
+"Cloud",
+"Moon",
+"Eye",
+"Flower",
+"Paw"
+]
+},
+"motion": {
+"type": "choice",
+"choices": [
+"Hold",
+"Closes in (ending)",
+"Opens up (beginning)"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"jelly": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"jigsaw": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"mode": {
+"type": "choice",
+"choices": [
+"Puzzle lines",
+"Missing pieces",
+"Builds itself",
+"Falls apart",
+"One piece lifted",
+"Scattered on a table",
+"Pieces float gently"
+]
+},
+"pieces": {
+"type": "int"
+},
+"depth": {
+"type": "float"
+},
+"missing": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"seed": {
+"type": "int"
+},
+"back": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"kaleidoscope": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"slices": {
+"type": "int"
+},
+"spin": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"ken_burns": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"progress": {
+"type": "float"
+},
+"zoom1": {
+"type": "float"
+},
+"zoom2": {
+"type": "float"
+},
+"auto": {
+"type": "float"
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"knit": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"thread": {
+"type": "float"
+},
+"colors": {
+"type": "int"
+},
+"cloth": {
+"type": "color"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Cross stitch",
+"Knit",
+"Toy bricks",
+"Diamond beads"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"lamp_light": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"source": {
+"type": "choice",
+"choices": [
+"Candle",
+"Fireplace",
+"Lantern",
+"Flashlight",
+"Screen glow",
+"Lightning storm"
+]
+},
+"dark": {
+"type": "float"
+},
+"flicker": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"flame": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"lasers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"angle": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"haze": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"lattice": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Square",
+"Triangles",
+"Hexagons",
+"Diamonds",
+"3D cubes"
+]
+},
+"glow": {
+"type": "float"
+},
+"nodes": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"pulse": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"leaves": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"type": {
+"type": "choice",
+"choices": [
+"Maple",
+"Leaf",
+"Mixed",
+"Clover leaves",
+"Dry petals",
+"Long willow"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"led_wall": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"across": {
+"type": "int"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Round",
+"Square",
+"RGB stripes",
+"Diamond"
+]
+},
+"gap": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"boost": {
+"type": "float"
+},
+"wave": {
+"type": "float"
+},
+"dead": {
+"type": "float"
+},
+"refresh": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"lens_flare": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"shimmer": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"levels": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"black": {
+"type": "float"
+},
+"white": {
+"type": "float"
+},
+"gamma": {
+"type": "float"
+},
+"out_black": {
+"type": "float"
+},
+"out_white": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"light_leak": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"speed": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"color1": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"color3": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"light_sweep": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"speed": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"light_trails": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"curve": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"tail": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"colors": {
+"type": "choice",
+"choices": [
+"Car lights",
+"Neon mix",
+"Two colors"
+]
+},
+"dark": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"lightning": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"rate": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"jag": {
+"type": "float"
+},
+"branches": {
+"type": "int"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"liquid_chrome": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"metal": {
+"type": "choice",
+"choices": [
+"Chrome",
+"Gold",
+"Rose gold",
+"Oil slick",
+"Holographic foil",
+"Copper",
+"Emerald",
+"Sapphire",
+"Ruby",
+"Black chrome"
+]
+},
+"amount": {
+"type": "float"
+},
+"ripple": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"warp": {
+"type": "float"
+},
+"keep": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"liquify": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"wobble": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"play": {
+"type": "choice",
+"choices": [
+"As painted",
+"Grow in loop",
+"Back and forth"
+]
+},
+"rate": {
+"type": "float"
+},
+"warp": {
+"type": "warp"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"low_poly": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"jitter": {
+"type": "float"
+},
+"shade": {
+"type": "float"
+},
+"wire": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"speed": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"magic_circle": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Arcane",
+"Summoning",
+"Clockwork"
+]
+},
+"tilt": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"grow": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"magic_flame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"reach": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"core": {
+"type": "color"
+},
+"color": {
+"type": "color"
+},
+"sparks": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mandala": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"petals": {
+"type": "int"
+},
+"rings": {
+"type": "int"
+},
+"spin": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"manga_border": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Torn paper",
+"Lace",
+"Thorn vines",
+"Chains",
+"Hearts",
+"Stars & sparkles",
+"Ribbons & bows",
+"Cloud puffs",
+"Scratchy ink",
+"Screentone fade",
+"Flames",
+"Ocean waves",
+"Checkers",
+"Paw prints",
+"Peeking cat paws",
+"Washi tape corners",
+"Icicles",
+"Bubbles",
+"Gothic arches",
+"Curly corners",
+"Polka dots",
+"Christmas garland"
+]
+},
+"sides": {
+"type": "choice",
+"choices": [
+"All around",
+"Top and bottom",
+"Left and right",
+"Corners",
+"Top only",
+"Bottom only"
+]
+},
+"depth": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"appear": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"shade": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"manga_panels": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"layout": {
+"type": "choice",
+"choices": [
+"Three strips",
+"Slanted strips",
+"Four boxes",
+"Big and two small",
+"Diagonal split",
+"Shattered",
+"Jigsaw puzzle",
+"Nine boxes",
+"Film strip",
+"Honeycomb",
+"Round window"
+]
+},
+"gutter": {
+"type": "float"
+},
+"shift": {
+"type": "float"
+},
+"reveal": {
+"type": "float"
+},
+"border": {
+"type": "float"
+},
+"tint": {
+"type": "choice",
+"choices": [
+"As it is",
+"Alternate black & white",
+"Each its own tint"
+]
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"markers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"levels": {
+"type": "int"
+},
+"outline": {
+"type": "float"
+},
+"streaks": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"paper": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"material": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"surface": {
+"type": "choice",
+"choices": [
+"Brick wall",
+"Wooden boards",
+"Rough stone",
+"Woven canvas",
+"Old fresco",
+"Rusty metal",
+"Leather",
+"Corrugated cardboard",
+"Marble",
+"Denim",
+"Floor tiles",
+"Carbon fiber",
+"Dragon scales",
+"Cork"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"paint": {
+"type": "float"
+},
+"light_angle": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"math_thoughts": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"diagrams": {
+"type": "float"
+},
+"appear": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"matrix_rain": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"matte": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"lift": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"metal_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"metal": {
+"type": "choice",
+"choices": [
+"Steel",
+"Gold",
+"Copper",
+"Rose gold",
+"Amethyst",
+"Custom"
+]
+},
+"color": {
+"type": "color"
+},
+"brush": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"bumps": {
+"type": "float"
+},
+"shine": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"meteor_strike": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"flight": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"blast": {
+"type": "float"
+},
+"trail": {
+"type": "float"
+},
+"shake": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"meteors": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mirror": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"side": {
+"type": "choice",
+"choices": [
+"One side",
+"The other side"
+]
+},
+"gap": {
+"type": "float"
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mirror_floor": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"horizon": {
+"type": "float"
+},
+"gloss": {
+"type": "float"
+},
+"blur": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"size": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"monsters": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"One-eyed blob",
+"Horned imp",
+"Fuzzy beast",
+"Mushroom",
+"Pumpkin",
+"Little skull",
+"Alien",
+"Robot",
+"Mimic chest",
+"Cactus",
+"Flame sprite",
+"Onigiri",
+"Carbuncle",
+"Phoenix",
+"Hydra",
+"Chinese dragon",
+"Basilisk",
+"Dokkaebi",
+"Wyvern",
+"Yeti"
+]
+},
+"emotion": {
+"type": "choice",
+"choices": [
+"Happy",
+"Laughing",
+"Sad",
+"Crying",
+"Angry",
+"Surprised",
+"Shy",
+"Sleepy",
+"In love",
+"Dizzy",
+"Smug",
+"Scared",
+"Wink",
+"Cat smile",
+"Deadpan",
+"Starry eyes",
+"Tongue out",
+"Determined",
+"Nervous",
+"Knocked out",
+"Fox eyes",
+"No face"
+]
+},
+"face": {
+"type": "choice",
+"choices": [
+"Eyes and mouth",
+"Eyes only",
+"Mouth only"
+]
+},
+"move": {
+"type": "choice",
+"choices": [
+"Gentle bobbing",
+"Hopping",
+"Walking across",
+"Peeking from below",
+"Still",
+"Floating about"
+]
+},
+"count": {
+"type": "int"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mood_backdrop": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"mood": {
+"type": "choice",
+"choices": [
+"Shock",
+"Gloom",
+"Rage",
+"Eureka",
+"Dizzy",
+"Ominous",
+"Love",
+"Embarrassed",
+"Determined",
+"Cold dread",
+"Sparkling hope"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mosaic": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"gap": {
+"type": "float"
+},
+"irregular": {
+"type": "float"
+},
+"bevel": {
+"type": "float"
+},
+"grout": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"motion_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"mushroom_cloud": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"flash": {
+"type": "float"
+},
+"ring": {
+"type": "float"
+},
+"shake": {
+"type": "float"
+},
+"smoke_": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"nebula": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"scale": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"density": {
+"type": "float"
+},
+"color1": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"color3": {
+"type": "color"
+},
+"stars": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"neon_edges": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"glow": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"keep": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"mode": {
+"type": "choice",
+"choices": [
+"From picture",
+"Single color",
+"Rainbow"
+]
+},
+"speed": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"neon_frame": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Circle",
+"Square",
+"Triangle",
+"Heart",
+"Star",
+"Hexagon",
+"Frame around picture",
+"Diamond",
+"Moon",
+"Lightning",
+"Infinity",
+"Cloud",
+"Cat",
+"Clover",
+"Drop",
+"Music note",
+"Paw"
+]
+},
+"angle": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"flicker": {
+"type": "float"
+},
+"chase": {
+"type": "float"
+},
+"cycle": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"neon_line": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"wave": {
+"type": "float"
+},
+"waves": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"flicker": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"night_vision": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"tint": {
+"type": "color"
+},
+"gain": {
+"type": "float"
+},
+"noise": {
+"type": "float"
+},
+"tube": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"oil_paint": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"old_film": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"sepia": {
+"type": "float"
+},
+"scratches": {
+"type": "float"
+},
+"dust": {
+"type": "float"
+},
+"flicker": {
+"type": "float"
+},
+"jitter": {
+"type": "float"
+},
+"vignette": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"overgrowth": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Moss",
+"Rust",
+"Mold",
+"Gold leaf",
+"Lichen",
+"Burnt char",
+"Frost",
+"Slime",
+"Coral",
+"Crystals"
+]
+},
+"spread": {
+"type": "float"
+},
+"patchy": {
+"type": "float"
+},
+"cling": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"paint_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"paper": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Watercolor",
+"Old parchment",
+"Notebook",
+"Graph",
+"Crumpled",
+"Cardboard",
+"Newsprint"
+]
+},
+"amount": {
+"type": "float"
+},
+"ink": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"scale": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"paper_layers": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"layers": {
+"type": "int"
+},
+"depth": {
+"type": "float"
+},
+"smooth_": {
+"type": "float"
+},
+"grain": {
+"type": "float"
+},
+"original": {
+"type": "float"
+},
+"float_": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"parallax_drift": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pastel": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"smear": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"paper": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pencil_sketch": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"lines": {
+"type": "float"
+},
+"shading": {
+"type": "float"
+},
+"boil": {
+"type": "float"
+},
+"ink": {
+"type": "color"
+},
+"paper": {
+"type": "color"
+},
+"color": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"perspective": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"tilt_x": {
+"type": "float"
+},
+"tilt_y": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"petals": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Soft petals",
+"Cherry blossoms",
+"Little roses",
+"Round petals",
+"Drops",
+"Lotus blooms",
+"Hibiscus"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pixel_art": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "int"
+},
+"palette": {
+"type": "choice",
+"choices": [
+"Reduced colors",
+"Game Boy",
+"CGA",
+"Pico",
+"Slime",
+"Mono amber"
+]
+},
+"dither": {
+"type": "float"
+},
+"levels": {
+"type": "int"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pixelate": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"size": {
+"type": "int"
+},
+"smooth": {
+"type": "bool"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Squares",
+"Hexagons",
+"Circles",
+"Triangles",
+"Diamonds",
+"Bricks",
+"Jigsaw pieces",
+"Toy studs",
+"Rings",
+"Vertical strips"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pixie_trail": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"curve": {
+"type": "float"
+},
+"travel": {
+"type": "float"
+},
+"tail": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"planet": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Gas giant",
+"Rocky",
+"Ocean world",
+"Moon",
+"Lava"
+]
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rings": {
+"type": "float"
+},
+"ring_color": {
+"type": "color"
+},
+"light": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"plasma": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"scale": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"color1": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"color3": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"lines": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"plasma_energy": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"core": {
+"type": "color"
+},
+"warp_px": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"plate_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"reflect": {
+"type": "float"
+},
+"gloss": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rim": {
+"type": "color"
+},
+"table": {
+"type": "color"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Gold ring",
+"Painted flowers",
+"Plain",
+"Scalloped"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pointillism": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"jitter": {
+"type": "float"
+},
+"vivid": {
+"type": "float"
+},
+"canvas": {
+"type": "color"
+},
+"boil": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"polar": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"rotate": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"inside": {
+"type": "bool"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"polaroid": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"border": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"paper": {
+"type": "color"
+},
+"back": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"portal": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"inside": {
+"type": "choice",
+"choices": [
+"Another world",
+"The void",
+"Twisted picture",
+"Starry sky",
+"Inferno",
+"Deep ocean",
+"Digital code",
+"Cloudy sky"
+]
+},
+"squash": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"grow": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"posterize": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"levels": {
+"type": "int"
+},
+"smooth_px": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"powder_burst": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"clouds": {
+"type": "int"
+},
+"grain": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"settle": {
+"type": "float"
+},
+"palette": {
+"type": "choice",
+"choices": [
+"Festival",
+"Pastel",
+"Two colors",
+"Flour / chalk"
+]
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"prism": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"in_angle": {
+"type": "float"
+},
+"out_angle": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"dark": {
+"type": "float"
+},
+"appear": {
+"type": "float"
+},
+"prism_": {
+"type": "bool"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"pulse": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"bpm": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"flash": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rain": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"length": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"darken": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rainbow": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"double": {
+"type": "bool"
+},
+"fade": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rainbow_wash": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"mode": {
+"type": "choice",
+"choices": [
+"Screen",
+"Overlay",
+"Color"
+]
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"relight": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"relief": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"ambient": {
+"type": "float"
+},
+"shine": {
+"type": "float"
+},
+"orbit": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"bulb": {
+"type": "bool"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"replace_color": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"from": {
+"type": "color"
+},
+"to": {
+"type": "color"
+},
+"range": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rim_light": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"angle": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"sensitivity": {
+"type": "float"
+},
+"dim": {
+"type": "float"
+},
+"bounce": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rings": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"rings_geo": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"spacing": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Circle",
+"Square",
+"Hexagon",
+"Heart",
+"Star",
+"Diamond",
+"Triangle",
+"Pentagon",
+"Octagon",
+"Flower",
+"Cross",
+"Wobbly",
+"Spiral"
+]
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sandstorm": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"density": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"grains": {
+"type": "int"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"scanlines": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"spacing": {
+"type": "float"
+},
+"darkness": {
+"type": "float"
+},
+"roll": {
+"type": "float"
+},
+"curve": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"screen_break": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Glass shards",
+"Jigsaw pieces",
+"Square blocks",
+"Triangles"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"motion": {
+"type": "choice",
+"choices": [
+"Fall down",
+"Blow outward",
+"Fly together",
+"Slide apart",
+"Suck into a point"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"pieces": {
+"type": "int"
+},
+"spin": {
+"type": "float"
+},
+"glass": {
+"type": "float"
+},
+"back": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"season": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"season": {
+"type": "choice",
+"choices": [
+"Autumn",
+"Winter",
+"Spring",
+"Dry summer",
+"Alien world"
+]
+},
+"amount": {
+"type": "float"
+},
+"range": {
+"type": "float"
+},
+"patches": {
+"type": "float"
+},
+"fall": {
+"type": "float"
+},
+"air": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"selective_color": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"keep": {
+"type": "color"
+},
+"range": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sepia": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"fade": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"set_ablaze": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"height": {
+"type": "float"
+},
+"sensitivity": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"heat": {
+"type": "float"
+},
+"tone": {
+"type": "float"
+},
+"bright": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shake": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"rotate": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shape_burst": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Party shapes",
+"Comic lines",
+"Hearts",
+"Stars",
+"Bubbles pop"
+]
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shape_tunnel": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Circles",
+"Squares",
+"Triangles",
+"Hexagons",
+"Stars",
+"Hearts",
+"Diamonds",
+"Pentagons",
+"Octagons",
+"Flowers",
+"Crosses",
+"Wobbly"
+]
+},
+"speed": {
+"type": "float"
+},
+"twist": {
+"type": "float"
+},
+"thickness": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shapes": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Mixed",
+"Circles",
+"Squares",
+"Triangles",
+"Hexagons",
+"Stars",
+"Crosses",
+"Rings",
+"Diamonds",
+"Moons",
+"Lightning bolts",
+"Clouds",
+"Music notes",
+"Paws",
+"Drops",
+"Hearts"
+]
+},
+"size": {
+"type": "float"
+},
+"outline": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"spin": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sharpen": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shatter_glass": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"shift": {
+"type": "float"
+},
+"shards": {
+"type": "int"
+},
+"rings": {
+"type": "int"
+},
+"edges": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shear": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"skew_x": {
+"type": "float"
+},
+"skew_y": {
+"type": "float"
+},
+"stretch_x": {
+"type": "float"
+},
+"stretch_y": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shockwave": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Air blast",
+"Energy ring",
+"EMP pulse",
+"Water drop",
+"Ground slam"
+]
+},
+"speed": {
+"type": "float"
+},
+"strength_px": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"flash": {
+"type": "float"
+},
+"reach": {
+"type": "float"
+},
+"rings": {
+"type": "int"
+},
+"color": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"shoujo_sparkle": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"mood": {
+"type": "choice",
+"choices": [
+"Pink romance",
+"Lilac dream",
+"Golden memory",
+"Mint fresh",
+"Sky blue"
+]
+},
+"wash": {
+"type": "float"
+},
+"sparkles": {
+"type": "float"
+},
+"bubbles": {
+"type": "float"
+},
+"tone": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"silly_events": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"UFO abduction",
+"Balloons",
+"Laser eyes",
+"Waterfall tears",
+"Personal rain cloud",
+"Rainbow burp",
+"A big bite taken",
+"Paw prints walking",
+"Fish swimming by",
+"Peeking eyes in the dark"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"siren": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Police",
+"Ambulance",
+"Warning orange",
+"Red alarm",
+"Custom"
+]
+},
+"speed": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"reach": {
+"type": "float"
+},
+"dark": {
+"type": "float"
+},
+"strobe": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sky_lanterns": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"night": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"slash": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Sword cut",
+"Claw marks",
+"Deep wound",
+"Energy slash",
+"Lightning cut",
+"Ice cut",
+"Cross cut (X)"
+]
+},
+"reach": {
+"type": "choice",
+"choices": [
+"Across the whole picture",
+"Between the handles"
+]
+},
+"hit": {
+"type": "float"
+},
+"split": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"heal": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"slime_buddy": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Bouncy slime",
+"Slime family",
+"King slime",
+"Melting slime",
+"Slime tower",
+"Cube slime",
+"Cat slime",
+"Sprout slime",
+"Drop slime",
+"Ghost slime"
+]
+},
+"emotion": {
+"type": "choice",
+"choices": [
+"Happy",
+"Laughing",
+"Sad",
+"Crying",
+"Angry",
+"Surprised",
+"Shy",
+"Sleepy",
+"In love",
+"Dizzy",
+"Smug",
+"Scared",
+"Wink",
+"Cat smile",
+"Deadpan",
+"Starry eyes",
+"Tongue out",
+"Determined",
+"Nervous",
+"Knocked out",
+"Fox eyes",
+"No face"
+]
+},
+"face": {
+"type": "choice",
+"choices": [
+"Eyes and mouth",
+"Eyes only",
+"Mouth only"
+]
+},
+"move": {
+"type": "choice",
+"choices": [
+"Gentle bobbing",
+"Hopping",
+"Walking across",
+"Peeking from below",
+"Still",
+"Floating about"
+]
+},
+"count": {
+"type": "int"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"wobble": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"jelly": {
+"type": "float"
+},
+"rainbow": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"slime_drip": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"look": {
+"type": "choice",
+"choices": [
+"Glossy slime",
+"See-through jelly",
+"Thick paint",
+"Icing with sprinkles",
+"Slime with faces",
+"Galaxy goo"
+]
+},
+"from": {
+"type": "choice",
+"choices": [
+"The top",
+"The bottom (rising)",
+"Top and bottom"
+]
+},
+"amount": {
+"type": "float"
+},
+"drips": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "choice",
+"choices": [
+"Green",
+"Lavender",
+"Pink",
+"Blue",
+"Custom",
+"Honey",
+"Chocolate",
+"Red",
+"Black",
+"White"
+]
+},
+"custom": {
+"type": "color"
+},
+"shine": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"smoke": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"density": {
+"type": "float"
+},
+"rise": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"curl": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"shade": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"smudge": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"swirl": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"snow": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"wind": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Soft",
+"Round",
+"Crystal"
+]
+},
+"rainbow": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"snow_cover": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"depth": {
+"type": "float"
+},
+"build": {
+"type": "float"
+},
+"sensitivity": {
+"type": "float"
+},
+"ground": {
+"type": "float"
+},
+"cold": {
+"type": "float"
+},
+"flakes": {
+"type": "float"
+},
+"sparkle": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"solarize": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sparkles": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Cross glint",
+"Star",
+"Glow dot",
+"Heart",
+"Snowflake",
+"Diamond ring",
+"Moon",
+"Lightning",
+"Diamond",
+"Flower",
+"Clover",
+"Music note",
+"Paw",
+"Ring",
+"Drop"
+]
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sparks_burst": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"rate": {
+"type": "float"
+},
+"spread": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"power": {
+"type": "float"
+},
+"gravity": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"core": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spawner": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"thing": {
+"type": "choice",
+"choices": [
+"Hearts",
+"Stars",
+"Cherry petals",
+"Gold coins",
+"Music notes",
+"Butterflies",
+"Paw prints",
+"Skulls",
+"Little slimes",
+"Bubbles",
+"Flowers",
+"Leaves",
+"Snowflakes",
+"Confetti",
+"Lightning bolts",
+"Clovers",
+"Shapes"
+]
+},
+"motion": {
+"type": "choice",
+"choices": [
+"Burst outwards",
+"Fountain",
+"Spiral outwards",
+"Rings, one after another",
+"Circle around",
+"Gather inwards",
+"Drift upwards",
+"Scatter and stay"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"speech_bubble": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Talking",
+"Shouting",
+"Thinking",
+"Whisper",
+"Telepathy",
+"Narration box",
+"Robot voice",
+"Lovey heart",
+"Sleepy cloud",
+"Comic burst"
+]
+},
+"wide": {
+"type": "float"
+},
+"tail_x": {
+"type": "float"
+},
+"tail_y": {
+"type": "float"
+},
+"pop": {
+"type": "float"
+},
+"line": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"edge": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"speed_lines": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"density": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"opacity": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spell_moment": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Healing",
+"Level up",
+"Power buff",
+"Curse",
+"Sleep",
+"Love charm"
+]
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spherize": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"shine": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spin": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"speed": {
+"type": "float"
+},
+"zoom": {
+"type": "float"
+},
+"trail": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spin_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spirograph": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"k": {
+"type": "int"
+},
+"inner": {
+"type": "float"
+},
+"pen": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"splash": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"liquid": {
+"type": "choice",
+"choices": [
+"Water",
+"Paint",
+"Mud",
+"Milk",
+"Slime",
+"Lava",
+"Blood",
+"Ink",
+"Gold",
+"Honey"
+]
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"gravity": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"split_toning": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"shadow": {
+"type": "color"
+},
+"highlight": {
+"type": "color"
+},
+"amount": {
+"type": "float"
+},
+"balance": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spoon_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"side": {
+"type": "choice",
+"choices": [
+"Back of the spoon",
+"Inside the spoon"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spotlight": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"darkness": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"warmth": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"spreading": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Color comes back",
+"Ink blot",
+"Crystals",
+"Ice",
+"Flower carpet",
+"Shadow",
+"Electric web",
+"Pixels",
+"Pencil drawing",
+"Light wave",
+"Night falls",
+"Gold veins",
+"Rainbow"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"repeat": {
+"type": "int"
+},
+"ragged": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"stage_lights": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"from_": {
+"type": "choice",
+"choices": [
+"Top",
+"Bottom",
+"Both"
+]
+},
+"speed": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"haze": {
+"type": "float"
+},
+"dark": {
+"type": "float"
+},
+"beat": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"colors": {
+"type": "choice",
+"choices": [
+"Rainbow",
+"Two colors",
+"One color"
+]
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"stained_glass": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"lead": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"shimmer": {
+"type": "float"
+},
+"lead_color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"starburst": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"length": {
+"type": "float"
+},
+"rays": {
+"type": "int"
+},
+"angle": {
+"type": "float"
+},
+"intensity": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"starfield": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"twinkle": {
+"type": "float"
+},
+"streak": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"stars": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Five points",
+"Sparkle crosses",
+"Glowing dots",
+"Diamonds",
+"Plus signs",
+"Lightning bolts",
+"Moons",
+"Rings",
+"Snowflakes",
+"Flowers"
+]
+},
+"count": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"glow": {
+"type": "float"
+},
+"opacity": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sticker": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"border": {
+"type": "float"
+},
+"shadow": {
+"type": "float"
+},
+"lift": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"bg_dim": {
+"type": "float"
+},
+"bg_blur": {
+"type": "float"
+},
+"pop": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"storm": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"lightning": {
+"type": "float"
+},
+"darkness": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"flash": {
+"type": "color"
+},
+"x1": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"string_lights": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"strings": {
+"type": "int"
+},
+"sag": {
+"type": "float"
+},
+"bulbs": {
+"type": "int"
+},
+"size": {
+"type": "float"
+},
+"colors": {
+"type": "choice",
+"choices": [
+"Warm white",
+"Christmas",
+"Rainbow",
+"One color"
+]
+},
+"blink": {
+"type": "choice",
+"choices": [
+"Gentle twinkle",
+"Chasing",
+"Alternate",
+"Steady"
+]
+},
+"speed": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"summon": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"kind": {
+"type": "choice",
+"choices": [
+"Beam of light",
+"Smoke poof",
+"Lightning strike",
+"Rift tearing open",
+"Teleport rings",
+"Rising from shadow",
+"Star shower",
+"Egg hatching",
+"Shadow of a giant"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"every": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"sunshine": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"warmth": {
+"type": "float"
+},
+"rays": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"super8": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"soft": {
+"type": "float"
+},
+"warm": {
+"type": "float"
+},
+"leak": {
+"type": "float"
+},
+"rec": {
+"type": "bool"
+},
+"frame": {
+"type": "bool"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"supernova": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"start": {
+"type": "float"
+},
+"charge": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"dark": {
+"type": "float"
+},
+"rays": {
+"type": "float"
+},
+"flash": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"surface_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"threshold": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"swirl": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"synthwave": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"grid": {
+"type": "float"
+},
+"horizon": {
+"type": "float"
+},
+"sun": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"sun_color": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"target_lock": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Game lock-on",
+"Sci-fi scanner",
+"Camera focus",
+"Face detector"
+]
+},
+"lock": {
+"type": "float"
+},
+"readouts": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"teal_orange": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"cool": {
+"type": "color"
+},
+"warm": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"temperature": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"temperature": {
+"type": "float"
+},
+"tint": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"thermal": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"threshold": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"level": {
+"type": "float"
+},
+"softness": {
+"type": "float"
+},
+"dark": {
+"type": "color"
+},
+"light": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"tile": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"count": {
+"type": "int"
+},
+"mirror_": {
+"type": "bool"
+},
+"gap": {
+"type": "float"
+},
+"slide": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"tilt_shift": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"falloff": {
+"type": "float"
+},
+"x1": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y2": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"time_of_day": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"time": {
+"type": "choice",
+"choices": [
+"Sunrise",
+"Golden hour",
+"Sunset",
+"Blue hour",
+"Moonlit night",
+"Pitch dark",
+"Overcast day",
+"Blood moon night"
+]
+},
+"amount": {
+"type": "float"
+},
+"horizon": {
+"type": "float"
+},
+"stars": {
+"type": "float"
+},
+"moon": {
+"type": "float"
+},
+"sun_x": {
+"type": "float"
+},
+"sun_y": {
+"type": "float"
+},
+"lights": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"tones": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"shadows": {
+"type": "float"
+},
+"mids": {
+"type": "float"
+},
+"highlights": {
+"type": "float"
+},
+"shadow_tint": {
+"type": "color"
+},
+"mid_tint": {
+"type": "color"
+},
+"high_tint": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"tornado": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"height": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"debris": {
+"type": "float"
+},
+"dust": {
+"type": "float"
+},
+"storm": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"toy_bricks": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"across": {
+"type": "int"
+},
+"studs": {
+"type": "float"
+},
+"shine": {
+"type": "float"
+},
+"colors": {
+"type": "int"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Toy bricks",
+"Fuse beads",
+"Cross stitch",
+"Round sequins",
+"Sticky notes"
+]
+},
+"build": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"transmute": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"style": {
+"type": "choice",
+"choices": [
+"Stone",
+"Gold",
+"Ice",
+"Crystal",
+"Obsidian",
+"Wood",
+"Emerald",
+"Marble",
+"Chocolate",
+"Living moss"
+]
+},
+"spread": {
+"type": "float"
+},
+"cracks": {
+"type": "float"
+},
+"edge": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"truchet": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"size": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"change": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"color2": {
+"type": "color"
+},
+"glow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"turbulence": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"tv_static": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amount": {
+"type": "float"
+},
+"roll": {
+"type": "float"
+},
+"tear": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"mono": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"underwater": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"depth": {
+"type": "float"
+},
+"caustics": {
+"type": "float"
+},
+"rays": {
+"type": "float"
+},
+"wobble": {
+"type": "float"
+},
+"bubbles": {
+"type": "float"
+},
+"specks": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"vhs": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"bleed": {
+"type": "float"
+},
+"wobble": {
+"type": "float"
+},
+"noise": {
+"type": "float"
+},
+"tracking": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"vibrance": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"vibrance": {
+"type": "float"
+},
+"saturation": {
+"type": "float"
+},
+"exposure": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"vignette": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"vines": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"grow": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"length": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"leaves": {
+"type": "float"
+},
+"flowers": {
+"type": "float"
+},
+"sway": {
+"type": "float"
+},
+"edge": {
+"type": "choice",
+"choices": [
+"All sides",
+"Bottom",
+"Top",
+"Sides",
+"Corners"
+]
+},
+"color": {
+"type": "color"
+},
+"leaf": {
+"type": "color"
+},
+"bloom": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"vortex_tunnel": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"depth": {
+"type": "float"
+},
+"twist": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"water": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"level": {
+"type": "float"
+},
+"waves": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"caustics": {
+"type": "float"
+},
+"foam": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"light": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"water_reflection": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"horizon": {
+"type": "float"
+},
+"ripple": {
+"type": "float"
+},
+"waves": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"fade": {
+"type": "float"
+},
+"tint_amount": {
+"type": "float"
+},
+"tint": {
+"type": "color"
+},
+"squeeze": {
+"type": "bool"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"water_ripple": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"style": {
+"type": "choice",
+"choices": [
+"Waves",
+"Rings"
+]
+},
+"amplitude": {
+"type": "float"
+},
+"wavelength": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"watercolor": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"bleed": {
+"type": "float"
+},
+"wash": {
+"type": "float"
+},
+"edges": {
+"type": "float"
+},
+"paper": {
+"type": "float"
+},
+"pale": {
+"type": "float"
+},
+"paper_color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"waterfall": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"intensity": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"scale": {
+"type": "float"
+},
+"refraction": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"x1": {
+"type": "float"
+},
+"x2": {
+"type": "float"
+},
+"y1": {
+"type": "float"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"wave": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"amplitude": {
+"type": "float"
+},
+"wavelength": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"pin": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"wet_street": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"horizon": {
+"type": "float"
+},
+"puddles": {
+"type": "float"
+},
+"stretch": {
+"type": "float"
+},
+"ripples": {
+"type": "float"
+},
+"darkness": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"wind": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"strength_px": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"gusts": {
+"type": "float"
+},
+"streaks": {
+"type": "float"
+},
+"smear": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"leaves": {
+"type": "int"
+},
+"bits": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"window_light": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"gobo": {
+"type": "choice",
+"choices": [
+"Window frame",
+"Venetian blinds",
+"Tree leaves",
+"Prison bars",
+"Round stained glass",
+"Lace curtain",
+"Water glass"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"light": {
+"type": "float"
+},
+"shadow": {
+"type": "float"
+},
+"soft": {
+"type": "float"
+},
+"speed": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"wireframe_3d": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"shape": {
+"type": "choice",
+"choices": [
+"Cube",
+"Tetrahedron",
+"Octahedron",
+"Icosahedron",
+"Tesseract (4D)",
+"Globe",
+"Torus"
+]
+},
+"spin": {
+"type": "float"
+},
+"tilt": {
+"type": "float"
+},
+"width": {
+"type": "float"
+},
+"glow_amount": {
+"type": "float"
+},
+"faces": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"wisps": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture"
+]
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"radius": {
+"type": "float"
+},
+"count": {
+"type": "int"
+},
+"speed": {
+"type": "float"
+},
+"trail": {
+"type": "float"
+},
+"size": {
+"type": "float"
+},
+"wander": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"rainbow": {
+"type": "float"
+},
+"blend": {
+"type": "choice",
+"choices": [
+"Screen",
+"Add",
+"Over",
+"Behind bright areas",
+"Multiply",
+"Overlay",
+"Difference",
+"Only on bright areas"
+]
+},
+"opacity": {
+"type": "float"
+},
+"darken": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"woodcut": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"spacing": {
+"type": "float"
+},
+"waviness": {
+"type": "float"
+},
+"contrast": {
+"type": "float"
+},
+"ink": {
+"type": "color"
+},
+"paper": {
+"type": "color"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"xray_scan": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"playback": {
+"type": "choice",
+"choices": [
+"Animated",
+"Still picture",
+"Animated, without the wind-up"
+]
+},
+"look": {
+"type": "choice",
+"choices": [
+"X-ray",
+"Black & white",
+"Pencil lines",
+"Neon edges",
+"Thermal camera",
+"Night vision",
+"Frozen blueprint",
+"Negative"
+]
+},
+"reveal": {
+"type": "choice",
+"choices": [
+"Line moves across",
+"Circle grows",
+"Moving scanner band",
+"Already everywhere",
+"Painted area only"
+]
+},
+"start": {
+"type": "float"
+},
+"duration": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"reverse": {
+"type": "bool"
+},
+"edge": {
+"type": "float"
+},
+"color": {
+"type": "color"
+},
+"field": {
+"type": "field"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+},
+"zoom_blur": {
+"strength": {
+"type": "float"
+},
+"shape_only": {
+"type": "float"
+},
+"amount": {
+"type": "float"
+},
+"center_x": {
+"type": "float"
+},
+"center_y": {
+"type": "float"
+},
+"react": {
+"type": "choice",
+"choices": [
+"No",
+"Loudness",
+"Bass",
+"Middle tones",
+"High tones",
+"Beat"
+]
+}
+}
+},
+"transitions": {
+"blinds": {
+"count": {
+"type": "int"
+},
+"direction": {
+"type": "choice",
+"choices": [
+"Upright",
+"Across"
+]
+}
+},
+"blur": {
+"amount": {
+"type": "float"
+}
+},
+"burn": {
+"tint": {
+"type": "color"
+},
+"scale": {
+"type": "float"
+}
+},
+"circle_reveal": {
+"softness": {
+"type": "float"
+}
+},
+"clock": {
+"direction": {
+"type": "choice",
+"choices": [
+"Clockwise",
+"Counter clockwise"
+]
+}
+},
+"cross_dissolve": {},
+"fade_black": {
+"tint": {
+"type": "color"
+}
+},
+"flash": {
+"tint": {
+"type": "color"
+}
+},
+"glitch": {
+"amount": {
+"type": "float"
+}
+},
+"jigsaw": {
+"pieces": {
+"type": "int"
+}
+},
+"luma": {
+"softness": {
+"type": "float"
+}
+},
+"pixel_dissolve": {
+"block": {
+"type": "float"
+}
+},
+"ripple": {
+"amplitude": {
+"type": "float"
+},
+"waves": {
+"type": "float"
+}
+},
+"shatter": {
+"pieces": {
+"type": "float"
+}
+},
+"slide": {
+"direction": {
+"type": "choice",
+"choices": [
+"Left",
+"Right",
+"Up",
+"Down"
+]
+}
+},
+"slime_wipe": {
+"drips": {
+"type": "int"
+},
+"tint": {
+"type": "color"
+},
+"rim": {
+"type": "float"
+}
+},
+"swirl": {
+"turns": {
+"type": "float"
+}
+},
+"wipe": {
+"direction": {
+"type": "choice",
+"choices": [
+"Left to right",
+"Right to left",
+"Top to bottom",
+"Bottom to top"
+]
+},
+"softness": {
+"type": "float"
+},
+"angle": {
+"type": "float"
+}
+},
+"zoom": {}
+},
+"actions": [
+"add_keyframe",
+"add_media",
+"add_text",
+"both_free",
+"both_hold",
+"both_linear",
+"both_smooth",
+"clear_mark",
+"copy",
+"cut",
+"delete",
+"delete_keyframes",
+"duplicate_effect",
+"edit_mode",
+"effects_mode",
+"eraser",
+"export",
+"find_effect",
+"fit_view",
+"generate_curve",
+"go_to_end",
+"go_to_start",
+"import_lyrics",
+"join",
+"larger_brush",
+"left_free",
+"left_hold",
+"left_linear",
+"left_smooth",
+"loop_mark",
+"mark_in",
+"mark_out",
+"mask_keyframe",
+"move_effect_down",
+"move_effect_up",
+"new",
+"next_frame",
+"next_keyframe",
+"nudge_left",
+"nudge_right",
+"open",
+"open_effects_folder",
+"paint_mask",
+"paste",
+"play",
+"previous_frame",
+"previous_keyframe",
+"project_settings",
+"quit",
+"redo",
+"reload_effects",
+"remove_effect",
+"rename_effect",
+"right_free",
+"right_hold",
+"right_linear",
+"right_smooth",
+"ripple_delete",
+"save",
+"save_as",
+"select_all_keyframes",
+"settings",
+"smaller_brush",
+"split",
+"toggle_effect",
+"toggle_handles",
+"trim_end",
+"trim_start",
+"undo",
+"unjoin",
+"zoom_fit",
+"zoom_in",
+"zoom_out"
+]
+}
