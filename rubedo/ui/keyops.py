@@ -1,7 +1,7 @@
 """Operations on the selected keyframes (shared by timeline, curve editor and menus)."""
 import random
 
-from ..curves import Range, add_range, MIN_LEN
+from ..curves import PaintKey, Range, add_range, MIN_LEN
 from .document import MASK
 
 
@@ -55,7 +55,7 @@ class Move:
         dt = max(lo, min(hi, dt))
         for layer, pid, key, t0, v0 in self.items:
             key.t = t0 + dt
-            if value_change and pid != MASK:
+            if value_change and pid != MASK and not isinstance(key, PaintKey):
                 key.v = value_change(layer, pid, v0)
 
 
@@ -75,7 +75,7 @@ def delete(doc):
 
 def set_mode(doc, mode, sides=("left", "right")):
     for layer, pid, key in doc.keys:
-        if pid == MASK:
+        if pid == MASK or isinstance(key, PaintKey):
             continue
         effect = doc.effects.get(layer.effect_id)
         param = effect.param(pid) if effect else None
@@ -105,7 +105,13 @@ MASK_OPTIONS = (
 )
 
 
+def paint_keys(doc):
+    """The selected liquify keyframes."""
+    return [k for _, _, k in doc.keys if isinstance(k, PaintKey)]
+
+
 def set_mask_option(doc, attr, value, keys=None):
+    """Change, speed or path of mask keyframes (or of liquify ones, which have the same)."""
     for key in keys if keys is not None else [k for _, pid, k in doc.keys if pid == MASK]:
         setattr(key, attr, value)
     doc.changed.emit()

@@ -178,6 +178,11 @@ class Document(QObject):
         track = layer.tracks.get(pid)
         return self.snap(track.local(t) if track else t)
 
+    @property
+    def aspect(self):
+        w, h = self.project.size
+        return w / h
+
     def set_value(self, layer, param, value):
         """Sets a keyframe if the property is animated, else the fixed value."""
         track = layer.track(param)

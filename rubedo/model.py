@@ -1,4 +1,5 @@
 """Project data: the source picture, effect layers, masks and project files."""
+import io
 import json
 import uuid
 import os
@@ -9,12 +10,12 @@ from dataclasses import dataclass, asdict
 import cv2
 import numpy as np
 
-from .curves import Track, Range, find_range
+from .curves import Track, PaintKey, Range, find_range
 from .media import VideoSource, VIDEO_EXT
 from .edit import sound
 from .edit.compose import Composer, read_picture
 from .edit.model import Timeline, Clip, AUDIO_EXT, walk, walk_dicts
-from . import easing, formats, VERSION
+from . import easing, formats, liquify, VERSION
 from .morph import morph, travel, trajectories
 
 
@@ -58,11 +59,56 @@ class Layer:
 
     def value(self, param, t):
         track = self.track(param)
+        if param.type == "warp":
+            return self.paint_at(param, t)
         if param.painted:
             return track.value
         if param.type == "color":
             return track.eval_color(track.local(self.local_time(t)))
         return param.clamp(track.eval(track.local(self.local_time(t))))
+
+    # -- painted liquify: like the mask, it can have keyframes -------------------------
+    def paint_at(self, param, t):
+        """A plain list of strokes where possible, else liquify.Still or liquify.Between."""
+        track = self.track(param)
+        keys = track.keys
+        if not keys:
+            return _still(track.value, track.base)
+        t = track.local(self.local_time(t))
+        if t <= keys[0].t:
+            return _still(keys[0].v, keys[0].base)
+        for i, (a, b) in enumerate(zip(keys, keys[1:])):
+            if t < b.t - 1e-6:
+                if a.transition == "teleport" or t <= a.t + 1e-6:
+                    return _still(a.v, a.base)
+                return liquify.Between(keys, i, (t - a.t) / (b.t - a.t))
+        return _still(keys[-1].v, keys[-1].base)
+
+    def set_paint_key(self, param, key_time, now, tol, aspect):
+        """The keyframe at key_time. A new one holds what is visible at `now`."""
+        track = self.track(param)
+        key = track.key_at(key_time, tol)
+        if key:
+            return key
+        state = self.paint_at(param, now)
+        if isinstance(state, liquify.Between):     # between two keys: keep the picture as it is
+            strokes, base = [], liquify.bake(state.field(aspect))
+        elif isinstance(state, liquify.Still):
+            strokes, base = state.strokes, state.base
+        else:
+            strokes, base = state, None
+        key = PaintKey(key_time, list(strokes), base)
+        track.keys = sorted(track.keys + [key], key=lambda k: k.t)
+        return key
+
+    def add_stroke(self, param, stroke, key_time, now, tol, aspect):
+        """Paints: on the fixed strokes, or (animated) on the keyframe at the playhead."""
+        track = self.track(param)
+        if track.keys:
+            key = self.set_paint_key(param, key_time, now, tol, aspect)
+            key.v = [*key.v, stroke]
+        else:
+            track.value = [*track.value, stroke]
 
     def mask_time(self, t):
         t = self.local_time(t)
@@ -148,7 +194,11 @@ class Layer:
                 "mask_loops": [asdict(r) for r in self.mask_loops]}
 
     def masks(self):
-        return ([] if self.mask is None else [self.mask]) + [k.mask for k in self.mask_keys]
+        """Every image stored beside the settings: masks, then the base fields of liquify."""
+        out = ([] if self.mask is None else [self.mask]) + [k.mask for k in self.mask_keys]
+        for track in self.tracks.values():
+            out += [x.base for x in (track, *track.keys) if getattr(x, "base", None) is not None]
+        return out
 
     @classmethod
     def from_dict(cls, d, masks=()):
@@ -162,7 +212,14 @@ class Layer:
         masks = list(masks)
         if d["static_mask"]:
             layer.mask = masks.pop(0)
-        layer.mask_keys = [MaskKey(mask=m, **k) for k, m in zip(d["mask_keys"], masks)]
+        layer.mask_keys = [MaskKey(mask=masks.pop(0), **k) for k in d["mask_keys"]]
+        for name, td in d["tracks"].items():
+            track = layer.tracks[name]
+            if td.get("base"):
+                track.base = masks.pop(0)
+            for key, kd in zip(track.keys, td["keys"]):
+                if isinstance(key, PaintKey) and kd["base"]:
+                    key.base = masks.pop(0)
         layer.mask_loops = [Range(**r) for r in d["mask_loops"]]
         return layer
 
@@ -170,6 +227,10 @@ class Layer:
         made = Layer.from_dict(json.loads(json.dumps(self.to_dict())), self.masks())
         made.uid = uuid.uuid4().hex[:12]
         return made
+
+
+def _still(strokes, base):
+    return strokes if base is None else liquify.Still(strokes, base)
 
 
 APPLY_HOW = ["Change what it added", "Only inside its shape", "Everywhere except it"]
@@ -295,7 +356,11 @@ class Project:
 
     def save(self, path):
         folder = os.path.dirname(os.path.abspath(path))
-        data = {"format": formats.PROJECT, "app_version": VERSION,
+        # Only animated liquify needs the newer layout; without it older versions can open the file.
+        animated = any(isinstance(k, PaintKey) or track.base is not None
+                       for layer in self.layers for track in layer.tracks.values()
+                       for k in (track.keys or [None]))
+        data = {"format": formats.PROJECT if animated else 1, "app_version": VERSION,
                 "duration": self.duration, "fps": self.fps, "layers": []}
         fd, tmp = tempfile.mkstemp(dir=folder, suffix=".tmp")
         os.close(fd)
@@ -304,9 +369,11 @@ class Project:
                 data["timeline"] = self._timeline_dict(z, folder)
                 for i, layer in enumerate(self.layers):
                     d = layer.to_dict()
-                    d["files"] = [f"mask{i}_{n}.png" for n in range(len(layer.masks()))]
-                    for name, mask in zip(d["files"], layer.masks()):
-                        z.writestr(name, _png(mask))
+                    d["files"] = []
+                    for n, mask in enumerate(layer.masks()):
+                        image = mask.dtype == np.uint8
+                        d["files"].append(f"mask{i}_{n}.png" if image else f"liquify{i}_{n}.npy")
+                        z.writestr(d["files"][-1], _png(mask) if image else _npy(mask))
                     data["layers"].append(d)
                 z.writestr("project.json", json.dumps(data, indent=1))
             os.replace(tmp, path)          # a failed save never damages the old file
@@ -369,7 +436,8 @@ class Project:
                         clip["path"] = locate(clip["path"], "Media file")
             p.set_timeline(Timeline.from_dict(data["timeline"], images), transitions)
             for d in data["layers"]:
-                masks = [_fit(img(n, cv2.IMREAD_GRAYSCALE), p.source.size) for n in d["files"]]
+                masks = [np.load(io.BytesIO(z.read(n)), allow_pickle=False) if n.endswith(".npy")
+                         else _fit(img(n, cv2.IMREAD_GRAYSCALE), p.source.size) for n in d["files"]]
                 p.layers.append(Layer.from_dict(d, masks))
         return p
 
@@ -422,6 +490,12 @@ def _png(array):
     if not ok:
         raise IOError("Could not encode image")
     return buf.tobytes()
+
+
+def _npy(array):
+    out = io.BytesIO()
+    np.save(out, array, allow_pickle=False)
+    return out.getvalue()
 
 
 def stamp_stroke(stroke, p0, p1, radius, softness):

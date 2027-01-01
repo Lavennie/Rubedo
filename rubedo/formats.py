@@ -9,12 +9,14 @@ When a saved layout changes (a key renamed, moved or given another meaning):
 Only adding a key that has a sensible default needs none of this, as long as loading uses that default.
 The samples in tests/data/v1.0.0 check the promise; never regenerate them."""
 
-PROJECT = 1          # project.json inside a .rubedo file
+PROJECT = 2          # project.json inside a .rubedo file (2: keyframed liquify)
 SETTINGS = 1         # userdata/settings.json
 THEME = 1            # userdata/themes/*.json
 
 LATEST = {"project": PROJECT, "settings": SETTINGS, "theme": THEME}
-UPGRADES = {"project": {}, "settings": {}, "theme": {}}      # {kind: {from_number: function(data) -> data}}
+# {kind: {from_number: function(data) -> data}}
+UPGRADES = {"project": {1: lambda data: data},        # 2 only added things
+            "settings": {}, "theme": {}}
 
 
 def number(data):

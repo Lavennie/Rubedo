@@ -4,7 +4,7 @@ import json
 import cv2
 import numpy as np
 
-from . import analysis
+from . import analysis, liquify
 from . import gpu as gpus
 from . import shaders
 
@@ -84,59 +84,18 @@ def build_field(nodes, aspect, height=144):
     return out
 
 
-def warp_texture(gpu, strokes, size):
+def warp_texture(gpu, value, size):
+    """value: a list of strokes, or what a keyframed liquify is worth now (see liquify)."""
     aspect = size[0] / size[1]
-    key = ("warp", json.dumps(strokes), round(aspect, 3))
+    if isinstance(value, list):
+        value = liquify.Still(value, None)
+    token, held = value.token()
+    key = ("warp", token, round(aspect, 3))
     hit = gpu.uploads.get(key)
     if hit:
         gpu.uploads.move_to_end(key)
         return hit[1]
-    return gpu.upload(_warp_growing(strokes, aspect), key, keep=key)
-
-
-_last_warp = {}              # aspect -> (strokes, displacement): painting only adds strokes
-
-
-def _warp_growing(strokes, aspect):
-    before = _last_warp.get(round(aspect, 3))
-    if before and len(before[0]) <= len(strokes) and strokes[:len(before[0])] == before[0]:
-        disp = build_warp(strokes[len(before[0]):], aspect, base=before[1].copy())
-    else:
-        disp = build_warp(strokes, aspect)
-    _last_warp[round(aspect, 3)] = (list(strokes), disp)
-    return disp
-
-
-def build_warp(strokes, aspect, height=360, base=None):
-    """Liquify strokes as a displacement: the output at uv shows the input at uv + this."""
-    width = max(8, int(height * aspect))
-    disp = np.zeros((height, width, 4), np.float32) if base is None else base
-    for s in strokes:
-        r = max(s["r"], 0.005)
-        x0, x1 = max(0, int((s["x"] - r / aspect) * width)), min(width, int((s["x"] + r / aspect) * width) + 2)
-        y0, y1 = max(0, int((s["y"] - r) * height)), min(height, int((s["y"] + r) * height) + 2)
-        if x0 >= x1 or y0 >= y1:
-            continue
-        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-        px = ((xs + 0.5) / width - s["x"]) * aspect
-        py = (ys + 0.5) / height - s["y"]
-        w = np.clip(1 - (px * px + py * py) / (r * r), 0, 1) ** 2 * s.get("s", 1.0)
-        box = disp[y0:y1, x0:x1]
-        tool = s["tool"]
-        if tool == "push":
-            box[..., 0] -= s["dx"] * w
-            box[..., 1] -= s["dy"] * w
-        elif tool in ("twirl_left", "twirl_right"):
-            a = w * (1.2 if tool == "twirl_left" else -1.2) * 0.35
-            box[..., 0] += (np.cos(a) * px - np.sin(a) * py - px) / aspect
-            box[..., 1] += np.sin(a) * px + np.cos(a) * py - py
-        elif tool in ("bloat", "pinch"):
-            k = w * (-0.18 if tool == "bloat" else 0.18)
-            box[..., 0] += px * k / aspect
-            box[..., 1] += py * k
-        elif tool == "restore":
-            box[..., :2] *= 1 - np.clip(w * 0.8, 0, 1)[..., None]
-    return disp
+    return gpu.upload(value.field(aspect), key, keep=held)
 
 
 def together_uniforms(effect, members):

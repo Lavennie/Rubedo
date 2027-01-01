@@ -15,7 +15,7 @@ import math
 from PySide6.QtCore import Qt, QPointF, QRectF, QTimer, QObject
 from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
 
-from .. import themes
+from .. import themes, liquify
 
 GRAB = 10          # how close (pixels) counts as on a handle
 ARM = 56           # length of a direction arrow
@@ -349,7 +349,12 @@ class EffectHandles(QObject):
                   "dy": round(dy, 4), "r": self.warp_radius, "s": self.warp_strength}
         if self.warp_tool == "push" and not dx and not dy:
             return
-        self.put(spec["param"], [*self.nodes(spec), stroke])
+        doc = self.doc
+        for layer in doc.layers:
+            effect = doc.effects.get(layer.effect_id)
+            if effect and effect.id == doc.effect.id:
+                param = effect.param(spec["param"])
+                layer.add_stroke(param, stroke, doc.key_time(layer, param.id), doc.time, doc.tol, doc.aspect)
 
     def _brush(self, x, y):
         d = self._drag
@@ -473,6 +478,8 @@ class EffectHandles(QObject):
             if at is not None and is_hot and label:
                 self._text(p, at + QPointF(10, -10), label)
         painted = self.paint_spec()
+        if painted and painted[1]["type"] == "warp":
+            self._travel(p, painted[1]["param"])
         if painted and self._mouse is not None and (hot is None or self._drag):
             r = (self.node_radius if painted[1]["type"] == "field" else self.warp_radius) \
                 * self.canvas.target_rect().height()
@@ -483,6 +490,20 @@ class EffectHandles(QObject):
                     "Drag to liquify • Ctrl+wheel: brush size")
             self._text(p, QPointF(10, self.canvas.height() - 10), text)
         p.restore()
+
+    def _travel(self, p, pid):
+        """The way distorted areas travel between liquify keyframes."""
+        keys = self.doc.layer.track(self.doc.effect.param(pid)).keys
+        if len(keys) < 2 or self._drag:
+            return
+        for line in liquify.travel_lines(keys, self.doc.aspect):
+            points = [self.screen(x, y) for x, y in line]
+            for color, width, style in ((QColor(0, 0, 0, 160), 3, Qt.SolidLine),
+                                        (QColor(255, 255, 255), 1, Qt.DashLine)):
+                p.setPen(QPen(color, width, style))
+                p.drawPolyline(QPolygonF(points))
+            _dot(p, points[0], False, 3)
+            _dot(p, points[-1], False, 3)
 
     def _text(self, p, pos, text):
         box = QRectF(p.fontMetrics().boundingRect(text)).adjusted(-5, -3, 5, 3)

@@ -4,7 +4,7 @@
  "icon": "👆",
  "order": 26,
  "toolbar": true,
- "description": "Push, twirl, bloat and pinch the picture with a brush; keyframe the amount or let it loop.",
+ "description": "Push, twirl, bloat and pinch the picture with a brush; keyframe the strokes or the amount, or let it loop.",
  "params": [
   {
    "id": "amount",

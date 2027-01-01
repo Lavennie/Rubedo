@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QWidget, QMenu
 from .. import themes
 from ..curves import add_range, set_range, find_range
 from . import keyops
+from ..curves import PaintKey
 from .document import MASK
 
 RIGHT = 16
@@ -122,7 +123,7 @@ class TimeView(QWidget):
     def key_menu(self, pos):
         """Context menu for the selected keyframes."""
         menu = QMenu(self)
-        if any(pid != MASK for _, pid, _ in self.doc.keys):
+        if any(pid != MASK and not isinstance(k, PaintKey) for _, pid, k in self.doc.keys):
             for title, prefix in (("Both sides", "both"), ("Left side (incoming)", "left"),
                                   ("Right side (outgoing)", "right")):
                 self.add_menu_actions(menu.addMenu(title),
@@ -132,6 +133,12 @@ class TimeView(QWidget):
                 sub = menu.addMenu(f"Mask: {title.lower()}")
                 for value, name in choices:
                     sub.addAction(name, lambda a=attr, v=value: keyops.set_mask_option(self.doc, a, v))
+        painted = keyops.paint_keys(self.doc)
+        if painted:
+            for attr, title, choices in keyops.MASK_OPTIONS:
+                sub = menu.addMenu(f"Liquify: {title.lower()}")
+                for value, name in choices:
+                    sub.addAction(name, lambda a=attr, v=value: keyops.set_mask_option(self.doc, a, v, painted))
         menu.addSeparator()
         self.add_menu_actions(menu, ["delete"])
         menu.exec(pos)
@@ -228,7 +235,12 @@ class DopeSheet(TimeView):
     def rows(self):
         if not self.doc.effect:
             return []
-        return list(self.doc.fixed_rows) + [p.id for p in self.doc.common_params()]
+        params = sorted(self.doc.common_params(), key=lambda p: p.type != "warp")    # next to the mask
+        return list(self.doc.fixed_rows) + [p.id for p in params]
+
+    def painted_rows(self):
+        """Rows of painted properties: their keyframes hold strokes, not a number."""
+        return {p.id for p in self.doc.common_params() if p.painted}
 
     def on_change(self):
         self.setMinimumHeight(self.ruler + self.row_h * max(1, len(self.rows())) + 4)
@@ -339,7 +351,7 @@ class DopeSheet(TimeView):
                 color = themes.c("keyframe") if len(doc.selected) == 1 else layer_color(doc, layer)
                 if keyops.is_selected(doc, k):
                     color = themes.c("key_selected")
-                if pid == MASK and k.transition == "teleport":
+                if getattr(k, "transition", None) == "teleport":
                     half = 6 if k is self.hover else 4
                     p.setBrush(color)
                     p.setPen(QPen(themes.c("key_selected") if k is self.hover else QColor(0, 0, 0),
@@ -378,7 +390,7 @@ class DopeSheet(TimeView):
                 doc.clear_params()
             return
         if pos.x() < self.left - 6:     # property names
-            if rid not in (ACTIVE, MASK):
+            if rid not in (ACTIVE, MASK) and rid not in self.painted_rows():
                 doc.select_param(rid, shift, toggle)
             else:
                 doc.clear_params()
@@ -386,7 +398,7 @@ class DopeSheet(TimeView):
         item = self.key_near(pos)
         if item:
             keyops.click(doc, item, toggle or shift)
-            if rid != MASK and not toggle and not shift:
+            if rid != MASK and rid not in self.painted_rows() and not toggle and not shift:
                 doc.focus_param(rid)
             doc.set_time(item[2].t)
             if keyops.is_selected(doc, item[2]):
@@ -470,7 +482,7 @@ class DopeSheet(TimeView):
         if rid == ACTIVE:
             if not self.range_near(pos, rid)[0]:
                 self.add_ranges(rid, self.t_of(pos.x()))
-        elif rid != MASK:
+        elif rid != MASK and rid not in self.painted_rows():
             doc.focus_param(rid)
             t = self.t_of(pos.x())
             new = []

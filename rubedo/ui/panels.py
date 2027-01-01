@@ -206,25 +206,97 @@ class ParamRow:
         buttons.addWidget(self.remove_last)
         buttons.addWidget(self.clear)
         form.addRow(buttons)
+        self.combos = {}
+        if self.param.type == "warp":
+            self.animate_rows(form)
         grid.addWidget(QLabel(f"<b>{self.param.label}</b>"), row, 0, 1, 3)
         grid.addWidget(box, row + 1, 0, 1, 3)
 
+    def animate_rows(self, form):
+        """Keyframes for liquify, with the same choices as for the mask."""
+        add = QPushButton("Add liquify keyframe at playhead")
+        add.setToolTip("Once there is a keyframe, painting at another time adds the next one.")
+        add.clicked.connect(self.add_paint_key)
+        form.addRow(add)
+        self.animation = QLabel()
+        form.addRow(self.animation)
+        for attr, title, choices in keyops.MASK_OPTIONS:
+            combo = WheelCombo()
+            combo.setPlaceholderText("multiple values")
+            for value, name in choices:
+                combo.addItem(name, value)
+            combo.setToolTip("Applies to the selected liquify keyframes, or else to the one at or "
+                             "before the playhead. It describes the way to the next keyframe.")
+            combo.currentIndexChanged.connect(
+                lambda _, a=attr, c=combo: keyops.set_mask_option(self.doc, a, c.currentData(),
+                                                                  self.option_keys()))
+            self.combos[attr] = combo
+            form.addRow(title, combo)
+
+    def add_paint_key(self):
+        doc = self.doc
+        new = [(layer, param.id, layer.set_paint_key(param, doc.key_time(layer, param.id), doc.time,
+                                                     doc.tol, doc.aspect))
+               for layer, param in self.targets()]
+        if new:
+            doc.keys = new
+            doc.changed.emit()
+            doc.commit()
+
+    def option_keys(self):
+        chosen = [k for _, pid, k in self.doc.keys if pid == self.param.id]
+        if chosen:
+            return chosen
+        found = []
+        for layer, param in self.targets():
+            keys = layer.track(param).keys
+            t = self.doc.key_time(layer, param.id)
+            before = [k for k in keys if k.t <= t + self.doc.tol]
+            found += before[-1:] or keys[:1]
+        return found
+
     def trim(self, end):
+        """Removes the last stroke (end=-1) or all of them (end=0)."""
+        doc = self.doc
         for layer, param in self.targets():
             track = layer.track(param)
-            track.value = list(track.value[:end]) if end else []
-        self.doc.changed.emit()
-        self.doc.commit()
+            if not track.keys:
+                track.value = list(track.value[:end]) if end else []
+                if not end:
+                    track.base = None
+                continue
+            key = layer.set_paint_key(param, doc.key_time(layer, param.id), doc.time, doc.tol, doc.aspect)
+            key.v = list(key.v[:end]) if end else []
+            if not end:
+                key.base = None
+        doc.changed.emit()
+        doc.commit()
 
     def refresh_painted(self):
-        items = self.doc.layer.track(self.doc.effect.param(self.param.id)).value
+        track = self.doc.layer.track(self.doc.effect.param(self.param.id))
+        items, base = track.value, track.base
+        if track.keys:                  # the keyframe under the playhead, if there is one
+            key = track.key_at(self.doc.key_time(self.doc.layer, self.param.id), self.doc.tol)
+            items, base = (key.v, key.base) if key else ([], None)
+        if self.param.type == "warp":
+            self.animation.setText(f"Animated: {len(track.keys)} keyframe(s)" if track.keys else "Not animated")
+            targets = self.option_keys()
+            for attr, combo in self.combos.items():
+                combo.setEnabled(bool(targets))
+                if targets:
+                    found = {getattr(k, attr) for k in targets}
+                    with QSignalBlocker(combo):
+                        combo.setCurrentIndex(-1 if len(found) > 1 else combo.findData(found.pop()))
         if self.param.type == "field":
             self.info.setText(f"{len(items)} dot(s). Click or drag on the picture." if items
                               else "Nothing placed: applies everywhere. Click or drag on the picture.")
         else:
-            self.info.setText(f"{len(items)} brush stamp(s). Drag on the picture." if items
-                              else "Drag on the picture to liquify.")
-        self.clear.setEnabled(bool(items))
+            text = (f"{len(items)} brush stamp(s). Drag on the picture." if items
+                    else "Drag on the picture to liquify.")
+            if track.keys and not track.key_at(self.doc.key_time(self.doc.layer, self.param.id), self.doc.tol):
+                text = "Between keyframes: painting here adds one."
+            self.info.setText(text)
+        self.clear.setEnabled(bool(items) or base is not None or bool(track.keys))
         self.remove_last.setEnabled(bool(items))
         for widget, attr in self.tools:
             with QSignalBlocker(widget):
@@ -608,9 +680,16 @@ class PropertyPanel(QScrollArea):
             pairs = sorted(doc.pairs(), key=lambda c: (c[0] is not doc.layer, c[1].id != doc.param.id))
             return [l.track(p).loops for l, p in pairs]
 
-        for editor in (RangeEditor("Effect timing and loop", doc,
-                                   lambda: [l.ranges for l in primary_first()], False, True),
-                       RangeEditor("Loop for selected properties", doc, property_loops, True)):
+        editors = [RangeEditor("Effect timing and loop", doc,
+                               lambda: [l.ranges for l in primary_first()], False, True),
+                   RangeEditor("Loop for selected properties", doc, property_loops, True)]
+        warps = [p for p in doc.common_params() if p.type == "warp"]
+        if warps:
+            editors.append(RangeEditor(
+                "Loop for liquify animation", doc,
+                lambda: [l.track(p).loops for l, p in
+                         sorted(doc.pairs(warps), key=lambda c: c[0] is not doc.layer)], True))
+        for editor in editors:
             self.editors.append(editor)
             box.addWidget(editor)
 

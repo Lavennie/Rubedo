@@ -2,6 +2,7 @@
 import copy
 
 from . import keyops
+from ..curves import PaintKey
 from .document import MASK
 
 
@@ -96,6 +97,13 @@ def _paste_keys(window, items):
                     new.append((layer, MASK, made))
                 continue
             param = effect.param(pid) if effect else None
+            if isinstance(key, PaintKey):
+                if param and param.type == "warp" and doc is window.doc:
+                    made = layer.set_paint_key(param, t, t, doc.tol, doc.aspect)
+                    made.v, made.base = key.v, key.base
+                    made.transition, made.easing, made.path = key.transition, key.easing, key.path
+                    new.append((layer, pid, made))
+                continue
             if not param or param.painted:
                 continue
             made = layer.track(param).set_key(t, param.clamp(key.v), tol=doc.tol)

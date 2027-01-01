@@ -121,10 +121,12 @@ mirror line. Drag them; double-click resets one; Shift snaps angles. H hides the
 - **Fire, water, wind, fog, smoke and others** have an *energy field*: click or drag on the picture to
   say where they act (dragging also gives a direction). Drag a dot to move it, Shift+drag to aim it,
   wheel over it to size it, right-click to remove it. With nothing placed the effect is everywhere.
-- **Liquify:** drag on the picture (push, twirl, bloat, pinch, restore). Keyframe Amount or Strength, or
-  set Play to loop it.
+- **Liquify:** drag on the picture (push, twirl, bloat, pinch, restore). To animate what you painted,
+  press **Add liquify keyframe at playhead**, move the playhead and paint again. Like the mask, each
+  keyframe can shift or teleport, with its own speed and path. You can also keyframe Amount or Strength,
+  or set Play to loop it.
 
-Fields and brush strokes themselves do not take keyframes; everything else about those effects does.
+Energy fields do not take keyframes; everything else about those effects does.
 
 ### Mask
 Press B and paint. Right mouse erases, `[` `]` or Ctrl+wheel change the radius. To animate, press M,
@@ -146,3 +148,6 @@ speed and path (Mask panel or right-click).
 - If the app no longer starts, delete the `.venv` folder inside `Rubedo` and start again: it downloads its
   parts afresh. Your work is not in there.
 - To remove Rubedo, delete its folder. Copy `userdata` first if you want to keep your settings and themes.
+
+---
+Made by [Lavennie](https://lavennie.github.io/).

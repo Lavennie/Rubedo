@@ -80,7 +80,24 @@ class Key:
     right_slope: float = 0.0
 
 
+@dataclass(eq=False)
+class PaintKey:
+    """A keyframe of painted liquify: strokes, on top of a base field where one is needed."""
+    t: float
+    v: list                     # never edited in place
+    base: object = None         # float16 (h, w, 2), made when a key is added between two others
+    transition: str = "shift"   # how it gets to the next key: shift or teleport
+    easing: str = "flow"
+    path: str = "smooth"
+
+    def to_dict(self):          # the base is stored as a file, like a mask
+        return {"t": self.t, "v": self.v, "base": self.base is not None,
+                "transition": self.transition, "easing": self.easing, "path": self.path}
+
+
 def key_from_dict(d):
+    if "transition" in d:
+        return PaintKey(d["t"], d["v"], None, d["transition"], d["easing"], d["path"])
     if "mode" in d:   # projects saved by the first version
         return Key(d["t"], d["v"], d["mode"], d["mode"], d["slope"], d["slope"])
     return Key(**d)
@@ -91,6 +108,7 @@ class Track:
         self.value = value
         self.keys = sorted(keys or [], key=lambda k: k.t)
         self.loops = loops or []
+        self.base = None          # painted liquify only: the field under the strokes
 
     @property
     def animated(self):
@@ -119,6 +137,7 @@ class Track:
         self.keys = [k for k in self.keys if k is not key]
         if not self.keys:
             self.value = key.v  # keep what the user was seeing
+            self.base = getattr(key, "base", None)
 
     def slope(self, i, side):
         keys = self.keys
@@ -177,8 +196,12 @@ class Track:
                    for s in (16, 8, 0))
 
     def to_dict(self):
-        return {"value": self.value, "keys": [asdict(k) for k in self.keys],
-                "loops": [asdict(r) for r in self.loops]}
+        d = {"value": self.value,
+             "keys": [k.to_dict() if isinstance(k, PaintKey) else asdict(k) for k in self.keys],
+             "loops": [asdict(r) for r in self.loops]}
+        if self.base is not None:
+            d["base"] = True
+        return d
 
     @classmethod
     def from_dict(cls, d):
