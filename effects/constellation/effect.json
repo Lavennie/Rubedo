@@ -1,7 +1,7 @@
 {
  "name": "Constellation Map",
  "category": "Art Styles/Sci-Fi",
- "icon": "✴️",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "Stars joined by lines that follow the bright parts.",

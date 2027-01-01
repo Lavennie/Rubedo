@@ -1,7 +1,7 @@
 {
  "name": "Sepia",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🟤",
+ "icon": "icon.png",
  "order": 14,
  "toolbar": false,
  "params": [

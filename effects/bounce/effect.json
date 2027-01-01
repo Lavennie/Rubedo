@@ -1,7 +1,7 @@
 {
  "name": "Bounce",
  "category": "Motion & Film/Animation",
- "icon": "🏀",
+ "icon": "icon.png",
  "order": 65,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Sound Landscape",
  "category": "Sound Reactive/Visualizers",
- "icon": "🏔️",
+ "icon": "icon.png",
  "order": 4,
  "audio": true,
  "description": "The last two seconds of sound as mountain ridges, a neon terrain or a tunnel. Uses the sound of your project (a demo beat when there is none).",

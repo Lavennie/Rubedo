@@ -1,7 +1,7 @@
 {
  "name": "Spawn & Burst",
  "category": "Particles & Objects/Spawning from a Point",
- "icon": "🎇",
+ "icon": "icon.png",
  "order": 1,
  "description": "Hearts, coins, butterflies, skulls and more that pour out of a spot: burst, fountain, spiral, orbit.",
  "params": [

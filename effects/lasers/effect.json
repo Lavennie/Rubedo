@@ -1,7 +1,7 @@
 {
  "name": "Laser Beams",
  "category": "Light/Lasers & Neon",
- "icon": "🔺",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

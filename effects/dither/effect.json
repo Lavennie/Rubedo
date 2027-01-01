@@ -1,7 +1,7 @@
 {
  "name": "1-bit Dither",
  "category": "Art Styles/Retro & Screens",
- "icon": "▩",
+ "icon": "icon.png",
  "order": 76,
  "toolbar": false,
  "params": [

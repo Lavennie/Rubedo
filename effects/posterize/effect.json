@@ -1,7 +1,7 @@
 {
  "name": "Posterize",
  "category": "Art Styles/Comic & Graphic",
- "icon": "🟥",
+ "icon": "icon.png",
  "order": 31,
  "toolbar": true,
  "params": [

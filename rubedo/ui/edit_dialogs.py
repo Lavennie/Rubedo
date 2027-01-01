@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QVBoxLayout,
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QVBoxLayout, QDoubleSpinBox,
                                QListWidget, QPushButton, QLineEdit, QFileDialog, QLabel, QInputDialog,
                                QSpinBox, QProgressDialog, QApplication)
 
@@ -21,12 +21,15 @@ def describe(t):
 
 
 class ProjectDialog(QDialog):
-    """For a new project (pick a template) and for the settings of the current one."""
+    """For a new project (pick a template) and for the settings of the current one.
+    solid: a new video that starts as one flat color, so it also asks how long it is."""
 
-    def __init__(self, parent, settings, current=None):
+    def __init__(self, parent, settings, current=None, solid=False):
         super().__init__(parent)
         self.settings = settings
-        self.setWindowTitle("New project" if current is None else "Project settings")
+        self.solid = solid
+        self.setWindowTitle("New color video" if solid else
+                            "New project" if current is None else "Project settings")
         self.setMinimumWidth(420)
         outer = QVBoxLayout(self)
         outer.addWidget(QLabel("Templates"))
@@ -38,12 +41,18 @@ class ProjectDialog(QDialog):
         self.width.setRange(16, 7680)
         self.height.setRange(16, 7680)
         self.fps.setRange(1, 120)
-        self.background = "#000000"
+        self.background = "#20121a" if solid else "#000000"
         self.color = color_button(lambda: self.background, lambda v: setattr(self, "background", v))
         form.addRow("Width", self.width)
         form.addRow("Height", self.height)
         form.addRow("Frames per second", self.fps)
-        form.addRow("Background", self.color)
+        form.addRow("Color" if solid else "Background", self.color)
+        self.length = QDoubleSpinBox()
+        self.length.setRange(0.1, 3600)
+        self.length.setValue(10)
+        self.length.setSuffix(" s")
+        if solid:
+            form.addRow("Length", self.length)
         outer.addLayout(form)
         row = QHBoxLayout()
         save = QPushButton("Save as template…")
@@ -79,8 +88,9 @@ class ProjectDialog(QDialog):
         self.width.setValue(t["width"])
         self.height.setValue(t["height"])
         self.fps.setValue(t["fps"])
-        self.background = t.get("background", "#000000")
-        self.color.refresh()
+        if not self.solid:              # a size template must not take the chosen color away
+            self.background = t.get("background", "#000000")
+            self.color.refresh()
 
     def picked(self, row):
         if 0 <= row < len(self.templates):

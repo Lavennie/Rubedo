@@ -1,7 +1,7 @@
 {
  "name": "Water Flood",
  "category": "Elements/Water",
- "icon": "🌊",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": true,
  "description": "Fills the picture with water; or paint exactly where the water is.",

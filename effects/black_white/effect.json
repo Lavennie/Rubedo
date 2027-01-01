@@ -1,7 +1,7 @@
 {
  "name": "Black & White",
  "category": "Color & Tone/Looks & Grading",
- "icon": "⬛",
+ "icon": "icon.png",
  "order": 23,
  "toolbar": false,
  "params": [

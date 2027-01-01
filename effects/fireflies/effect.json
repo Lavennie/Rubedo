@@ -1,7 +1,7 @@
 {
  "name": "Fireflies",
  "category": "Particles & Objects/Floating",
- "icon": "🪲",
+ "icon": "icon.png",
  "order": 83,
  "toolbar": true,
  "params": [

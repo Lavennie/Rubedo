@@ -1,7 +1,7 @@
 {
  "name": "Change Season",
  "category": "Elements/Sky & Seasons",
- "icon": "🍂",
+ "icon": "icon.png",
  "order": 102,
  "toolbar": false,
  "description": "Turns green plants autumn, snowy, blooming, dry or alien.",

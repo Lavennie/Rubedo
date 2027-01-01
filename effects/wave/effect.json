@@ -1,7 +1,7 @@
 {
  "name": "Wave",
  "category": "Blur & Distort/Warp",
- "icon": "〰",
+ "icon": "icon.png",
  "order": 27,
  "toolbar": false,
  "params": [

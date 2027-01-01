@@ -1,7 +1,7 @@
 {
  "name": "Oil Paint",
  "category": "Art Styles/Painting",
- "icon": "🖼",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

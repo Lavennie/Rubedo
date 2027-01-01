@@ -1,7 +1,7 @@
 {
  "name": "Ring of Fire",
  "category": "Elements/Fire",
- "icon": "⭕",
+ "icon": "icon.png",
  "order": 108,
  "toolbar": false,
  "description": "A burning ring, upright or lying on the ground.",

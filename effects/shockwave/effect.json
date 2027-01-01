@@ -1,7 +1,7 @@
 {
  "name": "Shockwave",
  "category": "Explosions & Breaking/Explosions",
- "icon": "💥",
+ "icon": "icon.png",
  "order": 32,
  "toolbar": false,
  "description": "A ring that pushes the picture: air blast, energy, EMP, water or ground slam.",

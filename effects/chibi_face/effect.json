@@ -1,7 +1,7 @@
 {
  "name": "Chibi Face",
  "category": "Characters/Faces & People",
- "icon": "😊",
+ "icon": "icon.png",
  "order": 1,
  "description": "A cute face with twenty emotions: a whole head, or just the features to put on anything.",
  "params": [

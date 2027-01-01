@@ -1,7 +1,7 @@
 {
  "name": "CD / DVD",
  "category": "Reflections/Round Things",
- "icon": "💿",
+ "icon": "icon.png",
  "order": 17,
  "toolbar": false,
  "params": [

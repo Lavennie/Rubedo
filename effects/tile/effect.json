@@ -1,7 +1,7 @@
 {
  "name": "Tiles",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "▦",
+ "icon": "icon.png",
  "order": 34,
  "toolbar": false,
  "params": [
@@ -39,6 +39,7 @@
   },
   {
    "id": "color",
+   "needs": {"gap": {"instead_of": 0, "set": 0.04}},
    "label": "Gap color",
    "type": "color",
    "default": "#000000"

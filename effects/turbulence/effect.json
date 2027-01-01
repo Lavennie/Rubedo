@@ -1,7 +1,7 @@
 {
  "name": "Turbulence",
  "category": "Blur & Distort/Warp",
- "icon": "🌊",
+ "icon": "icon.png",
  "order": 29,
  "toolbar": false,
  "params": [

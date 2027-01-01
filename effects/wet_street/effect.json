@@ -1,7 +1,7 @@
 {
  "name": "Wet Street",
  "category": "Reflections/Water & Floors",
- "icon": "🌃",
+ "icon": "icon.png",
  "order": 21,
  "toolbar": false,
  "params": [

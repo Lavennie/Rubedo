@@ -1,7 +1,7 @@
 {
  "name": "Sound Border",
  "category": "Sound Reactive/Picture & Lights",
- "icon": "🖼️",
+ "icon": "icon.png",
  "order": 5,
  "audio": true,
  "description": "A frame around the picture that reacts to the music. Uses the sound of your project (a demo beat when there is none).",

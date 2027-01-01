@@ -1,7 +1,7 @@
 {
  "name": "Soft Pastel",
  "category": "Art Styles/Painting",
- "icon": "🖍",
+ "icon": "icon.png",
  "order": 22,
  "toolbar": false,
  "params": [

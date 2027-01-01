@@ -1,7 +1,7 @@
 {
  "name": "Crosshatch",
  "category": "Art Styles/Drawing",
- "icon": "#️⃣",
+ "icon": "icon.png",
  "order": 40,
  "toolbar": false,
  "params": [

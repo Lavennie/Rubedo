@@ -1,7 +1,7 @@
 {
  "name": "Splash Burst",
  "category": "Elements/Water",
- "icon": "💦",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "A burst of water, paint, mud, milk, slime or lava.",

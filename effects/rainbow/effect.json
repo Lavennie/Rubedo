@@ -1,7 +1,7 @@
 {
  "name": "Rainbow",
  "category": "Elements/Sky & Seasons",
- "icon": "🌈",
+ "icon": "icon.png",
  "order": 89,
  "toolbar": false,
  "params": [

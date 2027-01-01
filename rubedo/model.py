@@ -101,14 +101,15 @@ class Layer:
         track.keys = sorted(track.keys + [key], key=lambda k: k.t)
         return key
 
-    def add_stroke(self, param, stroke, key_time, now, tol, aspect):
-        """Paints: on the fixed strokes, or (animated) on the keyframe at the playhead."""
+    def add_stroke(self, param, stroke, key_time, now, tol, aspect, replace=0):
+        """Paints: on the fixed strokes, or (animated) on the keyframe at the playhead.
+        replace: how many of the last strokes this one takes the place of."""
         track = self.track(param)
         if track.keys:
             key = self.set_paint_key(param, key_time, now, tol, aspect)
-            key.v = [*key.v, stroke]
+            key.v = [*key.v[:len(key.v) - replace], stroke]
         else:
-            track.value = [*track.value, stroke]
+            track.value = [*track.value[:len(track.value) - replace], stroke]
 
     def mask_time(self, t):
         t = self.local_time(t)

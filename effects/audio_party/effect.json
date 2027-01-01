@@ -1,7 +1,7 @@
 {
  "name": "Music Party",
  "category": "Sound Reactive/Picture & Lights",
- "icon": "🎉",
+ "icon": "icon.png",
  "order": 7,
  "audio": true,
  "description": "Things that appear with the music: fireworks on beats, dancing spotlights, floating notes. Uses the sound of your project (a demo beat when there is none).",

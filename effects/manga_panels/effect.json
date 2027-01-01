@@ -1,7 +1,7 @@
 {
  "name": "Manga Panels",
  "category": "Manga & Horror/Frames & Decoration",
- "icon": "🗯️",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "Cuts the picture into comic panels.",

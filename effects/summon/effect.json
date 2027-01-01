@@ -1,7 +1,7 @@
 {
  "name": "Summoning Entrance",
  "category": "Magic & Fantasy/Circles & Portals",
- "icon": "✨",
+ "icon": "icon.png",
  "order": 4,
  "description": "Something appears at a spot: beam of light, smoke poof, lightning, a rift, a teleport. Put a character on top.",
  "params": [

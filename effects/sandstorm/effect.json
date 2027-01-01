@@ -1,7 +1,7 @@
 {
  "name": "Dust Storm",
  "category": "Elements/Weather",
- "icon": "🏜",
+ "icon": "icon.png",
  "order": 86,
  "toolbar": false,
  "params": [

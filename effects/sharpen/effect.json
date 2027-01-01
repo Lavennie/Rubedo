@@ -1,7 +1,7 @@
 {
  "name": "Sharpen",
  "category": "Blur & Distort/Sharpen",
- "icon": "🔪",
+ "icon": "icon.png",
  "order": 41,
  "toolbar": true,
  "passes": 3,

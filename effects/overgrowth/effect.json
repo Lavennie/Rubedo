@@ -1,7 +1,7 @@
 {
  "name": "Overgrowth & Decay",
  "category": "Backgrounds & Generators/Ground & Surfaces",
- "icon": "🍄",
+ "icon": "icon.png",
  "order": 111,
  "toolbar": false,
  "description": "Moss, rust, mold, gold, lichen or burnt char creeping over things.",

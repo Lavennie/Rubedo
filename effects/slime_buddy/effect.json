@@ -1,7 +1,7 @@
 {
  "name": "Slime Buddies",
  "category": "Characters/Animals & Monsters",
- "icon": "🟢",
+ "icon": "icon.png",
  "order": 3,
  "description": "Jelly slimes with faces: bouncing, stacked, crowned, melting or cube shaped.",
  "params": [

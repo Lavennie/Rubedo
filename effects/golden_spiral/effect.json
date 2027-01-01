@@ -1,7 +1,7 @@
 {
  "name": "Golden Seeds",
  "category": "Backgrounds & Generators/Math",
- "icon": "🌻",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "A sunflower-like spiral of pieces that grows outward.",

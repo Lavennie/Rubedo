@@ -21,6 +21,8 @@ class Param:
     integrate: bool = False  # shaders also get the running total (for speeds)
     sets: list = field(default_factory=list)   # choice: per option, other properties to set with it
     sorted: bool = False     # choice: listed by name (the stored number stays the position in options)
+    needs: dict = field(default_factory=dict)  # color: what to set so that a picked color shows:
+                             # {choice id: [options it shows with]} or {id: {"instead_of": x, "set": y}}
 
     @property
     def painted(self):
@@ -155,6 +157,9 @@ def load_effect(folder: Path):
     if len(by_id) != len(params):
         raise ValueError("two parameters share the same id")
     for p in params:
+        for pid, rule in p.needs.items():
+            if pid not in by_id or not (isinstance(rule, list) or set(rule) == {"instead_of", "set"}):
+                raise ValueError(f"'{p.id}' needs something that does not exist: '{pid}'")
         for values in p.sets:
             for pid, value in values.items():
                 target = by_id.get(pid)

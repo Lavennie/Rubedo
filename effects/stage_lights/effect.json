@@ -1,7 +1,7 @@
 {
  "name": "Stage Lights",
  "category": "Light/Stage & Alarms",
- "icon": "🎤",
+ "icon": "icon.png",
  "order": 102,
  "toolbar": false,
  "description": "Sweeping spotlights with smoke, optionally flashing to the beat.",
@@ -88,12 +88,14 @@
   },
   {
    "id": "color",
+   "needs": {"colors": [1, 2]},
    "label": "Color 1",
    "type": "color",
    "default": "#ff2aa8"
   },
   {
    "id": "color2",
+   "needs": {"colors": [1]},
    "label": "Color 2",
    "type": "color",
    "default": "#2ad8ff"

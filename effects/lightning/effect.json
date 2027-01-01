@@ -1,7 +1,7 @@
 {
  "name": "Lightning Bolt",
  "category": "Elements/Weather",
- "icon": "⚡",
+ "icon": "icon.png",
  "order": 83,
  "toolbar": false,
  "params": [

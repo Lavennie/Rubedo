@@ -1,7 +1,7 @@
 {
  "name": "Energy Blade",
  "category": "Light/Lasers & Neon",
- "icon": "⚔️",
+ "icon": "icon.png",
  "order": 101,
  "toolbar": false,
  "description": "A glowing sword between two points.",

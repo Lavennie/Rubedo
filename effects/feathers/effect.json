@@ -1,7 +1,7 @@
 {
  "name": "Feathers",
  "category": "Particles & Objects/Falling",
- "icon": "🪶",
+ "icon": "icon.png",
  "order": 91,
  "toolbar": false,
  "params": [

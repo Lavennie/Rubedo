@@ -1,7 +1,7 @@
 {
  "name": "Teal & Orange",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🍊",
+ "icon": "icon.png",
  "order": 28,
  "toolbar": false,
  "params": [

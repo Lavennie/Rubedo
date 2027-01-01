@@ -1,7 +1,7 @@
 {
  "name": "Shine Glint",
  "category": "Light/Glows & Rays",
- "icon": "✨",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "An anime-style shine on a sword, tooth, ring or eye.",

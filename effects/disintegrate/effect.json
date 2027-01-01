@@ -1,7 +1,7 @@
 {
  "name": "Disintegrate",
  "category": "Magic & Fantasy/Transformations",
- "icon": "🌫️",
+ "icon": "icon.png",
  "order": 113,
  "toolbar": false,
  "description": "The picture blows away as ash, pixels, light or petals.",

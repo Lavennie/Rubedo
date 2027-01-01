@@ -1,7 +1,7 @@
 {
  "name": "Funny Accessories",
  "category": "Characters/Faces & People",
- "icon": "🕶",
+ "icon": "icon.png",
  "order": 30,
  "toolbar": true,
  "description": "Put glasses, hats, ears, a mustache and more on anyone. Drag the point; it can drop in from above.",

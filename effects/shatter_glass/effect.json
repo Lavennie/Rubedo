@@ -1,7 +1,7 @@
 {
  "name": "Broken Glass",
  "category": "Explosions & Breaking/Breaking & Cracks",
- "icon": "🪟",
+ "icon": "icon.png",
  "order": 14,
  "toolbar": false,
  "params": [

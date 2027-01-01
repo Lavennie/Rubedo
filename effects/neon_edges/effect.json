@@ -1,7 +1,7 @@
 {
  "name": "Neon Edges",
  "category": "Art Styles/Comic & Graphic",
- "icon": "🟪",
+ "icon": "icon.png",
  "order": 32,
  "toolbar": true,
  "params": [
@@ -31,6 +31,7 @@
   },
   {
    "id": "color",
+   "needs": {"mode": [1]},
    "label": "Color",
    "type": "color",
    "default": "#ff2ee6"

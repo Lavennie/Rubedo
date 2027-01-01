@@ -1,7 +1,7 @@
 {
  "name": "Falling Petals",
  "category": "Particles & Objects/Falling",
- "icon": "🌺",
+ "icon": "icon.png",
  "order": 86,
  "toolbar": false,
  "params": [

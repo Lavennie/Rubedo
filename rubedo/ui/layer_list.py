@@ -36,6 +36,12 @@ class NestDelegate(QStyledItemDelegate):
                                  metrics.elidedText(on, Qt.ElideRight, room))
         painter.restore()
 
+    def editorEvent(self, event, model, option, index):
+        # the checkbox is drawn further right on a nested effect, so that is where it can be clicked
+        opt = QStyleOptionViewItem(option)
+        opt.rect = option.rect.adjusted((index.data(DEPTH_ROLE) or 0) * INDENT, 0, 0, 0)
+        return super().editorEvent(event, model, opt, index)
+
     def updateEditorGeometry(self, editor, option, index):
         depth = index.data(DEPTH_ROLE) or 0
         super().updateEditorGeometry(editor, option, index)

@@ -1,7 +1,7 @@
 {
  "name": "Beat Picture Effects",
  "category": "Sound Reactive/Picture & Lights",
- "icon": "💥",
+ "icon": "icon.png",
  "order": 6,
  "audio": true,
  "description": "Makes the picture itself move with the music: zoom, shake, color split, glitch. Uses the sound of your project (a demo beat when there is none).",

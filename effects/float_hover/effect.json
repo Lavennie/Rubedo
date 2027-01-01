@@ -1,7 +1,7 @@
 {
  "name": "Float & Hover",
  "category": "Motion & Film/Animation",
- "icon": "🎈",
+ "icon": "icon.png",
  "order": 66,
  "toolbar": false,
  "params": [

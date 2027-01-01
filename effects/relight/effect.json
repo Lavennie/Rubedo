@@ -1,7 +1,7 @@
 {
  "name": "Move a Lamp",
  "category": "Light/Lamps & Shadows",
- "icon": "💡",
+ "icon": "icon.png",
  "order": 113,
  "toolbar": false,
  "description": "Drag a lamp around: the picture is lit from there, as if it had depth.",

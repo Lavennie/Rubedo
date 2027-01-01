@@ -1,7 +1,7 @@
 {
  "name": "Tilt Shift",
  "category": "Blur & Distort/Blur",
- "icon": "🏙",
+ "icon": "icon.png",
  "order": 47,
  "toolbar": false,
  "params": [

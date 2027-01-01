@@ -1,7 +1,7 @@
 {
  "name": "Frosted Glass",
  "category": "Blur & Distort/Blur",
- "icon": "🧊",
+ "icon": "icon.png",
  "order": 50,
  "toolbar": false,
  "params": [

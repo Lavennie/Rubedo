@@ -1,7 +1,7 @@
 {
  "name": "Spirit Wisps",
  "category": "Magic & Fantasy/Creatures & Dust",
- "icon": "👻",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "Little spirit lights circling a spot with trailing tails.",

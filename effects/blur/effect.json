@@ -1,7 +1,7 @@
 {
  "name": "Gaussian Blur",
  "category": "Blur & Distort/Blur",
- "icon": "💧",
+ "icon": "icon.png",
  "order": 40,
  "toolbar": true,
  "passes": 2,

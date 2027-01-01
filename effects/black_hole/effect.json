@@ -1,7 +1,7 @@
 {
  "name": "Black & White Hole",
  "category": "Backgrounds & Generators/Space",
- "icon": "🕳",
+ "icon": "icon.png",
  "order": 15,
  "toolbar": false,
  "params": [

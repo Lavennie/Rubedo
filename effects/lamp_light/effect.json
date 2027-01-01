@@ -1,7 +1,7 @@
 {
  "name": "Lamp & Candle Light",
  "category": "Light/Lamps & Shadows",
- "icon": "🕯️",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "A candle, fireplace, lantern or flashlight in the dark.",

@@ -1,7 +1,7 @@
 {
  "name": "Spinning Circles",
  "category": "Backgrounds & Generators/Math",
- "icon": "⭕",
+ "icon": "icon.png",
  "order": 104,
  "toolbar": false,
  "description": "Circles turning on circles draw a shape.",

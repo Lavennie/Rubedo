@@ -3,7 +3,8 @@ from PySide6.QtGui import QKeySequence
 
 DEFAULTS = {
     "new": "Ctrl+N", "open": "Ctrl+O", "save": "Ctrl+S", "save_as": "Ctrl+Shift+S", "export": "Ctrl+E",
-    "quit": "Ctrl+Q",
+    "quit": "Ctrl+Q", "new_color": "",
+    "export_sequence": "", "export_image": "",
     "undo": "Ctrl+Z", "redo": ["Ctrl+Y", "Ctrl+Shift+Z"],
     "delete": "Delete", "cut": "Ctrl+X", "copy": "Ctrl+C", "paste": "Ctrl+V",
     "trim_start": "Q", "trim_end": "W", "ripple_delete": "Shift+Delete",

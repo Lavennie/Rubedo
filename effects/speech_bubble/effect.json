@@ -1,7 +1,7 @@
 {
  "name": "Speech Bubble",
  "category": "Manga & Horror/Characters",
- "icon": "💬",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "A talking, shouting, thinking or whispering bubble with a tail you aim.",

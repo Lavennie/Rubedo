@@ -1,7 +1,7 @@
 {
  "name": "Water Mirror",
  "category": "Reflections/Water & Floors",
- "icon": "🌊",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

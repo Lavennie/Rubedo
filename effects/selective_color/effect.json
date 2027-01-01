@@ -1,7 +1,7 @@
 {
  "name": "Keep One Color",
  "category": "Color & Tone/Pick & Replace",
- "icon": "🎯",
+ "icon": "icon.png",
  "order": 21,
  "toolbar": false,
  "params": [

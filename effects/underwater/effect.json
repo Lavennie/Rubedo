@@ -1,7 +1,7 @@
 {
  "name": "Underwater",
  "category": "Elements/Water",
- "icon": "🐠",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "Puts the scene under water with light patterns, rays and bubbles.",

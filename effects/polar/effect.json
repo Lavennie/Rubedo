@@ -1,7 +1,7 @@
 {
  "name": "Tiny Planet",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "🪐",
+ "icon": "icon.png",
  "order": 33,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Focus Spot",
  "category": "Blur & Distort/Blur",
- "icon": "🔍",
+ "icon": "icon.png",
  "order": 48,
  "toolbar": false,
  "params": [

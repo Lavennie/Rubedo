@@ -1,7 +1,7 @@
 {
  "name": "Perspective Grid",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🌐",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": false,
  "params": [

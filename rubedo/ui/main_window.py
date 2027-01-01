@@ -8,17 +8,18 @@ from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEv
 from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter,
                            QPixmap, QFont)
 from PySide6.QtWidgets import (QLabel, QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
-                               QScrollArea, QDialog, QDialogButtonBox, QFormLayout, QProgressDialog,
-                               QCheckBox, QWidget, QMenu, QToolButton, QScrollBar, QVBoxLayout,
+                               QScrollArea, QDialog, QProgressDialog,
+                               QWidget, QMenu, QToolButton, QScrollBar, QVBoxLayout,
                                QHBoxLayout, QStackedWidget, QButtonGroup)
 
+from .. import association
 from .. import export as exporter
 from .. import gpu as gpus
 from .. import hotkeys, themes
 from .. import analysis
 from ..audio import AudioPlayer
 from ..edit import sound, transitions as transition_plugins
-from ..edit.model import AUDIO_EXT
+from ..edit.model import AUDIO_EXT, solid_clip
 from ..store import Settings
 from ..media import IMAGE_EXT, VIDEO_EXT
 from ..model import Project, Layer
@@ -31,6 +32,7 @@ from .canvas import Canvas
 from .curve_editor import CurveEditor
 from .document import Document
 from .edit_dialogs import ProjectDialog, run_busy
+from .export_dialog import ExportDialog
 from .effect_search import EffectSearch
 from .handles import EffectHandles
 from .editor_page import EditorPage
@@ -40,7 +42,6 @@ from .settings_dialog import SettingsDialog, CurveDialog
 from .timeline import DopeSheet
 from .updating import Updating
 from .about import AboutDialog
-from .widgets import Combo
 
 ROOT = Path(__file__).resolve().parents[2]
 EFFECTS_DIR = ROOT / "effects"
@@ -83,18 +84,24 @@ class ExportThread(QThread):
     done = Signal(str)
     failed = Signal(str)
 
-    def __init__(self, project, effects, args, audio=True):
+    def __init__(self, project, effects, args, audio=True, span=None, at=None):
         super().__init__()
         # a private copy, so editing can never change a running export
         self.project = project.clone()
         self.renderer, self.args, self.audio = Renderer(effects), args, audio
+        self.span, self.at = span, at          # at: export only the picture at this time
         self.stop = False
 
     def run(self):
         try:
-            out = exporter.export(self.project, self.renderer, *self.args,
-                                  progress=self.progress.emit, cancelled=lambda: self.stop,
-                                  audio=self.audio)
+            if self.at is not None:
+                path, fmt, quality, percent = self.args
+                out = exporter.export_image(self.project, self.renderer, path, fmt, self.at, quality, percent)
+                self.progress.emit(1, 1)
+            else:
+                out = exporter.export(self.project, self.renderer, *self.args,
+                                      progress=self.progress.emit, cancelled=lambda: self.stop,
+                                      audio=self.audio, span=self.span)
             self.done.emit(str(out))
         except exporter.Cancelled:
             self.done.emit("")
@@ -286,6 +293,21 @@ class MainWindow(QMainWindow):
             self.set_project(Project.new(v["width"], v["height"], v["fps"], v["background"],
                                          self.transitions))
             self.set_mode("edit")
+
+    def new_color_video(self):
+        """A video of one flat color, opened in post processing, ready for effects."""
+        if not self.confirm_discard():
+            return
+        dialog = ProjectDialog(self, self.settings, solid=True)
+        if dialog.exec():
+            sound.forget()
+            analysis.forget()
+            v = dialog.values()
+            project = Project.new(v["width"], v["height"], v["fps"], v["background"], self.transitions)
+            project.timeline.place(solid_clip(v["background"], dialog.length.value()))
+            project.sync_duration()
+            self.set_project(project)
+            self.set_mode("effects")
 
     def set_project(self, project, path=None):
         self.stop()
@@ -499,13 +521,20 @@ class MainWindow(QMainWindow):
         bar = self.menuBar()
         f = bar.addMenu("&File")
         act(f, "new", "New project…", self.new_project, True)
-        act(f, "open", "Open image / video / project…", self.open_dialog, True)
+        act(f, "new_color", "New color video…", self.new_color_video)
+        act(f, "open", "Open…", self.open_dialog, True)
         self.recent_menu = f.addMenu("Open recent")
         self.recent_menu.setToolTipsVisible(True)
         self.recent_menu.aboutToShow.connect(self.fill_recent)
         act(f, "save", "Save project", self.save, True)
         act(f, "save_as", "Save project as…", lambda: self.save(True))
+        self.toolbar.addSeparator()                 # the export group
+        f.addSeparator()
         act(f, "export", "Export video…", self.export_dialog, True)
+        act(f, "export_sequence", "Export image sequence…", lambda: self.export_dialog("sequence"), True)
+        act(f, "export_image", "Export image…", lambda: self.export_dialog("image"), True)
+        f.addSeparator()
+        self.toolbar.addSeparator()
         act(f, "settings", "Settings…", self.open_settings, True)
         f.addSeparator()
         act(f, "quit", "Quit", self.close)
@@ -927,60 +956,41 @@ class MainWindow(QMainWindow):
         self.settings.add_recent(path)
         return True
 
-    def export_dialog(self):
+    def export_dialog(self, kind="video"):
         if self.doc.project.source is None:
             return
         self.stop()
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Export video")
-        form = QFormLayout(dialog)
-        fmt, quality, size = Combo(), Combo(), Combo()
-        fmt.addItems(list(exporter.FORMATS))
-        quality.addItems(list(exporter.QUALITY))
-        for percent in (100, 75, 50, 25):
-            w, h = exporter.output_size(self.doc.project, percent)
-            size.addItem(f"{percent}%  ({w} x {h})", percent)
-        fmt.currentTextChanged.connect(
-            lambda t: quality.setEnabled(t.startswith(("MP4", "WebM"))))
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(dialog.accept)
-        buttons.rejected.connect(dialog.reject)
-        form.addRow("Format", fmt)
-        form.addRow("Quality", quality)
-        form.addRow("Size", size)
-        with_sound = QCheckBox("Include sound")
-        with_sound.setChecked(True)
         timeline = self.doc.project.timeline
-        if timeline and sound.audible(timeline):
-            fmt.currentTextChanged.connect(
-                lambda t: with_sound.setEnabled(exporter.FORMATS[t][0] in exporter.AUDIO))
-            form.addRow(with_sound)
-        form.addRow(buttons)
+        dialog = ExportDialog(self, self.doc.project, self.canvas.renderer, kind, self.doc.mark,
+                              self.doc.time, bool(timeline and sound.audible(timeline)))
         if dialog.exec() != QDialog.Accepted:
             return
-        ext = exporter.FORMATS[fmt.currentText()][0]
+        kind, fmt, ext = dialog.kind.currentData(), dialog.format.currentData(), dialog.extension()
+        name = {"video": "animation", "sequence": "frames", "image": "picture"}[kind]
         path, _ = QFileDialog.getSaveFileName(
-            self, "Export to", self.settings.folder_for("export", "animation" + ext), f"*{ext}")
+            self, "Export to", self.settings.folder_for("export", name + ext), f"*{ext}")
         if not path:
             return
         if not path.lower().endswith(ext):
             path += ext
         folder = Path(path).with_suffix("")
-        if ext == ".png" and folder.is_dir() and any(folder.iterdir()):
+        if kind == "sequence" and folder.is_dir() and any(folder.iterdir()):
             QMessageBox.warning(self, "Folder not empty", f"Choose another name:\n{folder}")
             return
         self.settings.used("export", path)
-        self.start_export(path, fmt.currentText(), quality.currentText(), size.currentData(),
-                          with_sound.isChecked())
+        self.start_export(path, fmt, dialog.quality.currentText(), dialog.size.currentData(),
+                          dialog.sound.isChecked(), dialog.span() if kind != "image" else None,
+                          dialog.at() if kind == "image" else None)
 
-    def start_export(self, path, fmt, quality, percent, audio=True):
+    def start_export(self, path, fmt, quality, percent, audio=True, span=None, at=None):
         try:
             thread = ExportThread(self.doc.project, self.doc.effects,
-                                  (path, fmt, quality, percent), audio)
+                                  (path, fmt, quality, percent), audio, span, at)
         except Exception as e:
             QMessageBox.critical(self, "Export failed", str(e))
             return
-        bar = QProgressDialog("Rendering…", "Cancel", 0, exporter.frame_count(self.doc.project), self)
+        count = 1 if at is not None else len(exporter.frame_range(self.doc.project, span))
+        bar = QProgressDialog("Rendering…", "Cancel", 0, count, self)
         bar.setWindowModality(Qt.ApplicationModal)
         bar.setMinimumDuration(0)
         bar.setAutoClose(False)
@@ -1036,6 +1046,7 @@ def run(argv):
     splash.report(0.2, "Loading effects")
     running = updates.mark_running(DATA_DIR)     # the updater waits while this is held
     window = MainWindow()
+    association.first_start(window.settings)
     splash.report(0.95, "Opening")
     window.show()
     window.updating.start()

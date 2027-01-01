@@ -1,7 +1,7 @@
 {
  "name": "Silly Happenings",
  "category": "Characters/Faces & People",
- "icon": "🛸",
+ "icon": "icon.png",
  "order": 31,
  "description": "A UFO, balloons, laser eyes, anime tears, a rain cloud, a bite out of the picture and more. Drag the point.",
  "params": [

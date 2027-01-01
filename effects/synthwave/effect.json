@@ -1,7 +1,7 @@
 {
  "name": "Synthwave",
  "category": "Art Styles/Retro & Screens",
- "icon": "🌆",
+ "icon": "icon.png",
  "order": 79,
  "toolbar": false,
  "params": [

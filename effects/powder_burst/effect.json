@@ -1,7 +1,7 @@
 {
  "name": "Color Powder Burst",
  "category": "Explosions & Breaking/Explosions",
- "icon": "🎨",
+ "icon": "icon.png",
  "order": 104,
  "toolbar": false,
  "description": "Clouds of colored powder bursting from a spot.",
@@ -93,12 +93,14 @@
   },
   {
    "id": "color",
+   "needs": {"palette": [2]},
    "label": "Color 1",
    "type": "color",
    "default": "#ff2e88"
   },
   {
    "id": "color2",
+   "needs": {"palette": [2]},
    "label": "Color 2",
    "type": "color",
    "default": "#22c8ff"

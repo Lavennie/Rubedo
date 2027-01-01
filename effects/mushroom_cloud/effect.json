@@ -1,7 +1,7 @@
 {
  "name": "Mushroom Cloud",
  "category": "Explosions & Breaking/Explosions",
- "icon": "☢️",
+ "icon": "icon.png",
  "order": 101,
  "toolbar": false,
  "description": "A huge explosion with a flash, shockwave and rising cloud.",

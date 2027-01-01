@@ -1,7 +1,7 @@
 {
  "name": "Living Cells",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🦠",
+ "icon": "icon.png",
  "order": 17,
  "toolbar": false,
  "params": [

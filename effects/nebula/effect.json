@@ -1,7 +1,7 @@
 {
  "name": "Nebula",
  "category": "Backgrounds & Generators/Space",
- "icon": "☁",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": false,
  "params": [

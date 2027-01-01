@@ -1,7 +1,7 @@
 {
  "name": "Cross Stitch",
  "category": "Art Styles/Crafts & Materials",
- "icon": "🧶",
+ "icon": "icon.png",
  "order": 43,
  "toolbar": false,
  "params": [

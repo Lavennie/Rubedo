@@ -1,7 +1,7 @@
 {
  "name": "Dot Wave",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "⠿",
+ "icon": "icon.png",
  "order": 21,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Explosion",
  "category": "Explosions & Breaking/Explosions",
- "icon": "💥",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Interlace & Blocks",
  "category": "Art Styles/Retro & Screens",
- "icon": "🧩",
+ "icon": "icon.png",
  "order": 83,
  "toolbar": false,
  "params": [

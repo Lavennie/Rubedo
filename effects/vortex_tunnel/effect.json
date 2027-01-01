@@ -1,7 +1,7 @@
 {
  "name": "Vortex Tunnel",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "🕳",
+ "icon": "icon.png",
  "order": 39,
  "toolbar": false,
  "params": [

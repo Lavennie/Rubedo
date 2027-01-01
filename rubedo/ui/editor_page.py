@@ -6,9 +6,9 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QSplitter, QScrollArea, QMe
                                QMessageBox, QFileDialog, QCheckBox)
 
 from .. import PROJECT_EXTS
-from ..curves import MIN_LEN
+from ..curves import MIN_LEN, Track
 from ..edit import lyrics, sound
-from ..edit.model import Clip, AUDIO_EXT
+from ..edit.model import Clip, AUDIO_EXT, KIND_PROPS, PROPS
 from ..media import IMAGE_EXT, VIDEO_EXT
 from ..model import Project, make_clip, clip_fps
 from .canvas import Canvas
@@ -366,6 +366,50 @@ class EditorPage(QWidget):
             if clip.media_duration:
                 hi = min(hi, clip.start + max(shortest, (clip.media_duration - clip.src_in) / rate))
             clip.duration = max(shortest, min(max(t, earliest_end), hi) - clip.start)
+        self.doc.project.sync_duration()
+        self.doc.changed.emit()
+
+    def stretch_state(self, clip):
+        """The clip as it was when a time stretch began."""
+        return (clip.start, clip.duration, self.limits(clip), clip.fade_in, clip.fade_out, clip.stretch,
+                {k: v.to_dict() for k, v in clip.tracks.items()})
+
+    def stretch(self, clip, edge, t, state):
+        """Drags one end of a clip, playing the same content slower or faster."""
+        start, duration, (lo, hi, latest_start, earliest_end), fade_in, fade_out, scaled, saved = state
+        end = start + duration
+        shortest = max(MIN_LEN, 1 / self.project.fps)
+        if edge == "start":
+            new = end - max(lo, min(t, end - shortest, latest_start))
+        else:
+            new = max(shortest, min(max(t, earliest_end), hi) - start)
+        factor = new / duration
+        timed = "speed" in KIND_PROPS[clip.kind]
+        clip.tracks = {k: Track.from_dict(v) for k, v in saved.items()}
+        if timed:                   # the speed stays within what it can be
+            speed = clip.track(PROPS["speed"])
+            values = [k.v for k in speed.keys] or [speed.value]
+            least, most = PROPS["speed"].min, PROPS["speed"].max
+            factor = max(max(values) / most, min(min(values) / least, factor))
+        else:
+            factor = max(0.1 / scaled, min(10.0 / scaled, factor))
+        for pid, track in clip.tracks.items():
+            for key in track.keys:
+                key.t *= factor
+                rate = factor * (factor if pid == "speed" else 1.0)
+                key.left_slope /= rate
+                key.right_slope /= rate
+            for span in track.loops:
+                span.start, span.end, span.period = span.start * factor, span.end * factor, span.period * factor
+        if timed:
+            for key in speed.keys:
+                key.v = PROPS["speed"].clamp(key.v / factor)
+            speed.value = PROPS["speed"].clamp(speed.value / factor)
+        else:
+            clip.stretch = scaled * factor
+        clip.fade_in, clip.fade_out = fade_in * factor, fade_out * factor
+        clip.duration = duration * factor
+        clip.start = end - clip.duration if edge == "start" else start
         self.doc.project.sync_duration()
         self.doc.changed.emit()
 

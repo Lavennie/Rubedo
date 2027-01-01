@@ -1,7 +1,7 @@
 {
  "name": "Flash & Strobe",
  "category": "Light/Stage & Alarms",
- "icon": "⚡",
+ "icon": "icon.png",
  "order": 57,
  "toolbar": false,
  "params": [

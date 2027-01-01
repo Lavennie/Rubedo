@@ -1,7 +1,7 @@
 {
  "name": "Split Toning",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🎭",
+ "icon": "icon.png",
  "order": 20,
  "toolbar": false,
  "params": [

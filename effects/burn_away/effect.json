@@ -1,7 +1,7 @@
 {
  "name": "Burn Away",
  "category": "Elements/Fire",
- "icon": "📜",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "The picture burns up like paper.",
@@ -97,6 +97,7 @@
   },
   {
    "id": "back",
+   "needs": {"behind": [1]},
    "label": "Behind color",
    "type": "color",
    "default": "#160a2a"

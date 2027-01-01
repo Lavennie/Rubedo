@@ -1,7 +1,7 @@
 {
  "name": "Shake",
  "category": "Motion & Film/Camera",
- "icon": "📳",
+ "icon": "icon.png",
  "order": 61,
  "toolbar": true,
  "params": [

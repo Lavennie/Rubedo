@@ -1,7 +1,7 @@
 {
  "name": "Impact Frame",
  "category": "Explosions & Breaking/Impacts",
- "icon": "💢",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": false,
  "params": [

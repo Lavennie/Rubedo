@@ -1,7 +1,7 @@
 {
  "name": "3D Wireframe",
  "category": "Backgrounds & Generators/Math",
- "icon": "🧊",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "A rotating 3D solid, globe or four-dimensional cube.",

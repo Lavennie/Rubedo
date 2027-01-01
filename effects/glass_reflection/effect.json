@@ -1,7 +1,7 @@
 {
  "name": "Window Glass",
  "category": "Reflections/Glass & Metal",
- "icon": "🪟",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": false,
  "params": [

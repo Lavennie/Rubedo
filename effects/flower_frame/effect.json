@@ -1,7 +1,7 @@
 {
  "name": "Flower Border",
  "category": "Manga & Horror/Frames & Decoration",
- "icon": "🌹",
+ "icon": "icon.png",
  "order": 101,
  "toolbar": false,
  "description": "Flowers bloom around the edges, like a manga panel.",

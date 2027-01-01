@@ -1,7 +1,7 @@
 {
  "name": "Energy Orb",
  "category": "Magic & Fantasy/Energy",
- "icon": "🔮",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "A charged ball of lightning, fire, light, darkness, frost or nature.",

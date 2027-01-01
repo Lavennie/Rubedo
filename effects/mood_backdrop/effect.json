@@ -1,7 +1,7 @@
 {
  "name": "Mood Backdrop",
  "category": "Manga & Horror/Frames & Decoration",
- "icon": "😱",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "Manga backgrounds for shock, gloom, rage, eureka, dizziness or dread.",

@@ -1,7 +1,7 @@
 {
  "name": "Brushed Metal",
  "category": "Reflections/Glass & Metal",
- "icon": "🔩",
+ "icon": "icon.png",
  "order": 13,
  "toolbar": false,
  "params": [
@@ -21,6 +21,7 @@
   },
   {
    "id": "color",
+   "needs": {"metal": [5]},
    "label": "Custom color",
    "type": "color",
    "default": "#7ce0a0"

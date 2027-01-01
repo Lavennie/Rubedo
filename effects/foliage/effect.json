@@ -1,7 +1,7 @@
 {
  "name": "Foreground Plants",
  "category": "Backgrounds & Generators/Ground & Surfaces",
- "icon": "🌾",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "Grass, wheat, reeds or flowers swaying in front.",

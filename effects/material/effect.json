@@ -1,7 +1,7 @@
 {
  "name": "Paint on a Surface",
  "category": "Backgrounds & Generators/Ground & Surfaces",
- "icon": "🧱",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "The picture painted on brick, wood, stone, canvas, metal or leather.",

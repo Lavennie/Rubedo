@@ -1,7 +1,7 @@
 {
  "name": "Spin",
  "category": "Motion & Film/Animation",
- "icon": "🔄",
+ "icon": "icon.png",
  "order": 67,
  "toolbar": false,
  "params": [

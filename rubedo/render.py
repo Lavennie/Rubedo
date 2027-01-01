@@ -160,6 +160,7 @@ class Renderer:
         self.effects = effects
         self.errors = {}
         self._cache = {}
+        self.full_liquify = set()     # layers shown fully liquified, while the brush is on them
 
     def scaled_mask(self, mask, size):
         if (mask.shape[1], mask.shape[0]) == size:
@@ -274,6 +275,8 @@ class Renderer:
     def settings(self, layer, effect, t, listen):
         """(property values, strength) of one effect at a time."""
         values = {p.id: layer.value(p, t) for p in effect.params}
+        if layer in self.full_liquify:
+            values["play"] = 0        # or a stroke made at a flat moment of the loop would not show
         strength = values.pop("strength")
         react = values.pop("react", 0)
         if react and listen and strength > 0:

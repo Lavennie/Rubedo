@@ -1,7 +1,7 @@
 {
  "name": "Little Monsters",
  "category": "Characters/Animals & Monsters",
- "icon": "👾",
+ "icon": "icon.png",
  "order": 4,
  "description": "Friendly monsters and fantasy creatures: blob, imp, mimic, carbuncle, phoenix, hydra, dragons, dokkaebi, yeti and more.",
  "params": [

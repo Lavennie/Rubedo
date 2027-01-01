@@ -1,7 +1,7 @@
 {
  "name": "Color Pencil",
  "category": "Art Styles/Drawing",
- "icon": "✏",
+ "icon": "icon.png",
  "order": 13,
  "toolbar": true,
  "params": [

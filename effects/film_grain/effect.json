@@ -1,7 +1,7 @@
 {
  "name": "Film Grain",
  "category": "Art Styles/Film & Photo",
- "icon": "📽",
+ "icon": "icon.png",
  "order": 70,
  "toolbar": true,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Vignette",
  "category": "Light/Lamps & Shadows",
- "icon": "🔘",
+ "icon": "icon.png",
  "order": 51,
  "toolbar": true,
  "params": [

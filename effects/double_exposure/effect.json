@@ -1,7 +1,7 @@
 {
  "name": "Double Exposure",
  "category": "Art Styles/Film & Photo",
- "icon": "🌌",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "Fills dark or bright areas with galaxy, forest, city lights and more.",

@@ -1,7 +1,7 @@
 {
  "name": "In an Eye",
  "category": "Reflections/Round Things",
- "icon": "👁",
+ "icon": "icon.png",
  "order": 15,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Sticker Cut-out",
  "category": "Art Styles/Crafts & Materials",
- "icon": "🏷️",
+ "icon": "icon.png",
  "order": 104,
  "toolbar": false,
  "description": "Lifts part of the picture out as a sticker.",

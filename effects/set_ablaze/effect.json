@@ -1,7 +1,7 @@
 {
  "name": "Set Ablaze",
  "category": "Elements/Fire",
- "icon": "🧨",
+ "icon": "icon.png",
  "order": 111,
  "toolbar": false,
  "description": "Flames rise from the outlines in the picture.",

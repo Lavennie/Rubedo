@@ -1,7 +1,7 @@
 {
  "name": "Rings",
  "category": "Particles & Objects/Shapes & Creatures",
- "icon": "⭕",
+ "icon": "icon.png",
  "order": 94,
  "toolbar": false,
  "params": [

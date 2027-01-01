@@ -1,7 +1,7 @@
 {
  "name": "Ice",
  "category": "Reflections/Water & Floors",
- "icon": "🧊",
+ "icon": "icon.png",
  "order": 11,
  "toolbar": false,
  "params": [

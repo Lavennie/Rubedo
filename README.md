@@ -12,6 +12,8 @@ computer.
 3. **Unzip it** anywhere you like, for example in your Documents.
 4. **Double-click `Rubedo.exe`** in the `Rubedo` folder.
 
+From then on, double-clicking a project file (`.rubedo`) opens it in Rubedo.
+
 The first start takes a few minutes, because Rubedo downloads what it needs into its own folder. The
 loading screen shows how far it is. Later starts are quick.
 
@@ -40,13 +42,16 @@ speech recognition for lyrics downloads its model the first time you use it.)
 ## Video editing (Alt+1)
 - **New project** (Ctrl+N): pick a template (YouTube HD, Shorts, TikTok, square, cinema...) or set the
   size, frame rate and background yourself. "Save as template" keeps your own.
+- **No footage?** **File > New color video** starts with a flat color of the size and length you
+  choose, ready for effects. Select the clip on the timeline to change its color.
 - **Add media** (Ctrl+I) or drop files on the timeline: video, pictures, sound. **Add text** (T).
 - **Tracks:** video/pictures/text, audio and lyrics. Higher tracks are drawn on top. H hides,
   M mutes. Right-click for track commands, double-click a name to rename.
 - **Edit:** drag clips to move them, drag their ends to trim. **Split** (S) cuts at the playhead.
   **Join** (Ctrl+J) turns the selected clips into one clip, whatever they came from (Ctrl+Shift+J takes
-  it apart again). Ctrl+click selects several. Delete removes, Shift+Delete also closes the gap,
+  it apart again). Ctrl+click or a drag across empty space selects several. Delete removes, Shift+Delete also closes the gap,
   Ctrl+D duplicates. Q / W cut off the start / end at the playhead, Alt+Left/Right nudges by a frame.
+- **Slower or faster:** hold Ctrl, Alt or Shift while dragging a clip's end. The clip shows its speed.
 - **Overlap** two clips on one track (drag one partly over the other) to get a transition lasting as
   long as they cover each other. Pick which one in "Comes in with" of the later clip.
 - **On the preview:** drag the selected clip to move it, a corner to resize, the round knob to turn
@@ -90,7 +95,9 @@ Effects apply to the whole edited video.
 3. Change properties on the right: slider, number box, or **drag the name** left/right
    (Shift: fine, Ctrl: fast). Press the diamond to add a keyframe.
    The mouse wheel scrolls the panel; it changes a value only over a number box, never over a slider.
-4. Export with Ctrl+E (MP4, WebM, MOV, AVI, GIF, PNG sequence).
+   The ↺ button beside a property puts its default value back.
+4. **Export** a video (MP4, WebM, MOV, AVI, GIF), an image sequence or a single image (PNG, JPEG,
+   WebP, BMP, TIFF). Drag the two ends of the bar to export only a part. (Ctrl+E)
 
 ### Effects on effects
 Normally an effect works on the whole picture. It can instead work on what other effects drew:
@@ -120,8 +127,9 @@ Many effects put handles on the picture: centers, radius circles, direction and 
 mirror line. Drag them; double-click resets one; Shift snaps angles. H hides them.
 - **Fire, water, wind, fog, smoke and others** have an *energy field*: click or drag on the picture to
   say where they act (dragging also gives a direction). Drag a dot to move it, Shift+drag to aim it,
-  wheel over it to size it, right-click to remove it. With nothing placed the effect is everywhere.
-- **Liquify:** drag on the picture (push, twirl, bloat, pinch, restore). To animate what you painted,
+  wheel over it to size it. Drag with the right button to erase. With nothing placed the effect is everywhere.
+- **Liquify:** click or drag on the picture (push, twirl, bloat, pinch, restore); the right button erases.
+  To animate what you painted,
   press **Add liquify keyframe at playhead**, move the playhead and paint again. Like the mask, each
   keyframe can shift or teleport, with its own speed and path. You can also keyframe Amount or Strength,
   or set Play to loop it.

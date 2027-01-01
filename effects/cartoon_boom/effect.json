@@ -1,7 +1,7 @@
 {
  "name": "Cartoon Boom",
  "category": "Explosions & Breaking/Explosions",
- "icon": "💣",
+ "icon": "icon.png",
  "order": 102,
  "toolbar": false,
  "description": "A cartoon explosion, poof of smoke, comic pow or landing dust.",

@@ -1,7 +1,7 @@
 {
  "name": "Invisibility Cloak",
  "category": "Art Styles/Sci-Fi",
- "icon": "🫥",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "Something turns almost invisible, leaving a shimmer.",

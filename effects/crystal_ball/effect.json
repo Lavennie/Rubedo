@@ -1,7 +1,7 @@
 {
  "name": "Crystal Ball",
  "category": "Reflections/Round Things",
- "icon": "🔮",
+ "icon": "icon.png",
  "order": 19,
  "toolbar": false,
  "params": [

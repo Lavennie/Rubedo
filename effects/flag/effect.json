@@ -1,7 +1,7 @@
 {
  "name": "Waving Flag",
  "category": "Blur & Distort/Warp",
- "icon": "🚩",
+ "icon": "icon.png",
  "order": 28,
  "toolbar": false,
  "params": [

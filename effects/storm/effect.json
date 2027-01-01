@@ -1,7 +1,7 @@
 {
  "name": "Thunderstorm",
  "category": "Elements/Weather",
- "icon": "⛈",
+ "icon": "icon.png",
  "order": 82,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Sunny Day",
  "category": "Elements/Sky & Seasons",
- "icon": "🌞",
+ "icon": "icon.png",
  "order": 90,
  "toolbar": false,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Spreading from a Point",
  "category": "Magic & Fantasy/Transformations",
- "icon": "🌊",
+ "icon": "icon.png",
  "order": 5,
  "description": "Something grows outwards from a spot: color returns, ink, crystals, flowers, shadow, a new drawing.",
  "params": [

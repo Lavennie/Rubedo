@@ -1,7 +1,7 @@
 {
  "name": "Disco Lights",
  "category": "Light/Stage & Alarms",
- "icon": "🪩",
+ "icon": "icon.png",
  "order": 59,
  "toolbar": false,
  "params": [

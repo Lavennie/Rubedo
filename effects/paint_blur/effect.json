@@ -1,7 +1,7 @@
 {
  "name": "Painted Blur",
  "category": "Blur & Distort/Blur",
- "icon": "🖌",
+ "icon": "icon.png",
  "order": 51,
  "toolbar": false,
  "description": "Blurs only where you paint energy on the picture.",

@@ -1,7 +1,7 @@
 {
  "name": "Planet",
  "category": "Backgrounds & Generators/Space",
- "icon": "🪐",
+ "icon": "icon.png",
  "order": 13,
  "toolbar": false,
  "params": [

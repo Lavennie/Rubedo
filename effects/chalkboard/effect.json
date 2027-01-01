@@ -1,7 +1,7 @@
 {
  "name": "Chalk Board",
  "category": "Art Styles/Drawing",
- "icon": "🧑‍🏫",
+ "icon": "icon.png",
  "order": 20,
  "toolbar": false,
  "params": [

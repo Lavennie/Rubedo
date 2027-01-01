@@ -1,7 +1,7 @@
 {
  "name": "Anamorphic Streaks",
  "category": "Light/Glows & Rays",
- "icon": "➖",
+ "icon": "icon.png",
  "order": 60,
  "toolbar": false,
  "passes": 3,

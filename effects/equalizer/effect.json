@@ -1,7 +1,7 @@
 {
  "name": "Sound Bars",
  "category": "Sound Reactive/Visualizers",
- "icon": "📊",
+ "icon": "icon.png",
  "order": 1,
  "audio": true,
  "description": "Bars, curves or a skyline that jump with low and high tones. Uses the sound of your project (a demo beat when there is none).",

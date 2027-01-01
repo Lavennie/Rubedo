@@ -3,6 +3,9 @@ import unittest
 
 import cv2
 import numpy as np
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QStyle, QStyleOptionViewItem
 
 from test_app import app, picture, settle          # noqa: F401 (sets up Qt)
 
@@ -99,6 +102,15 @@ class SoundTest(unittest.TestCase):
         self.assertGreater(np.abs(steady - following).sum(), 0)
 
 
+def click_checkbox(view, row, indent=0):
+    item = view.item(row)
+    option = QStyleOptionViewItem()
+    option.rect = view.visualItemRect(item).adjusted(indent, 0, 0, 0)
+    option.features = QStyleOptionViewItem.HasCheckIndicator
+    box = view.style().subElementRect(QStyle.SE_ItemViewItemCheckIndicator, option, view)
+    QTest.mouseClick(view.viewport(), Qt.LeftButton, pos=box.center())
+
+
 class ListTest(unittest.TestCase):
     def test_nesting_in_the_window(self):
         from rubedo.ui.main_window import MainWindow
@@ -119,6 +131,14 @@ class ListTest(unittest.TestCase):
             self.assertEqual(c.targets, [a.uid])
             self.assertEqual(w.doc.project.layers, [a, c, b])
             self.assertEqual(w.layers.describe(c)[0], 1)
+            w.show()
+            settle()
+            click_checkbox(w.layers.list, 1, indent=18)             # where it is drawn: shifted right
+            settle()
+            self.assertFalse(c.enabled)
+            click_checkbox(w.layers.list, 1, indent=18)
+            settle()
+            self.assertTrue(c.enabled)
             w.doc.select(0)
             w.layers.duplicate()
             self.assertEqual(len(w.doc.project.layers), 5)

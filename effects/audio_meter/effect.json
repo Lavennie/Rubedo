@@ -1,7 +1,7 @@
 {
  "name": "Meters & Speakers",
  "category": "Sound Reactive/Visualizers",
- "icon": "🎚️",
+ "icon": "icon.png",
  "order": 8,
  "audio": true,
  "description": "Level meters, VU needles, a pumping speaker or a cassette, placed anywhere. Uses the sound of your project (a demo beat when there is none).",

@@ -1,7 +1,7 @@
 {
  "name": "8-bit",
  "category": "Art Styles/Retro & Screens",
- "icon": "👾",
+ "icon": "icon.png",
  "order": 75,
  "toolbar": false,
  "params": [

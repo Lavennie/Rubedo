@@ -1,7 +1,7 @@
 {
  "name": "Growing Vines",
  "category": "Magic & Fantasy/Transformations",
- "icon": "🌿",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "Vines with leaves and flowers growing in from the edges.",

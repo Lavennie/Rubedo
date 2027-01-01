@@ -1,7 +1,7 @@
 {
  "name": "Scanlines / CRT",
  "category": "Art Styles/Retro & Screens",
- "icon": "📺",
+ "icon": "icon.png",
  "order": 71,
  "toolbar": true,
  "params": [

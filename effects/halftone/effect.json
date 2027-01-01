@@ -1,7 +1,7 @@
 {
  "name": "Halftone",
  "category": "Art Styles/Comic & Graphic",
- "icon": "⚫",
+ "icon": "icon.png",
  "order": 34,
  "toolbar": false,
  "params": [

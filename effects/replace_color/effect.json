@@ -1,7 +1,7 @@
 {
  "name": "Replace Color",
  "category": "Color & Tone/Pick & Replace",
- "icon": "🔁",
+ "icon": "icon.png",
  "order": 22,
  "toolbar": false,
  "params": [

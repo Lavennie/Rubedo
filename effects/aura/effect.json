@@ -1,7 +1,7 @@
 {
  "name": "Aura",
  "category": "Magic & Fantasy/Energy",
- "icon": "💫",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "Power-up flames, a soft halo or dark miasma around someone.",

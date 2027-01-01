@@ -1,7 +1,7 @@
 {
  "name": "Spoon",
  "category": "Reflections/Round Things",
- "icon": "🥄",
+ "icon": "icon.png",
  "order": 20,
  "toolbar": false,
  "params": [

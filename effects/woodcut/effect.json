@@ -1,7 +1,7 @@
 {
  "name": "Woodcut",
  "category": "Art Styles/Drawing",
- "icon": "🪵",
+ "icon": "icon.png",
  "order": 41,
  "toolbar": false,
  "params": [

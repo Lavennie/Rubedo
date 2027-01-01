@@ -1,7 +1,7 @@
 {
  "name": "Color Shift",
  "category": "Color & Tone/Basics",
- "icon": "icon.svg",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "description": "Rotates hues and separates the color channels.",

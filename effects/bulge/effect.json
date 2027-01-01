@@ -1,7 +1,7 @@
 {
  "name": "Bulge / Pinch",
  "category": "Blur & Distort/Warp",
- "icon": "🔎",
+ "icon": "icon.png",
  "order": 22,
  "toolbar": true,
  "params": [

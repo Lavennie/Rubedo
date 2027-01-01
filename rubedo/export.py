@@ -22,6 +22,9 @@ FORMATS = {
     "PNG sequence": (".png", None),
 }
 QUALITY = {"High": 18, "Medium": 23, "Small file": 30}
+# for single images and image sequences
+IMAGE_FORMATS = {"PNG": ".png", "JPEG": ".jpg", "WebP": ".webp", "BMP": ".bmp", "TIFF": ".tif"}
+IMAGE_QUALITY = {"High": 95, "Medium": 85, "Small file": 70}
 
 
 AUDIO = {".mp4": "aac", ".webm": "libopus", ".mov": "aac", ".avi": "pcm_s16le"}
@@ -41,42 +44,79 @@ def output_size(project, percent):
     return (max(2, round(w * percent / 100) // 2 * 2), max(2, round(h * percent / 100) // 2 * 2))
 
 
-def export(project, renderer, path, fmt, quality="High", percent=100,
-           progress=lambda i, n: None, cancelled=lambda: False, audio=True):
-    ext, args = FORMATS[fmt]
-    path = Path(path)
-    size = output_size(project, percent)
-    render_size = (max(size[0], round(project.size[0] * percent / 100)),
-                   max(size[1], round(project.size[1] * percent / 100)))
+def frame_range(project, span=None):
+    """The numbers of the frames in span = (start, end) seconds; None: all of them."""
     total = frame_count(project)
+    if span is None:
+        return range(total)
+    first = max(0, min(total - 1, round(span[0] * project.fps)))
+    return range(first, max(first + 1, min(total, round(span[1] * project.fps))))
 
-    def frames():
-        for i in range(total):
-            if cancelled():
-                raise Cancelled()
-            frame = renderer.render(project, i / project.fps, render_size)
-            if renderer.errors:
-                name, msg = next(iter(renderer.errors.items()))
-                raise RuntimeError(f"Effect '{name}' failed: {msg}")
-            yield frame[:size[1], :size[0]].copy(order="C")   # trim the odd pixel
-            progress(i + 1, total)
 
-    if args is None:
-        folder = path.with_suffix("")
-        folder.mkdir(parents=True, exist_ok=True)
-        for i, frame in enumerate(frames()):
-            ok, buf = cv2.imencode(".png", cv2.cvtColor(frame, cv2.COLOR_RGB2BGR))
-            if not ok:
-                raise IOError("Could not encode a frame")
-            (folder / f"{folder.name}_{i:05d}.png").write_bytes(buf.tobytes())
-        return folder
+def encode(frame, ext, quality="High"):
+    """An RGB frame as the bytes of an image file."""
+    wanted = IMAGE_QUALITY[quality]
+    options = {".jpg": [cv2.IMWRITE_JPEG_QUALITY, wanted], ".webp": [cv2.IMWRITE_WEBP_QUALITY, wanted]}
+    ok, data = cv2.imencode(ext, cv2.cvtColor(frame, cv2.COLOR_RGB2BGR), options.get(ext, []))
+    if not ok:
+        raise IOError("Could not encode a frame")
+    return data.tobytes()
 
-    path = path.with_suffix(ext)
+
+def _protect(path, project):
     sources = [project.source.path] if project.source.path else []
     if project.timeline:
         sources = [c.path for c in walk(project.timeline.clips()) if c.path and os.path.isfile(c.path)]
     if path.exists() and any(os.path.samefile(path, s) for s in sources):
         raise ValueError("Choose another name: this would overwrite one of the source files.")
+
+
+def _render(project, renderer, t, size, render_size):
+    frame = renderer.render(project, t, render_size)
+    if renderer.errors:
+        name, msg = next(iter(renderer.errors.items()))
+        raise RuntimeError(f"Effect '{name}' failed: {msg}")
+    return frame[:size[1], :size[0]].copy(order="C")     # trim the odd pixel
+
+
+def export_image(project, renderer, path, fmt, t, quality="High", percent=100):
+    """Writes the picture at time t."""
+    ext = IMAGE_FORMATS[fmt]
+    path = Path(path).with_suffix(ext)
+    _protect(path, project)
+    size = (max(1, round(project.size[0] * percent / 100)), max(1, round(project.size[1] * percent / 100)))
+    t = min(max(0, round(t * project.fps)), frame_count(project) - 1) / project.fps
+    path.write_bytes(encode(_render(project, renderer, t, size, size), ext, quality))
+    return path
+
+
+def export(project, renderer, path, fmt, quality="High", percent=100,
+           progress=lambda i, n: None, cancelled=lambda: False, audio=True, span=None):
+    """A video, or (with an image format) one file per frame in a new folder."""
+    ext, args = FORMATS[fmt] if fmt in FORMATS else (IMAGE_FORMATS[fmt], None)
+    path = Path(path)
+    size = output_size(project, percent)
+    render_size = (max(size[0], round(project.size[0] * percent / 100)),
+                   max(size[1], round(project.size[1] * percent / 100)))
+    numbers = frame_range(project, span)
+    total, start = len(numbers), numbers[0] / project.fps
+
+    def frames():
+        for done, i in enumerate(numbers, 1):
+            if cancelled():
+                raise Cancelled()
+            yield _render(project, renderer, i / project.fps, size, render_size)
+            progress(done, total)
+
+    if args is None:
+        folder = path.with_suffix("")
+        folder.mkdir(parents=True, exist_ok=True)
+        for i, frame in enumerate(frames()):
+            (folder / f"{folder.name}_{i:05d}{ext}").write_bytes(encode(frame, ext, quality))
+        return folder
+
+    path = path.with_suffix(ext)
+    _protect(path, project)
     fd, tmp = tempfile.mkstemp(suffix=ext, dir=path.parent)
     os.close(fd)
     args = [a.format(crf=QUALITY[quality]) for a in args]
@@ -88,12 +128,12 @@ def export(project, renderer, path, fmt, quality="High", percent=100,
     if mixed is not None:
         handle, wav = tempfile.mkstemp(suffix=".wav")
         os.close(handle)
-        sound.write_wav(wav, mixed)
+        sound.write_wav(wav, mixed[round(start * sound.RATE):])
         cmd += ["-i", wav, "-map", "0:v:0", "-map", "1:a:0", "-c:a", AUDIO[ext],
                 "-t", f"{total / project.fps:.6f}"]
     elif audio and not project.timeline and project.source.path and ext in AUDIO:
         # "?" = only if the source video has sound
-        cmd += ["-i", project.source.path, "-map", "0:v:0", "-map", "1:a:0?",
+        cmd += ["-ss", f"{start:.6f}", "-i", project.source.path, "-map", "0:v:0", "-map", "1:a:0?",
                 "-c:a", AUDIO[ext], "-t", f"{total / project.fps:.6f}"]
     else:
         cmd += ["-an"]

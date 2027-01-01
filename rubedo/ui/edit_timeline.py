@@ -2,6 +2,7 @@
 import math
 
 from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
 from PySide6.QtWidgets import QWidget, QScrollBar, QGridLayout
 
@@ -10,6 +11,7 @@ from ..edit import sound
 
 HEADER = 190
 EDGE = 7
+STRETCH_KEYS = Qt.ControlModifier | Qt.AltModifier | Qt.ShiftModifier    # held on a clip end
 SNAP = 8
 HEIGHTS = {"video": 46, "audio": 42, "lyrics": 28}
 
@@ -208,10 +210,20 @@ class TimelineView(QWidget):
         text = clip.text.replace("\n", " ") if clip.kind == "text" else clip.name
         if clip.children:
             text = "⛓ " + text
-        if clip.tracks.get("speed") is not None and (clip.tracks["speed"].animated
-                                                     or abs(clip.tracks["speed"].value - 100) > 0.5):
-            text = "⏩ " + text
         space = inner.adjusted(max(4.0, HEADER - inner.left()), 0, -4, 0)
+        speed = clip.time_scale()
+        if speed is None or abs(speed - 100) >= 0.5:         # the time scale is never cut off
+            label = "varying speed" if speed is None else f"{speed:.0f}%"
+            fm = p.fontMetrics()
+            width = fm.horizontalAdvance(label) + 8
+            if space.width() >= width:
+                box = QRectF(space.left(), space.center().y() - fm.height() / 2, width, fm.height())
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(0, 0, 0, 160))
+                p.drawRoundedRect(box, 3, 3)
+                p.setPen(QColor("#ffffff"))
+                p.drawText(box, Qt.AlignCenter, label)
+                space.setLeft(box.right() + 5)
         if space.width() > 14:
             p.setPen(QColor("#ffffff") if color.lightness() < 170 else QColor("#111111"))
             p.drawText(space, Qt.AlignVCenter | Qt.AlignLeft,
@@ -283,6 +295,12 @@ class TimelineView(QWidget):
             for first, second in zip(ordered, ordered[1:]):
                 if second.start < first.end - 1e-6:
                     self.paint_overlap(p, first, second, top, h)
+        if self.drag and self.drag[0] == "band" and self.drag[4]:
+            outline = themes.c("accent")
+            p.setPen(QPen(outline, 1))
+            outline.setAlpha(60)
+            p.setBrush(outline)
+            p.drawRect(self.band_rect())
         p.restore()
         # ruler
         p.fillRect(QRectF(0, 0, self.width(), self.ruler), themes.c("panel"))
@@ -316,6 +334,28 @@ class TimelineView(QWidget):
         self.doc.clip_sel = uids
         self.doc.changed.emit()
 
+    # -- selecting by dragging over empty space ------------------------------------
+    def band_rect(self):
+        _, anchor, to, _, _ = self.drag
+        a = QPointF(self.x_of(anchor[0]), anchor[1] - self.vscroll)
+        return QRectF(a, to).normalized()
+
+    def drag_band(self, pos):
+        _, anchor, _, kept, moved = self.drag
+        start = QPointF(self.x_of(anchor[0]), anchor[1] - self.vscroll)
+        moved = moved or (pos - start).manhattanLength() >= QApplication.startDragDistance()
+        to = QPointF(max(float(HEADER), pos.x()), max(float(self.ruler), pos.y()))
+        self.drag = ("band", anchor, to, kept, moved)
+        if not moved:
+            return
+        area = self.band_rect().adjusted(-1, -1, 1, 1)     # a level drag counts too
+        inside = [c.uid for row in self.rows() for c in row[0].clips
+                  if c.lane == row[1] and self.clip_rect(c, row).intersects(area)]
+        chosen = kept + [u for u in inside if u not in kept]
+        if chosen != self.doc.clip_sel:
+            self.select(chosen)
+        self.update()
+
     def mousePressEvent(self, e):
         pos = e.position()
         if not self.timeline:
@@ -345,13 +385,18 @@ class TimelineView(QWidget):
         clip, track, part = self.clip_at(pos)
         sel = list(self.doc.clip_sel)
         if not clip:
-            if e.button() == Qt.LeftButton:
-                self.select([])
-                self.drag = ("scrub",)
-                self.doc.scrubbing = True
-                self.doc.set_time(self.t_of(pos.x()))
+            if e.button() == Qt.LeftButton:         # a click moves the playhead, a drag selects
+                kept = sel if e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier) else []
+                if not kept:
+                    self.select([])
+                anchor = ((pos.x() - HEADER) / self.scale + self.offset, pos.y() + self.vscroll)
+                self.drag = ("band", anchor, pos, kept, False)
             return
-        toggle = bool(e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
+        stretching = part != "body" and bool(e.modifiers() & STRETCH_KEYS)
+        # Ctrl or Shift held and released again on an end without dragging still adds or removes
+        self.end_click = (clip.uid, sel) if stretching and e.modifiers() & (
+            Qt.ControlModifier | Qt.ShiftModifier) else None
+        toggle = not stretching and bool(e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
         if e.button() == Qt.RightButton:
             if clip.uid not in sel:
                 self.select([clip.uid])
@@ -367,7 +412,9 @@ class TimelineView(QWidget):
         else:                                  # make it the primary one
             self.select([u for u in sel if u != clip.uid] + [clip.uid])
         self.doc.interacting = True
-        if part == "body":
+        if stretching:
+            self.drag = ("stretch", clip, part, self.page.stretch_state(clip), False, pos.x())
+        elif part == "body":
             moving = [c for c in self.timeline.clips() if c.uid in self.doc.clip_sel]
             self.drag = ("move", clip, pos.x(), {c: c.start for c in moving},
                          {c: (self.timeline.find(c.uid)[0], c.lane) for c in moving}, False)
@@ -390,7 +437,8 @@ class TimelineView(QWidget):
         if not self.drag:
             clip, _, part = self.clip_at(pos)
             self.setCursor(Qt.ArrowCursor if not clip else
-                           Qt.OpenHandCursor if part == "body" else Qt.SizeHorCursor)
+                           Qt.OpenHandCursor if part == "body" else
+                           Qt.SplitHCursor if e.modifiers() & STRETCH_KEYS else Qt.SizeHorCursor)
             new = (clip, part) if clip else None
             if new != self.hover:
                 self.hover = new
@@ -409,6 +457,16 @@ class TimelineView(QWidget):
             self.doc.changed.emit()
         elif kind == "move":
             self.move_clips(pos)
+        elif kind == "band":
+            self.drag_band(pos)
+        elif kind == "stretch":
+            _, clip, edge, state, moved, x0 = self.drag
+            if not moved and abs(pos.x() - x0) < 3:
+                return
+            self.drag = ("stretch", clip, edge, state, True, x0)
+            t = self.t_of(pos.x())
+            snapped = self.snapped(t, self.snap_points([clip]))
+            self.page.stretch(clip, edge, t if snapped is None else snapped, state)
         else:
             _, clip, edge, state = self.drag
             t = self.t_of(pos.x())
@@ -446,12 +504,19 @@ class TimelineView(QWidget):
         if not self.drag:
             return
         kind = self.drag[0]
+        self.drag_moved_band = kind == "band" and self.drag[4]
+        self.drag_moved_stretch = kind == "stretch" and self.drag[4]
         if kind == "move" and self.drag[5]:
             self.page.settle(list(self.drag[3]))
         self.drag = None
         if kind == "scrub":
             self.doc.scrubbing = False
-        if kind in ("move", "trim"):
+        if kind == "band" and not self.drag_moved_band:
+            self.doc.set_time(self.t_of(e.position().x()))
+        if kind == "stretch" and not self.drag_moved_stretch and self.end_click:
+            uid, sel = self.end_click
+            self.doc.clip_sel = [u for u in sel if u != uid] if uid in sel else sel + [uid]
+        if kind in ("move", "trim", "stretch"):
             self.doc.interacting = False
             self.page.done()
         self.update()

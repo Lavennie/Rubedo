@@ -1,7 +1,7 @@
 {
  "name": "Hologram",
  "category": "Art Styles/Sci-Fi",
- "icon": "📡",
+ "icon": "icon.png",
  "order": 102,
  "toolbar": false,
  "description": "Turns a spot or painted area into a flickering projection.",

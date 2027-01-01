@@ -1,7 +1,7 @@
 {
  "name": "Disco Ball",
  "category": "Light/Stage & Alarms",
- "icon": "🪩",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "A mirror ball throwing moving spots of light.",

@@ -1,7 +1,7 @@
 {
  "name": "Brush Strokes",
  "category": "Art Styles/Painting",
- "icon": "🖌",
+ "icon": "icon.png",
  "order": 16,
  "toolbar": false,
  "params": [

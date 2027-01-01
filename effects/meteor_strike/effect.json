@@ -1,7 +1,7 @@
 {
  "name": "Meteor Strike",
  "category": "Explosions & Breaking/Explosions",
- "icon": "☄️",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "A burning rock falls along a line and explodes.",

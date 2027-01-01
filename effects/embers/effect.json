@@ -1,7 +1,7 @@
 {
  "name": "Embers",
  "category": "Particles & Objects/Floating",
- "icon": "🔥",
+ "icon": "icon.png",
  "order": 95,
  "toolbar": false,
  "params": [

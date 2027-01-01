@@ -1,7 +1,7 @@
 {
  "name": "Chibi Animals",
  "category": "Characters/Animals & Monsters",
- "icon": "🐱",
+ "icon": "icon.png",
  "order": 2,
  "description": "Cute animals that bob, hop or walk, alone or as a group, with changeable emotions.",
  "params": [

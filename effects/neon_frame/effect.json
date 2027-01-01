@@ -1,7 +1,7 @@
 {
  "name": "Neon Shape",
  "category": "Light/Lasers & Neon",
- "icon": "🔷",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": true,
  "params": [

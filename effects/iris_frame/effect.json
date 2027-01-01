@@ -1,7 +1,7 @@
 {
  "name": "Peek Shapes",
  "category": "Motion & Film/Movie Moments",
- "icon": "🔍",
+ "icon": "icon.png",
  "order": 108,
  "toolbar": false,
  "description": "Look through a circle, heart, keyhole, binoculars or scope; also closes a scene.",

@@ -1,7 +1,7 @@
 {
  "name": "Circuit Board",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🔌",
+ "icon": "icon.png",
  "order": 22,
  "toolbar": false,
  "params": [

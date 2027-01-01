@@ -1,7 +1,7 @@
 {
  "name": "Thermal Camera",
  "category": "Color & Tone/Special Vision",
- "icon": "🌡",
+ "icon": "icon.png",
  "order": 26,
  "toolbar": false,
  "params": [

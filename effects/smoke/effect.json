@@ -1,7 +1,7 @@
 {
  "name": "Smoke",
  "category": "Elements/Weather",
- "icon": "💨",
+ "icon": "icon.png",
  "order": 15,
  "toolbar": false,
  "params": [

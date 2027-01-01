@@ -1,7 +1,7 @@
 {
  "name": "Speed Lines",
  "category": "Manga & Horror/Characters",
- "icon": "🏎",
+ "icon": "icon.png",
  "order": 70,
  "toolbar": false,
  "params": [

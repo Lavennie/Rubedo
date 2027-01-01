@@ -1,7 +1,7 @@
 {
  "name": "Polaroid",
  "category": "Art Styles/Film & Photo",
- "icon": "🖼",
+ "icon": "icon.png",
  "order": 78,
  "toolbar": false,
  "params": [

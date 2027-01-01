@@ -1,7 +1,7 @@
 {
  "name": "Chrome Ball",
  "category": "Reflections/Round Things",
- "icon": "🔮",
+ "icon": "icon.png",
  "order": 14,
  "toolbar": false,
  "params": [

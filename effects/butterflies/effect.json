@@ -1,7 +1,7 @@
 {
  "name": "Butterflies",
  "category": "Particles & Objects/Shapes & Creatures",
- "icon": "🦋",
+ "icon": "icon.png",
  "order": 92,
  "toolbar": false,
  "params": [

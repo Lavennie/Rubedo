@@ -1,7 +1,7 @@
 {
  "name": "Rings & Ripples",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🎯",
+ "icon": "icon.png",
  "order": 15,
  "toolbar": false,
  "params": [

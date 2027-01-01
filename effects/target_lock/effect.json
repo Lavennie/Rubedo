@@ -1,7 +1,7 @@
 {
  "name": "Target Lock",
  "category": "Motion & Film/Movie Moments",
- "icon": "🎯",
+ "icon": "icon.png",
  "order": 109,
  "toolbar": false,
  "description": "A game, sci-fi, camera or face-detector marker that locks on.",

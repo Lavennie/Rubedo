@@ -1,7 +1,7 @@
 {
  "name": "Code Rain",
  "category": "Backgrounds & Generators/Math",
- "icon": "💻",
+ "icon": "icon.png",
  "order": 18,
  "toolbar": false,
  "params": [

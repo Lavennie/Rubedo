@@ -1,7 +1,7 @@
 {
  "name": "Hail",
  "category": "Elements/Weather",
- "icon": "🧊",
+ "icon": "icon.png",
  "order": 87,
  "toolbar": false,
  "params": [

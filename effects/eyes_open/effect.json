@@ -1,7 +1,7 @@
 {
  "name": "Eyes Open / Close",
  "category": "Motion & Film/Movie Moments",
- "icon": "👁️",
+ "icon": "icon.png",
  "order": 112,
  "toolbar": false,
  "description": "Seen through someone's eyes: waking up, falling asleep or dazed.",

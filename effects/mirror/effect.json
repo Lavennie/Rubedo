@@ -1,7 +1,7 @@
 {
  "name": "Mirror",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "🪞",
+ "icon": "icon.png",
  "order": 25,
  "toolbar": true,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Art Worlds",
  "category": "Art Styles/Painting",
- "icon": "🎨",
+ "icon": "icon.png",
  "order": 95,
  "toolbar": true,
  "description": "Redraw the picture: anime, pop art, woodblock print, cubism, swirling night sky, embroidery and more.",

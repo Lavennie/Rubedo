@@ -1,7 +1,7 @@
 {
  "name": "Autumn Leaves",
  "category": "Elements/Sky & Seasons",
- "icon": "🍂",
+ "icon": "icon.png",
  "order": 87,
  "toolbar": false,
  "params": [

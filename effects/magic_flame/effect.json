@@ -1,7 +1,7 @@
 {
  "name": "Magic Aura",
  "category": "Magic & Fantasy/Energy",
- "icon": "🟣",
+ "icon": "icon.png",
  "order": 11,
  "toolbar": false,
  "params": [

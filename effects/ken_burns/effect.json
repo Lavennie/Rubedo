@@ -1,7 +1,7 @@
 {
  "name": "Pan & Zoom (Ken Burns)",
  "category": "Motion & Film/Camera",
- "icon": "🎞",
+ "icon": "icon.png",
  "order": 63,
  "toolbar": false,
  "params": [

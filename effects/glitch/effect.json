@@ -1,7 +1,7 @@
 {
  "name": "Glitch",
  "category": "Art Styles/Retro & Screens",
- "icon": "▚",
+ "icon": "icon.png",
  "order": 72,
  "toolbar": true,
  "params": [

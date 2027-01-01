@@ -1,7 +1,7 @@
 {
  "name": "Buff & Curse",
  "category": "Magic & Fantasy/Energy",
- "icon": "✨",
+ "icon": "icon.png",
  "order": 111,
  "toolbar": false,
  "description": "Healing, level up, buff, curse, sleep or love-charm animation on a spot.",

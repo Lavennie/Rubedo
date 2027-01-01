@@ -1,7 +1,7 @@
 {
  "name": "Clay",
  "category": "Art Styles/Crafts & Materials",
- "icon": "🏺",
+ "icon": "icon.png",
  "order": 18,
  "toolbar": true,
  "params": [

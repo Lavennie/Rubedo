@@ -1,7 +1,7 @@
 {
  "name": "Blueprint",
  "category": "Art Styles/Drawing",
- "icon": "📘",
+ "icon": "icon.png",
  "order": 42,
  "toolbar": false,
  "params": [

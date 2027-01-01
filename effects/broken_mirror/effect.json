@@ -1,7 +1,7 @@
 {
  "name": "Broken Mirror",
  "category": "Reflections/Glass & Metal",
- "icon": "🪞",
+ "icon": "icon.png",
  "order": 22,
  "toolbar": false,
  "params": [

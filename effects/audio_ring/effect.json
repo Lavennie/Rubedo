@@ -1,7 +1,7 @@
 {
  "name": "Sound Circle",
  "category": "Sound Reactive/Visualizers",
- "icon": "⭕",
+ "icon": "icon.png",
  "order": 3,
  "audio": true,
  "description": "A round visualizer around a spot: spikes, a wobbling blob, a spinning record. Uses the sound of your project (a demo beat when there is none).",

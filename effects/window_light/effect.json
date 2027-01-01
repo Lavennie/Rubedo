@@ -1,7 +1,7 @@
 {
  "name": "Window & Shadow Light",
  "category": "Light/Lamps & Shadows",
- "icon": "🪟",
+ "icon": "icon.png",
  "order": 104,
  "toolbar": false,
  "description": "Sunlight through a window, blinds, leaves, bars or stained glass.",

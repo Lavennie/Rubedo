@@ -1,7 +1,7 @@
 {
  "name": "ASCII Art",
  "category": "Art Styles/Retro & Screens",
- "icon": "🔤",
+ "icon": "icon.png",
  "order": 77,
  "toolbar": false,
  "params": [
@@ -27,6 +27,7 @@
   },
   {
    "id": "color",
+   "needs": {"mode": [2]},
    "label": "Single color",
    "type": "color",
    "default": "#d7c2ff"

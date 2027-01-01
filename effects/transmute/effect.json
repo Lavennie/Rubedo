@@ -1,7 +1,7 @@
 {
  "name": "Turn to Stone / Gold",
  "category": "Magic & Fantasy/Transformations",
- "icon": "🗿",
+ "icon": "icon.png",
  "order": 112,
  "toolbar": false,
  "description": "A spot spreads into stone, gold, ice, crystal or obsidian.",

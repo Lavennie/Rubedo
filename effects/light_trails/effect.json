@@ -1,7 +1,7 @@
 {
  "name": "Light Trails",
  "category": "Light/Lasers & Neon",
- "icon": "🏎️",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "Long-exposure streaks of traffic along a line.",
@@ -109,12 +109,14 @@
   },
   {
    "id": "color",
+   "needs": {"colors": [2]},
    "label": "Color 1",
    "type": "color",
    "default": "#00e5ff"
   },
   {
    "id": "color2",
+   "needs": {"colors": [2]},
    "label": "Color 2",
    "type": "color",
    "default": "#ff2fa0"

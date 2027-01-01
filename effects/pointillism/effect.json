@@ -1,7 +1,7 @@
 {
  "name": "Pointillism",
  "category": "Art Styles/Comic & Graphic",
- "icon": "•",
+ "icon": "icon.png",
  "order": 38,
  "toolbar": false,
  "params": [

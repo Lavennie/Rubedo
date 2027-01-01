@@ -1,7 +1,7 @@
 {
  "name": "Camera Screen",
  "category": "Motion & Film/Movie Moments",
- "icon": "📹",
+ "icon": "icon.png",
  "order": 111,
  "toolbar": false,
  "description": "Video recorder, camcorder, security, phone or drone screen.",

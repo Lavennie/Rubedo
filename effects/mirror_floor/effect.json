@@ -1,7 +1,7 @@
 {
  "name": "Glossy Floor",
  "category": "Reflections/Water & Floors",
- "icon": "⬜",
+ "icon": "icon.png",
  "order": 18,
  "toolbar": false,
  "params": [

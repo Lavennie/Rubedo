@@ -1,7 +1,7 @@
 {
  "name": "Pixie Dust Trail",
  "category": "Magic & Fantasy/Creatures & Dust",
- "icon": "🧚",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "A sparkling trail that flies along a path you set.",

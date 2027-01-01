@@ -1,7 +1,7 @@
 {
  "name": "Banknote Engraving",
  "category": "Art Styles/Drawing",
- "icon": "💵",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "Banknote lines or a misprinted two-ink poster.",

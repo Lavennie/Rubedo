@@ -1,7 +1,7 @@
 {
  "name": "Shape Burst",
  "category": "Particles & Objects/Shapes & Creatures",
- "icon": "🎊",
+ "icon": "icon.png",
  "order": 106,
  "toolbar": false,
  "description": "Shapes, lines, hearts or stars popping out of a spot.",

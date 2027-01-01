@@ -1,7 +1,7 @@
 {
  "name": "LED Wall",
  "category": "Art Styles/Retro & Screens",
- "icon": "💡",
+ "icon": "icon.png",
  "order": 111,
  "toolbar": false,
  "description": "The picture on a wall of little lights.",

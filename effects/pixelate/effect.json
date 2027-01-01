@@ -1,7 +1,7 @@
 {
  "name": "Pixelate",
  "category": "Art Styles/Retro & Screens",
- "icon": "icon.svg",
+ "icon": "icon.png",
  "order": 30,
  "toolbar": true,
  "params": [

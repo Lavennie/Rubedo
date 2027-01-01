@@ -1,7 +1,7 @@
 {
  "name": "TV Static",
  "category": "Art Styles/Retro & Screens",
- "icon": "📡",
+ "icon": "icon.png",
  "order": 82,
  "toolbar": false,
  "params": [

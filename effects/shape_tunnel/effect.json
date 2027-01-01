@@ -1,7 +1,7 @@
 {
  "name": "Infinite Tunnel",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🕳️",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "An endless tunnel of circles, squares, stars or hearts.",

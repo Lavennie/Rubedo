@@ -1,7 +1,7 @@
 {
  "name": "Sweep Reveal",
  "category": "Art Styles/Sci-Fi",
- "icon": "🪄",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "A sweep that turns the picture into x-ray, sketch, thermal and more.",

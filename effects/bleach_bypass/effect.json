@@ -1,7 +1,7 @@
 {
  "name": "Bleach Bypass",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🧂",
+ "icon": "icon.png",
  "order": 29,
  "toolbar": false,
  "params": [

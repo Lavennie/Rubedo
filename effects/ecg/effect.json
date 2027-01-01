@@ -1,7 +1,7 @@
 {
  "name": "Heart Monitor",
  "category": "Motion & Film/Meters & Widgets",
- "icon": "💓",
+ "icon": "icon.png",
  "order": 13,
  "toolbar": false,
  "params": [

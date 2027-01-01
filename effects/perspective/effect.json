@@ -1,7 +1,7 @@
 {
  "name": "3D Tilt",
  "category": "Blur & Distort/Warp",
- "icon": "🎲",
+ "icon": "icon.png",
  "order": 37,
  "toolbar": false,
  "params": [

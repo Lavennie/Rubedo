@@ -1,7 +1,7 @@
 {
  "name": "Lattice",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "🕸",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

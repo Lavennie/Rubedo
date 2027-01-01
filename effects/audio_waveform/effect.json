@@ -1,7 +1,7 @@
 {
  "name": "Sound Wave",
  "category": "Sound Reactive/Visualizers",
- "icon": "〰️",
+ "icon": "icon.png",
  "order": 2,
  "audio": true,
  "description": "The waveform of the sound: a line, filled shape, ribbons or lightning. Uses the sound of your project (a demo beat when there is none).",

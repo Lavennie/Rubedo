@@ -1,7 +1,7 @@
 {
  "name": "Tracing Light",
  "category": "Light/Lasers & Neon",
- "icon": "🔦",
+ "icon": "icon.png",
  "order": 117,
  "toolbar": false,
  "description": "A light runs along the outlines of the picture.",

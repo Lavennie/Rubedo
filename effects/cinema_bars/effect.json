@@ -1,7 +1,7 @@
 {
  "name": "Movie Bars",
  "category": "Motion & Film/Movie Moments",
- "icon": "🎬",
+ "icon": "icon.png",
  "order": 113,
  "toolbar": false,
  "description": "Black bars slide in for a movie look.",

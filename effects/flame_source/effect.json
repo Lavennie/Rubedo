@@ -1,7 +1,7 @@
 {
  "name": "Campfire, Torch & Candles",
  "category": "Elements/Fire",
- "icon": "🔥",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "A real fire: campfire, torch, candles, gas flame or barrel.",

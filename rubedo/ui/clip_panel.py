@@ -4,9 +4,9 @@ from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QPushButton,
                                QCheckBox, QPlainTextEdit)
 
-from ..edit.model import FITS
+from ..edit.model import (FITS, SINGER_COLORS, SINGER_HEIGHTS, TEXT_STYLE, solid_color, solid_image)
 from .color_picker import HexColorButton
-from .panels import Group, Body, ParamRow, WheelGuard
+from .panels import Group, Body, ParamRow, WheelGuard, with_reset
 from .widgets import spin, scrub_for, WheelCombo
 
 FIT_NAMES = {"fit": "Fit inside the picture", "fill": "Fill the picture (crops)",
@@ -74,7 +74,18 @@ class ClipPanel(QScrollArea):
         self.page.done(merge)
 
     # -- fields -------------------------------------------------------------------
-    def number(self, form, label, lo, hi, step, decimals, suffix, get, set_, merge):
+    def resettable(self, widget, changed, reset):
+        """The field with a reset button, which is lit when `changed()`."""
+        holder, button = with_reset(widget, reset)
+        self.refreshers.append(lambda: button.setEnabled(bool(self.clips()) and changed()))
+        return holder
+
+    def defaulted(self, widget, get, set_, default, merge):
+        return self.resettable(
+            widget, lambda: any(get(c) != default for c in self.clips()),
+            lambda: self.change(lambda c: set_(c, default), (merge, "reset")))
+
+    def number(self, form, label, lo, hi, step, decimals, suffix, get, set_, merge, default=None):
         widget = spin(lo, hi, 0, step, decimals, suffix)
 
         def refresh():
@@ -86,10 +97,11 @@ class ClipPanel(QScrollArea):
                 widget.set_mixed(max(values) - min(values) > 1e-4)
         widget.valueChanged.connect(lambda v: self.change(lambda c: set_(c, v), (merge,)))
         self.refreshers.append(refresh)
-        form.addRow(scrub_for(label, widget, self.doc, step / 5), widget)
+        form.addRow(scrub_for(label, widget, self.doc, step / 5),
+                    widget if default is None else self.defaulted(widget, get, set_, default, merge))
         return widget
 
-    def choice(self, form, label, options, get, set_, merge):
+    def choice(self, form, label, options, get, set_, merge, default=None):
         """options: [(value, name)]"""
         widget = WheelCombo()
         for value, name in options:
@@ -103,7 +115,7 @@ class ClipPanel(QScrollArea):
         widget.currentIndexChanged.connect(
             lambda i: i >= 0 and self.change(lambda c: set_(c, widget.itemData(i)), (merge,)))
         self.refreshers.append(refresh)
-        form.addRow(label, widget)
+        form.addRow(label, widget if default is None else self.defaulted(widget, get, set_, default, merge))
         return widget
 
     # -- groups ---------------------------------------------------------------------
@@ -143,10 +155,16 @@ class ClipPanel(QScrollArea):
                     self.page.set_length, "clip-length")
         if all(c.media_duration for c in clips):
             self.number(form, "Skip into file", 0, 36000, 0.1, 2, " s", lambda c: c.src_in,
-                        self.page.set_src_in, "clip-in")
-        if all(c.kind in ("video", "image") for c in clips):
+                        self.page.set_src_in, "clip-in", 0.0)
+        if all(solid_color(c) for c in clips):
+            button = color_button(lambda: solid_color(self.clips()[-1]) if self.clips() else "#000000",
+                                  lambda v: self.change(lambda c: setattr(c, "image", solid_image(v)),
+                                                        ("color",)))
+            self.refreshers.append(lambda: self.clips() and solid_color(self.clips()[-1]) and button.refresh())
+            form.addRow("Color", button)
+        elif all(c.kind in ("video", "image") for c in clips):
             self.choice(form, "Scaling", [(f, FIT_NAMES[f]) for f in FITS], lambda c: c.fit,
-                        lambda c, v: setattr(c, "fit", v), "fit")
+                        lambda c, v: setattr(c, "fit", v), "fit", "fit")
         box.addWidget(group)
 
     def animation_group(self, box):
@@ -162,9 +180,9 @@ class ClipPanel(QScrollArea):
         group = Group("Fades and transition", "timing")
         form = QFormLayout(group)
         self.number(form, "Fade in", 0, 60, 0.1, 2, " s", lambda c: c.fade_in,
-                    lambda c, v: setattr(c, "fade_in", min(v, c.duration)), "fade-in")
+                    lambda c, v: setattr(c, "fade_in", min(v, c.duration)), "fade-in", 0.0)
         self.number(form, "Fade out", 0, 60, 0.1, 2, " s", lambda c: c.fade_out,
-                    lambda c, v: setattr(c, "fade_out", min(v, c.duration)), "fade-out")
+                    lambda c, v: setattr(c, "fade_out", min(v, c.duration)), "fade-out", 0.0)
         if all(c.kind != "audio" for c in clips):
             self.transition_rows(form, clips, "transition", "transition_len", "transition_params",
                                  "Comes in with",
@@ -188,7 +206,7 @@ class ClipPanel(QScrollArea):
         if not effect:
             return
         self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: getattr(c, length),
-                    lambda c, v: setattr(c, length, v), length)
+                    lambda c, v: setattr(c, length, v), length, 0.8)
         for param in effect.params:
             def get(c, p=param):
                 return p.clamp(getattr(c, params).get(p.id, p.default))
@@ -197,17 +215,19 @@ class ClipPanel(QScrollArea):
                 setattr(c, params, {**getattr(c, params), p.id: p.clamp(v)})
             merge = attr + param.id
             if param.type == "choice":
-                self.choice(form, param.label, list(enumerate(param.options)), get, set_, merge)
+                self.choice(form, param.label, list(enumerate(param.options)), get, set_, merge, param.default)
             elif param.type == "bool":
-                self.choice(form, param.label, [(0, "No"), (1, "Yes")], get, set_, merge)
+                self.choice(form, param.label, [(0, "No"), (1, "Yes")], get, set_, merge, param.default)
             elif param.type == "color":
                 button = color_button(lambda g=get: f"#{g(self.clips()[-1]):06x}",
                                       lambda v, s=set_, m=merge: self.change(
                                           lambda c: s(c, int(v.lstrip("#")[-6:], 16)), (m,)))
-                form.addRow(param.label, button)
+                self.refreshers.append(lambda b=button: self.clips() and b.refresh())
+                form.addRow(param.label, self.defaulted(button, get, set_, param.default, merge))
             else:
                 self.number(form, param.label, param.min, param.max, param.step or 0.05,
-                            0 if param.type == "int" else 3 if param.step < 0.01 else 2, "", get, set_, merge)
+                            0 if param.type == "int" else 3 if param.step < 0.01 else 2, "", get, set_, merge,
+                            param.default)
 
     def rebuild_later(self):
         from PySide6.QtCore import QTimer
@@ -263,6 +283,26 @@ class ClipPanel(QScrollArea):
             else:
                 self.change(lambda c: setattr(c, "style", {**c.style, key: value}), ("style", key))
 
+        def usual(c, key):
+            """What a style setting returns to when reset."""
+            if lyrics and not shared:
+                return track.style.get(key, TEXT_STYLE[key])
+            return TEXT_STYLE[key]
+
+        def reset_style(key):
+            if shared:
+                track.style = {k: v for k, v in track.style.items() if k != key}
+                for c in track.clips:
+                    c.style = {k: v for k, v in c.style.items() if k != key}
+                self.page.done(("style-reset", key))
+            else:
+                self.change(lambda c: setattr(c, "style", {k: v for k, v in c.style.items() if k != key}),
+                            ("style-reset", key))
+
+        def with_style_reset(widget, key):
+            return self.resettable(widget, lambda: any(style_of(c)[key] != usual(c, key) for c in self.clips()),
+                                   lambda: reset_style(key))
+
         font = WheelCombo()
         font.addItem("(default)", "")
         for family in QFontDatabase.families():
@@ -275,7 +315,7 @@ class ClipPanel(QScrollArea):
             with QSignalBlocker(font):
                 font.setCurrentIndex(font.findData(next(iter(values))) if len(values) == 1 else -1)
         self.refreshers.append(refresh_font)
-        form.addRow("Font", font)
+        form.addRow("Font", with_style_reset(font, "font"))
         for label, key, lo, hi, step in (("Size (% of height)", "size", 1, 60, 0.5),
                                          ("Outline", "outline", 0, 40, 1)):
             widget = spin(lo, hi, 0, step, 1)
@@ -288,7 +328,7 @@ class ClipPanel(QScrollArea):
                         widget.set_mixed(max(values) != min(values))
             widget.valueChanged.connect(lambda v, key=key: set_style(key, v))
             self.refreshers.append(refresh)
-            form.addRow(scrub_for(label, widget, self.doc, step / 4), widget)
+            form.addRow(scrub_for(label, widget, self.doc, step / 4), with_style_reset(widget, key))
         for label, key in (("Bold", "bold"), ("Italic", "italic"), ("Background box", "box")):
             check = QCheckBox(label)
 
@@ -297,10 +337,10 @@ class ClipPanel(QScrollArea):
                     check.setChecked(all(style_of(c)[key] for c in self.clips()))
             check.clicked.connect(lambda v, key=key: set_style(key, v))
             self.refreshers.append(refresh)
-            form.addRow(check)
+            form.addRow(with_style_reset(check, key))
 
-        for label, key in (("Text colour", "color"), ("Outline colour", "outline_color"),
-                           ("Box colour", "box_color")):
+        for label, key in (("Text color", "color"), ("Outline color", "outline_color"),
+                           ("Box color", "box_color")):
             if lyrics and key == "color":
                 def set_color(value):
                     for lane in {c.lane for c in self.clips()}:
@@ -310,11 +350,18 @@ class ClipPanel(QScrollArea):
                     self.page.done(("singer-color",))
                 button = color_button(lambda: track.singers[min(first.lane, len(track.singers) - 1)]["color"],
                                       set_color)
-                label = "Singer's colour"
+                label = "Singer's color"
+                lane = min(first.lane, len(track.singers) - 1)
+                original = SINGER_COLORS[lane % len(SINGER_COLORS)]
+                holder = self.resettable(
+                    button, lambda lane=lane, original=original: track.singers[lane]["color"] != original,
+                    lambda set_color=set_color, original=original: set_color(original))
             else:
                 button = color_button(lambda key=key: style_of(first)[key],
                                       lambda v, key=key: set_style(key, v))
-            form.addRow(label, button)
+                holder = with_style_reset(button, key)
+            self.refreshers.append(lambda b=button: self.clips() and b.refresh())
+            form.addRow(label, holder)
         if lyrics:
             height = spin(-50, 50, 0, 1, 1, " %")
             height.setToolTip("Where this singer's lines appear: negative is above the middle.")
@@ -328,5 +375,9 @@ class ClipPanel(QScrollArea):
                 self.page.done(("singer-y",))
             height.valueChanged.connect(set_height)
             self.refreshers.append(refresh_height)
-            form.addRow(scrub_for("Singer's height", height, self.doc, 0.3), height)
+            lane = min(first.lane, len(track.singers) - 1)
+            original = SINGER_HEIGHTS[lane % len(SINGER_HEIGHTS)]
+            form.addRow(scrub_for("Singer's height", height, self.doc, 0.3),
+                        self.resettable(height, lambda: track.singers[lane]["y"] != original,
+                                        lambda: set_height(original)))
         box.addWidget(group)

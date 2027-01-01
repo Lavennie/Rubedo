@@ -1,7 +1,7 @@
 {
  "name": "Supernova",
  "category": "Explosions & Breaking/Explosions",
- "icon": "🌟",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "Light gathers, then bursts into a star explosion.",

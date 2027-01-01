@@ -1,7 +1,7 @@
 {
  "name": "Magic Circle",
  "category": "Magic & Fantasy/Circles & Portals",
- "icon": "🔯",
+ "icon": "icon.png",
  "order": 101,
  "toolbar": false,
  "description": "A glowing circle of runes that draws itself and turns. Lay it flat on the floor.",

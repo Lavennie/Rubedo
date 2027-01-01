@@ -1,7 +1,7 @@
 {
  "name": "Droplets on Screen",
  "category": "Elements/Water",
- "icon": "💧",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": true,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Duotone",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🎨",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": true,
  "params": [
@@ -22,12 +22,14 @@
   },
   {
    "id": "dark",
+   "needs": {"style": [6]},
    "label": "Custom dark",
    "type": "color",
    "default": "#1a0b33"
   },
   {
    "id": "light",
+   "needs": {"style": [6]},
    "label": "Custom light",
    "type": "color",
    "default": "#e8d6ff"

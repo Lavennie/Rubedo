@@ -1,7 +1,7 @@
 {
  "name": "Low Poly",
  "category": "Art Styles/Crafts & Materials",
- "icon": "🔺",
+ "icon": "icon.png",
  "order": 39,
  "toolbar": false,
  "params": [
@@ -39,6 +39,7 @@
   },
   {
    "id": "color",
+   "needs": {"wire": {"instead_of": 0, "set": 0.5}},
    "label": "Wire color",
    "type": "color",
    "default": "#c9a8ff"

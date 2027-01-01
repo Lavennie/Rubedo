@@ -1,7 +1,7 @@
 {
  "name": "Passing Cloud Shadows",
  "category": "Elements/Weather",
- "icon": "🌥️",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "Shadows of clouds drifting across the scene.",

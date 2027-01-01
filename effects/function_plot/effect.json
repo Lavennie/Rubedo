@@ -1,7 +1,7 @@
 {
  "name": "Graph Plotter",
  "category": "Backgrounds & Generators/Math",
- "icon": "📈",
+ "icon": "icon.png",
  "order": 102,
  "toolbar": false,
  "description": "Draws a glowing graph: waves, hearts, butterflies and more.",

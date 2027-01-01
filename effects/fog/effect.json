@@ -1,7 +1,7 @@
 {
  "name": "Fog",
  "category": "Elements/Weather",
- "icon": "🌫",
+ "icon": "icon.png",
  "order": 84,
  "toolbar": true,
  "params": [

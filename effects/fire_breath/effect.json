@@ -1,7 +1,7 @@
 {
  "name": "Fire Breath",
  "category": "Elements/Fire",
- "icon": "🐉",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "Fire, frost, poison or shadow breathed along a line.",

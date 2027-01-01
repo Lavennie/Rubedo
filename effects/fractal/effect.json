@@ -1,7 +1,7 @@
 {
  "name": "Fractal",
  "category": "Backgrounds & Generators/Math",
- "icon": "🔱",
+ "icon": "icon.png",
  "order": 20,
  "toolbar": false,
  "params": [

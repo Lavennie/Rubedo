@@ -1,7 +1,7 @@
 {
  "name": "Comic Book",
  "category": "Art Styles/Comic & Graphic",
- "icon": "💬",
+ "icon": "icon.png",
  "order": 35,
  "toolbar": false,
  "params": [

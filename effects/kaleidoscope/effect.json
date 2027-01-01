@@ -1,7 +1,7 @@
 {
  "name": "Kaleidoscope",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "❄",
+ "icon": "icon.png",
  "order": 24,
  "toolbar": true,
  "params": [

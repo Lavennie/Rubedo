@@ -1,7 +1,7 @@
 {
  "name": "Rain on Puddles",
  "category": "Elements/Water",
- "icon": "💧",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "A wet ground with raindrop rings and reflections below a line you drag.",

@@ -1,7 +1,7 @@
 {
  "name": "Fireworks",
  "category": "Explosions & Breaking/Explosions",
- "icon": "🎆",
+ "icon": "icon.png",
  "order": 11,
  "toolbar": false,
  "params": [
@@ -66,6 +66,7 @@
   },
   {
    "id": "color",
+   "needs": {"rainbow": {"instead_of": 1, "set": 0}},
    "label": "Color",
    "type": "color",
    "default": "#ffd36b"

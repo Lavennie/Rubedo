@@ -1,7 +1,7 @@
 {
  "name": "Solarize",
  "category": "Color & Tone/Basics",
- "icon": "☯",
+ "icon": "icon.png",
  "order": 25,
  "toolbar": false,
  "params": [

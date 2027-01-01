@@ -1,7 +1,7 @@
 {
  "name": "Night Vision",
  "category": "Color & Tone/Special Vision",
- "icon": "🦉",
+ "icon": "icon.png",
  "order": 27,
  "toolbar": false,
  "params": [

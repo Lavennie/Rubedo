@@ -1,7 +1,7 @@
 {
  "name": "Beat Pulse",
  "category": "Motion & Film/Animation",
- "icon": "❤",
+ "icon": "icon.png",
  "order": 62,
  "toolbar": true,
  "params": [

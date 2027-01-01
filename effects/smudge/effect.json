@@ -1,7 +1,7 @@
 {
  "name": "Smudged",
  "category": "Art Styles/Painting",
- "icon": "👉",
+ "icon": "icon.png",
  "order": 12,
  "toolbar": false,
  "params": [

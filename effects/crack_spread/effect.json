@@ -1,7 +1,7 @@
 {
  "name": "Spreading Cracks",
  "category": "Explosions & Breaking/Breaking & Cracks",
- "icon": "🕸️",
+ "icon": "icon.png",
  "order": 114,
  "toolbar": false,
  "description": "Cracks grow across glass, glowing earth, ice or reality itself.",

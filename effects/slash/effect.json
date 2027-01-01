@@ -1,7 +1,7 @@
 {
  "name": "Slash",
  "category": "Manga & Horror/Blood & Horror",
- "icon": "🗡️",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "A sword cut, claw marks, a deep wound or an energy slash along a line.",

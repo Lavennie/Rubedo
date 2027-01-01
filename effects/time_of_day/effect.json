@@ -1,7 +1,7 @@
 {
  "name": "Time of Day",
  "category": "Elements/Sky & Seasons",
- "icon": "🌗",
+ "icon": "icon.png",
  "order": 101,
  "toolbar": false,
  "description": "Relights the picture for sunrise, sunset, blue hour or night.",

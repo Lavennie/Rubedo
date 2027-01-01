@@ -85,8 +85,31 @@ class WheelGuard(QObject):
         return False
 
 
+def reset_button(action):
+    button = QToolButton()
+    button.setText("↺")
+    button.setObjectName("reset")
+    button.setToolTip("Back to the default value")
+    button.clicked.connect(lambda _=False: action())
+    return button
+
+
+def with_reset(widget, action):
+    """(holder, button): a field with its reset button beside it."""
+    holder = QWidget()
+    row = QHBoxLayout(holder)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.addWidget(widget, 1)
+    button = reset_button(action)
+    row.addWidget(button)
+    return holder, button
+
+
+TOOL_DEFAULTS = {"node_radius": 0.12, "node_strength": 1.0, "warp_radius": 0.12, "warp_strength": 1.0}
+
+
 class ParamRow:
-    """Draggable name, slider, number box and keyframe button for one property."""
+    """Draggable name, slider, number box, reset and keyframe buttons for one property."""
     TICKS = 1000
 
     def __init__(self, doc, param, grid, row, canvas=None):
@@ -111,7 +134,11 @@ class ParamRow:
             name.addWidget(mark)
         name.addWidget(self.label, 1)
         grid.addLayout(name, row, 0, 1, 2)
-        grid.addWidget(self.key, row, 2)
+        self.reset = reset_button(self.to_default)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.reset)
+        buttons.addWidget(self.key)
+        grid.addLayout(buttons, row, 2, Qt.AlignRight)
         self.slider = None
         self.before = None
         if param.type == "color":
@@ -152,6 +179,8 @@ class ParamRow:
     def color_started(self):
         self.doc.focus_param(self.param.id)
         tracks = [l.track(p) for l, p in self.targets()]
+        tracks += [l.track(self.doc.effects[l.effect_id].param(pid))          # Cancel restores these too
+                   for l, p in self.targets() for pid in p.needs]
         self.before = [(t, t.value, [(k, k.v) for k in t.keys]) for t in tracks]
         self.doc.interacting = True
 
@@ -182,7 +211,8 @@ class ParamRow:
         def tool(label, lo, hi, step, attr):
             widget = spin(lo, hi, getattr(overlay, attr), step, 2)
             widget.valueChanged.connect(lambda v: (setattr(overlay, attr, v), self.canvas.update()))
-            form.addRow(label, widget)
+            default = TOOL_DEFAULTS[attr]
+            form.addRow(label, with_reset(widget, lambda: widget.setValue(default))[0])
             self.tools.append((widget, attr))
 
         self.tools = []
@@ -315,13 +345,42 @@ class ParamRow:
         chosen = self.chosen_keys()
         if len(chosen) > 1:
             for layer, key in chosen:
-                key.v = self.doc.effects[layer.effect_id].param(self.param.id).clamp(value)
+                param = self.doc.effects[layer.effect_id].param(self.param.id)
+                key.v = param.clamp(value)
+                self.apply_needs(layer, param)
         else:
             for layer, param in self.targets():
                 self.doc.set_value(layer, param, value)
                 self.apply_set(layer, param, value)
+                self.apply_needs(layer, param)
         self.doc.changed.emit()
         self.doc.commit(("value", tuple(self.doc.selected), self.param.id))
+
+    def to_default(self):
+        """The property (or its selected keyframes) goes back to the value it started with."""
+        self.doc.focus_param(self.param.id)
+        chosen = self.chosen_keys()
+        if len(chosen) > 1:
+            for layer, key in chosen:
+                key.v = self.doc.effects[layer.effect_id].param(self.param.id).default
+        else:
+            for layer, param in self.targets():
+                self.doc.set_value(layer, param, param.default)
+                self.apply_set(layer, param, param.default)
+        self.doc.changed.emit()
+        self.doc.commit()
+
+    def apply_needs(self, layer, param):
+        """A picked color should show: switches the Color choice to Custom, and the like."""
+        effect = self.doc.effects[layer.effect_id]
+        for pid, rule in param.needs.items():
+            other = effect.param(pid)
+            current = layer.value(other, self.doc.time)
+            if isinstance(rule, list):
+                if int(current) not in rule:
+                    self.doc.set_value(layer, other, rule[0])
+            elif abs(current - rule["instead_of"]) < 1e-6:
+                self.doc.set_value(layer, other, rule["set"])
 
     def apply_set(self, layer, param, value):
         """Some choices bring other settings with them (a kind of flower and its colours)."""
@@ -372,6 +431,9 @@ class ParamRow:
             values = [k.v for _, k in keys]
             v = doc.effect.param(self.param.id).clamp(values[0])
         mixed = max(values) - min(values) > 1e-6
+        defaults = ([self.doc.effects[l.effect_id].param(self.param.id).default for l, _ in keys]
+                    if len(keys) > 1 else [p.default for _, p in targets])
+        self.reset.setEnabled(any(abs(a - b) > 1e-6 for a, b in zip(values, defaults)))
         with QSignalBlocker(self.editor):
             if self.param.type == "color":
                 if self.before is None:
@@ -716,8 +778,9 @@ class PropertyPanel(QScrollArea):
         soft.valueChanged.connect(lambda v: (setattr(c, "softness", v / 100), c.update()))
         form.addRow(self.erase)
         form.addRow(show)
-        form.addRow(scrub_for("Radius", self.size, doc, 1), self.size)
-        form.addRow(scrub_for("Softness", soft, doc, 0.5), soft)
+        form.addRow(scrub_for("Radius", self.size, doc, 1),
+                    with_reset(self.size, lambda: self.size.setValue(60))[0])
+        form.addRow(scrub_for("Softness", soft, doc, 0.5), with_reset(soft, lambda: soft.setValue(50))[0])
         row = QHBoxLayout()
         for text, kind in (("Everywhere", "full"), ("Clear", "clear"), ("Invert", "invert")):
             b = QPushButton(text)

@@ -1,7 +1,7 @@
 {
  "name": "Wind",
  "category": "Elements/Weather",
- "icon": "🍃",
+ "icon": "icon.png",
  "order": 14,
  "toolbar": true,
  "description": "Paint energy and drag to set which way the wind blows.",
@@ -72,6 +72,7 @@
   },
   {
    "id": "bits",
+   "needs": {"leaves": {"instead_of": 0, "set": 40}},
    "label": "Bit color",
    "type": "color",
    "default": "#8fb34a"

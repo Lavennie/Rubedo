@@ -1,7 +1,7 @@
 {
  "name": "Twinkles",
  "category": "Particles & Objects/Floating",
- "icon": "✨",
+ "icon": "icon.png",
  "order": 82,
  "toolbar": true,
  "params": [

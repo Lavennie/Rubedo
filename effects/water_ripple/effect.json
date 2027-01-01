@@ -1,7 +1,7 @@
 {
  "name": "Water Ripple",
  "category": "Blur & Distort/Water & Heat",
- "icon": "icon.svg",
+ "icon": "icon.png",
  "order": 20,
  "toolbar": true,
  "description": "Waves on a water surface; paint energy to limit where.",

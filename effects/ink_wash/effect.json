@@ -1,7 +1,7 @@
 {
  "name": "Ink Wash",
  "category": "Art Styles/Painting",
- "icon": "🖋",
+ "icon": "icon.png",
  "order": 21,
  "toolbar": false,
  "params": [

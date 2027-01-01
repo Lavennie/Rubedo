@@ -1,7 +1,7 @@
 {
  "name": "Screen Break",
  "category": "Explosions & Breaking/Breaking & Cracks",
- "icon": "💥",
+ "icon": "icon.png",
  "order": 113,
  "toolbar": false,
  "description": "The picture breaks into pieces that fall, fly apart or come together.",

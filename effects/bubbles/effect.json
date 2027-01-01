@@ -1,7 +1,7 @@
 {
  "name": "Floating Bubbles",
  "category": "Elements/Water",
- "icon": "🫧",
+ "icon": "icon.png",
  "order": 10,
  "toolbar": true,
  "params": [

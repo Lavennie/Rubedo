@@ -27,6 +27,7 @@ DEFAULTS = {
     "last_folders": {},            # "open", "save", "export" -> the folder used last
     "recent": [],                  # files opened or saved, newest first
     "recent_count": 10,            # how many of them File > Open recent offers (0: none)
+    "associated_folder": "",       # where Rubedo was when .rubedo files were tied to it
     "check_updates": True,         # look for a newer release when the app starts
     "colors": [],                  # [{"name", "color": "#rrggbb"}] saved in any colour picker
 }

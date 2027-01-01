@@ -1,7 +1,7 @@
 {
  "name": "Countdown",
  "category": "Motion & Film/Movie Moments",
- "icon": "⏱️",
+ "icon": "icon.png",
  "order": 110,
  "toolbar": false,
  "description": "3, 2, 1 as old film, neon, game or digital clock.",

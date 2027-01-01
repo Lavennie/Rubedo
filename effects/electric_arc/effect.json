@@ -1,7 +1,7 @@
 {
  "name": "Electric Arc",
  "category": "Magic & Fantasy/Energy",
- "icon": "⚡",
+ "icon": "icon.png",
  "order": 104,
  "toolbar": false,
  "description": "Lightning jumping between two points you drag.",

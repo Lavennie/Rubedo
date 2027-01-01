@@ -1,7 +1,7 @@
 {
  "name": "Earthquake",
  "category": "Motion & Film/Camera",
- "icon": "🌋",
+ "icon": "icon.png",
  "order": 64,
  "toolbar": false,
  "params": [

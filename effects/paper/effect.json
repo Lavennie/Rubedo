@@ -1,7 +1,7 @@
 {
  "name": "Paper",
  "category": "Art Styles/Crafts & Materials",
- "icon": "📄",
+ "icon": "icon.png",
  "order": 17,
  "toolbar": false,
  "params": [

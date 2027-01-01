@@ -1,7 +1,7 @@
 {
  "name": "Heartbeat Flash",
  "category": "Light/Stage & Alarms",
- "icon": "💓",
+ "icon": "icon.png",
  "order": 58,
  "toolbar": false,
  "params": [

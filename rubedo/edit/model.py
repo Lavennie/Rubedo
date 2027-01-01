@@ -53,6 +53,28 @@ def new_id():
     return uuid.uuid4().hex[:12]
 
 
+SOLID = 16              # side of the picture behind a flat color clip; it is stretched to the canvas
+
+
+def solid_image(color):
+    """A flat picture of a "#rrggbb" color."""
+    return np.full((SOLID, SOLID, 3), list(bytes.fromhex(color[-6:])), np.uint8)
+
+
+def solid_color(clip):
+    """The "#rrggbb" of a flat color clip, or None for any other clip."""
+    image = clip.image
+    if clip.kind != "image" or clip.path or image is None or image.shape != (SOLID, SOLID, 3) \
+            or not (image == image[0, 0]).all():
+        return None
+    return "#" + bytes(image[0, 0]).hex()
+
+
+def solid_clip(color, duration):
+    return Clip("image", duration=duration, name="Color background", fit="stretch",
+                image=solid_image(color))
+
+
 @dataclass(eq=False)
 class Clip:
     kind: str                          # video, image, audio, text
@@ -78,6 +100,7 @@ class Clip:
     transition_out_len: float = 0.8
     transition_out_params: dict = field(default_factory=dict)
     children: list = field(default_factory=list)   # joined clips, played as this one
+    stretch: float = 1.0               # pictures and text: how far their timing was stretched
 
     @property
     def end(self):
@@ -105,6 +128,18 @@ class Clip:
         total = sum(self.value("speed", (i + 0.5) * dx) for i in range(steps)) * dx
         total += max(0.0, local - inside) * self.value("speed", self.duration)
         return self.src_in + total / 100
+
+    def time_scale(self):
+        """The clip's speed in percent, or None where it changes along the clip."""
+        if "speed" not in KIND_PROPS[self.kind]:
+            return 100.0 / max(1e-6, self.stretch)
+        track = self.tracks.get("speed")
+        if track is None:
+            return 100.0
+        if track.animated:
+            values = [k.v for k in track.keys]
+            return values[0] if max(values) - min(values) < 0.5 else None
+        return track.value
 
     def fade(self, local):
         f = 1.0

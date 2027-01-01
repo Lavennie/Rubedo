@@ -1,7 +1,7 @@
 {
  "name": "Censor",
  "category": "Motion & Film/Movie Moments",
- "icon": "🙈",
+ "icon": "icon.png",
  "order": 114,
  "toolbar": false,
  "description": "Hides a spot with pixels, blur, a bar, scribbles or a sticker.",

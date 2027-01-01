@@ -19,6 +19,9 @@ from .. import themes, liquify
 
 GRAB = 10          # how close (pixels) counts as on a handle
 ARM = 56           # length of a direction arrow
+CLICK = 4          # moving less than this (pixels) is still a click
+HELD = 4           # a liquify click held for this many dabs keeps what it built up
+CLICK_STRENGTH = 4       # otherwise it counts as this many
 OPACITY = 0.55           # how solid handles and the mask tint are drawn over the picture
 
 
@@ -209,18 +212,26 @@ class EffectHandles(QObject):
             return False
         pos = e.position()
         found = self.hit(pos)
-        if e.button() == Qt.RightButton:
-            if found and found[1] == "node":
-                spec = self.specs[found[0]]
-                nodes = [dict(n) for n in self.nodes(spec)]
-                del nodes[found[2]]
-                self.put(spec["param"], nodes)
-                self.doc.changed.emit()
-                self.doc.commit()
-                return True
-            return False
+        erase = e.button() == Qt.RightButton
         x, y = self.norm(pos)
-        if found:
+        inside = -0.1 <= x <= 1.1 and -0.1 <= y <= 1.1
+        if erase:                                  # the right button rubs out what was painted
+            painted = self.paint_spec()
+            if painted is None or not inside or (found and found[1] != "node"):
+                return False
+            spec = painted[1]
+            self.doc.interacting = True
+            if spec["type"] == "field":
+                self._drag = {"spec": spec, "part": "rub", "start": QPointF(pos)}
+                if found:                          # a click on a dot takes just that one
+                    nodes = [dict(n) for n in self.nodes(spec)]
+                    del nodes[found[2]]
+                    self.put(spec["param"], nodes)
+                else:
+                    self._rub(pos)
+            else:
+                self._start_brush(spec, pos, "restore")
+        elif found:
             i, part, extra = found
             spec = self.specs[i]
             self._drag = {"spec": spec, "part": part, "extra": extra, "start": QPointF(pos)}
@@ -235,19 +246,17 @@ class EffectHandles(QObject):
                 self._drag["direct"] = bool(e.modifiers() & Qt.ShiftModifier)
         else:
             painted = self.paint_spec()
-            if painted is None or not (-0.1 <= x <= 1.1 and -0.1 <= y <= 1.1):
+            if painted is None or not inside:
                 return False
             spec = painted[1]
-            self._drag = {"spec": spec, "part": spec["type"], "last": (x, y), "mouse": (x, y)}
             self.doc.interacting = True
             if spec["type"] == "field":
+                self._drag = {"spec": spec, "part": "field", "last": (x, y), "start": QPointF(pos)}
                 node = {"x": x, "y": y, "r": self.node_radius, "s": self.node_strength, "dx": 0.0, "dy": 0.0}
                 self._drag["count"] = 1
                 self.put(spec["param"], [*self.nodes(spec), node])
             else:
-                self._stamp(x, y, 0.0, 0.0)
-                if self.warp_tool != "push":
-                    self._hold.start()
+                self._start_brush(spec, pos, self.warp_tool)
         self.doc.interacting = True
         self.doc.changed.emit()
         return True
@@ -323,7 +332,12 @@ class EffectHandles(QObject):
         elif part == "field":
             self._chain(spec, x, y)
         elif part == "warp":
+            if _dist(pos, d["start"]) > CLICK:
+                d["moved"] = True
             self._brush(x, y)
+        elif part == "rub":
+            if _dist(pos, d["start"]) > CLICK:
+                self._rub(pos)
         self.doc.changed.emit()
         return True
 
@@ -343,18 +357,50 @@ class EffectHandles(QObject):
         d["last"] = (x, y)
         self.put(spec["param"], nodes)
 
-    def _stamp(self, x, y, dx, dy):
-        spec = self._drag["spec"]
-        stroke = {"tool": self.warp_tool, "x": round(x, 4), "y": round(y, 4), "dx": round(dx, 4),
-                  "dy": round(dy, 4), "r": self.warp_radius, "s": self.warp_strength}
-        if self.warp_tool == "push" and not dx and not dy:
+    def _start_brush(self, spec, pos, tool):
+        x, y = self.norm(pos)
+        self._drag = {"spec": spec, "part": "warp", "start": QPointF(pos), "last": (x, y), "mouse": (x, y),
+                      "first": (x, y), "tool": tool, "moved": False, "made": {}}
+        self.canvas.renderer.full_liquify = set(self.doc.layers)
+        self._stamp(x, y, 0.0, 0.0)
+        if tool != "push":
+            self._hold.start()
+
+    def _stamp(self, x, y, dx, dy, tool=None, strength=None, instead=False):
+        """Adds one dab to every selected liquify. instead: it replaces what this drag made so far."""
+        d, doc = self._drag, self.doc
+        tool = tool or d["tool"]
+        if tool == "push" and not dx and not dy:
             return
-        doc = self.doc
+        stroke = {"tool": tool, "x": round(x, 4), "y": round(y, 4), "dx": round(dx, 4),
+                  "dy": round(dy, 4), "r": self.warp_radius, "s": strength or self.warp_strength}
         for layer in doc.layers:
             effect = doc.effects.get(layer.effect_id)
-            if effect and effect.id == doc.effect.id:
-                param = effect.param(spec["param"])
-                layer.add_stroke(param, stroke, doc.key_time(layer, param.id), doc.time, doc.tol, doc.aspect)
+            if not effect or effect.id != doc.effect.id:
+                continue
+            param = effect.param(d["spec"]["param"])
+            if tool == "restore" and not layer.value(param, doc.time):
+                continue                       # nothing there to rub out
+            made = d["made"].get(layer, 0)
+            layer.add_stroke(param, stroke, doc.key_time(layer, param.id), doc.time, doc.tol, doc.aspect,
+                             made if instead else 0)
+            d["made"][layer] = 1 if instead else made + 1
+
+    def _click(self):
+        """A click without dragging still has a clear effect: a bulge, or the chosen tool at once."""
+        d = self._drag
+        if not d["moved"] and max(d["made"].values(), default=0) < HELD:
+            tool = "bloat" if d["tool"] == "push" else d["tool"]
+            self._stamp(*d["first"], 0.0, 0.0, tool, self.warp_strength * CLICK_STRENGTH, instead=True)
+
+    def _rub(self, pos):
+        """Removes the energy dots under the brush."""
+        spec = self._drag["spec"]
+        reach = max(GRAB, self.node_radius * self.canvas.target_rect().height())
+        nodes = self.nodes(spec)
+        kept = [n for n in nodes if _dist(pos, self.node_screen(n)[0]) > reach]
+        if len(kept) < len(nodes):
+            self.put(spec["param"], [dict(n) for n in kept])
 
     def _brush(self, x, y):
         d = self._drag
@@ -373,6 +419,9 @@ class EffectHandles(QObject):
     def release(self, _=None):
         if self._drag is None:
             return False
+        if self._drag["part"] == "warp":
+            self._click()
+            self.canvas.renderer.full_liquify = set()
         self._drag = None
         self._hold.stop()
         self.doc.end_interaction()
@@ -383,7 +432,7 @@ class EffectHandles(QObject):
         """Over a field node: its size. With Ctrl anywhere on a painted effect: the brush size."""
         if not self.specs:
             return False
-        factor = 1.0015 ** e.angleDelta().y()
+        factor = 1.0015 ** -e.angleDelta().y()          # the same way round as the mask brush
         found = self.hit(e.position())
         if found and found[1] == "node":
             spec = self.specs[found[0]]
@@ -485,9 +534,9 @@ class EffectHandles(QObject):
                 * self.canvas.target_rect().height()
             _outline(p, lambda: p.drawEllipse(self._mouse, r, r), width=1)
         if painted:
-            text = ("Click or drag to add energy • drag a dot to move it, Shift+drag to aim • right-click removes"
+            text = ("Click or drag to add energy • drag a dot to move it, Shift+drag to aim • right button erases"
                     if painted[1]["type"] == "field" else
-                    "Drag to liquify • Ctrl+wheel: brush size")
+                    "Click or drag to liquify • right button erases • Ctrl+wheel: brush size")
             self._text(p, QPointF(10, self.canvas.height() - 10), text)
         p.restore()
 

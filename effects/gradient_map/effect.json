@@ -1,7 +1,7 @@
 {
  "name": "Gradient Map",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🌅",
+ "icon": "icon.png",
  "order": 19,
  "toolbar": false,
  "params": [

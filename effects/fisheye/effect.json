@@ -1,7 +1,7 @@
 {
  "name": "Fisheye Lens",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "🐟",
+ "icon": "icon.png",
  "order": 30,
  "toolbar": false,
  "params": [

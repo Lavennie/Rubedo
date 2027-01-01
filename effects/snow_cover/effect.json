@@ -1,7 +1,7 @@
 {
  "name": "Snow Settles",
  "category": "Elements/Weather",
- "icon": "☃️",
+ "icon": "icon.png",
  "order": 103,
  "toolbar": false,
  "description": "Snow piles up on the tops of things.",

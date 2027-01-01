@@ -1,7 +1,7 @@
 {
  "name": "Plasma",
  "category": "Backgrounds & Generators/Math",
- "icon": "🌈",
+ "icon": "icon.png",
  "order": 19,
  "toolbar": false,
  "params": [

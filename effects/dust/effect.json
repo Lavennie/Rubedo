@@ -1,7 +1,7 @@
 {
  "name": "Dust Motes",
  "category": "Particles & Objects/Floating",
- "icon": "🌫",
+ "icon": "icon.png",
  "order": 96,
  "toolbar": false,
  "params": [

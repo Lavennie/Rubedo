@@ -1,7 +1,7 @@
 {
  "name": "Shadows Mids Highlights",
  "category": "Color & Tone/Basics",
- "icon": "🌓",
+ "icon": "icon.png",
  "order": 15,
  "toolbar": false,
  "params": [

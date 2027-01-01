@@ -1,7 +1,7 @@
 {
  "name": "Emboss",
  "category": "Art Styles/Comic & Graphic",
- "icon": "🗿",
+ "icon": "icon.png",
  "order": 33,
  "toolbar": false,
  "params": [
@@ -31,6 +31,7 @@
   },
   {
    "id": "color",
+   "needs": {"gray": {"instead_of": 0, "set": 0.8}},
    "label": "Stone color",
    "type": "color",
    "default": "#9a9a9a"

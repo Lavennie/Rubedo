@@ -1,7 +1,7 @@
 {
  "name": "Cross Process",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🧪",
+ "icon": "icon.png",
  "order": 30,
  "toolbar": false,
  "params": [

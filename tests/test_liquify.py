@@ -3,8 +3,12 @@ import os
 import unittest
 import zipfile
 import json
+from types import SimpleNamespace
 
 import numpy as np
+from PySide6.QtCore import Qt, QEvent, QPoint
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtWidgets import QApplication
 
 import test_features                 # the module, so its tests are not run a second time
 from test_features import drag
@@ -20,6 +24,17 @@ ASPECT = 16 / 9
 
 def dab(tool="bloat", x=0.5, y=0.5, r=0.12, dx=0.0, dy=0.0):
     return {"tool": tool, "x": x, "y": y, "dx": dx, "dy": dy, "r": r, "s": 1.0}
+
+
+def mouse(widget, kind, at, button, held):
+    QApplication.sendEvent(widget, QMouseEvent(kind, at, widget.mapToGlobal(at), button, held, Qt.NoModifier))
+
+
+def turn(overlay, delta):
+    """Ctrl + wheel over an empty part of the picture."""
+    at = overlay.screen(0.05, 0.05)
+    overlay.wheel(SimpleNamespace(angleDelta=lambda: QPoint(0, delta), position=lambda: at,
+                                  modifiers=lambda: Qt.ControlModifier))
 
 
 def centre(field):
@@ -187,6 +202,78 @@ class WindowTest(unittest.TestCase):
         self.assertEqual(self.keys()[2].t, 3.5)
         self.assertEqual(len(self.keys()[2].v), 1)
         self.assertIn(("warp", 3.5), [(pid, k.t) for _, pid, k in keyops.all_keys(self.doc)])
+
+    def strokes(self):
+        return self.doc.layer.track(self.param).value
+
+    def test_a_click_makes_a_clear_bulge_with_any_tool(self):
+        plain = self.picture(0.0)
+        for tool, made in (("push", "bloat"), ("bloat", "bloat"), ("pinch", "pinch"), ("twirl_left", "twirl_left")):
+            self.overlay.warp_tool = tool
+            self.row.trim(0)
+            self.dab_at(0.5)
+            self.assertEqual([(s["tool"], s["s"]) for s in self.strokes()], [(made, 4.0)], tool)
+            self.assertGreater(np.abs(self.picture(0.0) - plain).sum(), 0, tool)
+        self.doc.step_history(-1)                        # one click, one step
+        self.assertEqual(self.strokes(), [])
+
+    def test_the_right_button_erases(self):
+        at = self.overlay.screen(0.5, 0.5)
+        drag(self.canvas, at, at, Qt.RightButton, 2)
+        self.assertEqual(self.strokes(), [])             # nothing there: nothing added
+        self.dab_at(0.5)
+        before = np.abs(liquify.field(self.strokes(), None, ASPECT)).sum()
+        drag(self.canvas, at, at, Qt.RightButton, 2)
+        self.assertEqual(self.strokes()[-1]["tool"], "restore")
+        self.assertLess(np.abs(liquify.field(self.strokes(), None, ASPECT)).sum(), before * 0.5)
+        self.assertEqual(self.overlay.warp_tool, "bloat")      # the chosen tool stays
+
+    def test_the_brush_grows_like_the_mask_brush(self):
+        for delta, bigger in ((-120, True), (120, False)):
+            size = self.overlay.warp_radius
+            turn(self.overlay, delta)
+            self.assertEqual(self.overlay.warp_radius > size, bigger)
+
+    def test_grow_in_loop_swells_and_subsides_smoothly(self):
+        self.dab_at(0.5)
+        self.doc.layer.track(self.doc.effect.param("play")).value = 1
+        plain_layer, self.doc.layer.enabled = self.doc.layer, False
+        plain = self.picture(0.0)
+        plain_layer.enabled = True
+        # Play speed 0.5: one loop is two seconds, full at the start and flat half way.
+        change = [np.abs(self.picture(i / 10) - plain).mean() for i in range(21)]
+        self.assertGreater(change[0], change[5])
+        self.assertGreater(change[5], change[10])
+        self.assertAlmostEqual(change[10], 0, delta=0.05)
+        self.assertAlmostEqual(change[20], change[0], delta=0.05)
+        self.assertLess(max(abs(a - b) for a, b in zip(change, change[1:])), change[0] / 3)   # no snap back
+
+    def test_grow_in_loop_shows_the_brush_at_a_flat_moment(self):
+        self.doc.layer.track(self.doc.effect.param("play")).value = 1
+        self.doc.set_time(1.0)
+        plain = self.picture(1.0)
+        at = self.overlay.screen(0.5, 0.5)
+        mouse(self.canvas, QEvent.MouseButtonPress, at, Qt.LeftButton, Qt.LeftButton)
+        self.assertGreater(np.abs(self.picture(1.0) - plain).sum(), 0)
+        mouse(self.canvas, QEvent.MouseButtonRelease, at, Qt.LeftButton, Qt.NoButton)
+        self.assertTrue(np.array_equal(self.picture(1.0), plain))       # then the loop goes on
+
+    def test_the_right_button_erases_energy_dots(self):
+        self.w.layers.remove()
+        self.add("fire")
+        param = self.doc.effect.param("field")
+        drag(self.canvas, self.overlay.screen(0.2, 0.5), self.overlay.screen(0.8, 0.5), steps=30)
+        count = len(self.doc.layer.track(param).value)
+        self.assertGreater(count, 4)
+        drag(self.canvas, self.overlay.screen(0.5, 0.45), self.overlay.screen(0.9, 0.5), Qt.RightButton, 20)
+        left = self.doc.layer.track(param).value
+        self.assertTrue(left and len(left) < count)
+        self.assertTrue(all(n["x"] < 0.5 for n in left))
+        self.doc.step_history(-1)                        # one drag, one step
+        self.assertEqual(len(self.doc.layer.track(param).value), count)
+        size = self.overlay.node_radius
+        turn(self.overlay, -120)
+        self.assertGreater(self.overlay.node_radius, size)
 
     def test_projects_without_animated_liquify_keep_the_old_format(self):
         self.dab_at(0.4)

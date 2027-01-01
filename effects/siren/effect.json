@@ -1,7 +1,7 @@
 {
  "name": "Emergency Lights",
  "category": "Light/Stage & Alarms",
- "icon": "🚨",
+ "icon": "icon.png",
  "order": 107,
  "toolbar": false,
  "description": "Flashing police, ambulance or alarm lights.",
@@ -84,12 +84,14 @@
   },
   {
    "id": "color",
+   "needs": {"kind": [4]},
    "label": "Left color",
    "type": "color",
    "default": "#ff1e1e"
   },
   {
    "id": "color2",
+   "needs": {"kind": [4]},
    "label": "Right color",
    "type": "color",
    "default": "#1e5cff"

@@ -1,7 +1,7 @@
 {
  "name": "Flowers",
  "category": "Particles & Objects/Shapes & Creatures",
- "icon": "🌸",
+ "icon": "icon.png",
  "order": 85,
  "toolbar": false,
  "params": [

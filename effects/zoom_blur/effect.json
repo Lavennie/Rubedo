@@ -1,7 +1,7 @@
 {
  "name": "Zoom Blur",
  "category": "Blur & Distort/Motion Blur",
- "icon": "🔭",
+ "icon": "icon.png",
  "order": 42,
  "toolbar": true,
  "params": [

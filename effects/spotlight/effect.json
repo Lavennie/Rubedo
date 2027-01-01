@@ -1,7 +1,7 @@
 {
  "name": "Spotlight",
  "category": "Light/Lamps & Shadows",
- "icon": "💡",
+ "icon": "icon.png",
  "order": 56,
  "toolbar": false,
  "params": [

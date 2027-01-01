@@ -1,7 +1,7 @@
 {
  "name": "Matte Fade",
  "category": "Color & Tone/Looks & Grading",
- "icon": "🕯",
+ "icon": "icon.png",
  "order": 31,
  "toolbar": false,
  "params": [

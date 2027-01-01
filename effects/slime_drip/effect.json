@@ -1,7 +1,7 @@
 {
  "name": "Slime Drip",
  "category": "Particles & Objects/Liquids",
- "icon": "🟢",
+ "icon": "icon.png",
  "order": 90,
  "toolbar": true,
  "params": [
@@ -76,6 +76,7 @@
   },
   {
    "id": "custom",
+   "needs": {"color": [4]},
    "label": "Custom color",
    "type": "color",
    "default": "#ff8a1f"

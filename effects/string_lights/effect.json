@@ -1,7 +1,7 @@
 {
  "name": "Fairy Lights",
  "category": "Light/Lamps & Shadows",
- "icon": "🎄",
+ "icon": "icon.png",
  "order": 105,
  "toolbar": false,
  "description": "Hanging fairy lights that twinkle or chase.",
@@ -115,6 +115,7 @@
   },
   {
    "id": "color",
+   "needs": {"colors": [3]},
    "label": "Color",
    "type": "color",
    "default": "#ff6ab0"

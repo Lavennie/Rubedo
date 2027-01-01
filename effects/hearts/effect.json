@@ -1,7 +1,7 @@
 {
  "name": "Floating Hearts",
  "category": "Particles & Objects/Shapes & Creatures",
- "icon": "💗",
+ "icon": "icon.png",
  "order": 88,
  "toolbar": false,
  "params": [

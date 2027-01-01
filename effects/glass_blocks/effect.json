@@ -1,7 +1,7 @@
 {
  "name": "Glass Blocks",
  "category": "Blur & Distort/Lenses & Mirrors",
- "icon": "🧱",
+ "icon": "icon.png",
  "order": 35,
  "toolbar": false,
  "params": [

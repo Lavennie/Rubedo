@@ -1,7 +1,7 @@
 {
  "name": "Heat Haze",
  "category": "Blur & Distort/Water & Heat",
- "icon": "♨",
+ "icon": "icon.png",
  "order": 23,
  "toolbar": true,
  "params": [

@@ -1,7 +1,7 @@
 {
  "name": "Warp Jump",
  "category": "Light/Heavenly",
- "icon": "🚀",
+ "icon": "icon.png",
  "order": 116,
  "toolbar": false,
  "description": "The picture stretches into a jump to light speed.",

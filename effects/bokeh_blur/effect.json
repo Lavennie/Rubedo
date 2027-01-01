@@ -1,7 +1,7 @@
 {
  "name": "Lens Bokeh",
  "category": "Blur & Distort/Blur",
- "icon": "📷",
+ "icon": "icon.png",
  "order": 46,
  "toolbar": false,
  "params": [

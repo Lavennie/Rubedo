@@ -1,7 +1,7 @@
 {
  "name": "Spirograph",
  "category": "Backgrounds & Generators/Shapes & Patterns",
- "icon": "➰",
+ "icon": "icon.png",
  "order": 14,
  "toolbar": false,
  "params": [

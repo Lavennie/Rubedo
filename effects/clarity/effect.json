@@ -1,7 +1,7 @@
 {
  "name": "Clarity",
  "category": "Color & Tone/Basics",
- "icon": "💎",
+ "icon": "icon.png",
  "order": 32,
  "toolbar": false,
  "params": [

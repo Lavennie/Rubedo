@@ -1,7 +1,7 @@
 {
  "name": "Shapes with Faces",
  "category": "Characters/Faces & People",
- "icon": "🔷",
+ "icon": "icon.png",
  "order": 5,
  "description": "Circles, squares, stars and other shapes that have faces and feelings.",
  "params": [
@@ -116,6 +116,7 @@
   },
   {
    "id": "color",
+   "needs": {"rainbow": {"instead_of": 1, "set": 0}},
    "label": "Color",
    "type": "color",
    "default": "#ffcc33"

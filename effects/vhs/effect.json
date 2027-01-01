@@ -1,7 +1,7 @@
 {
  "name": "VHS Tape",
  "category": "Art Styles/Film & Photo",
- "icon": "📼",
+ "icon": "icon.png",
  "order": 73,
  "toolbar": true,
  "params": [
