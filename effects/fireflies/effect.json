@@ -38,7 +38,7 @@
    "default": "#dcff5a"
   },
   {
-   "id": "glow",
+   "id": "glow", "limit": [0.0, 4],
    "label": "Glow",
    "min": 0,
    "max": 4,

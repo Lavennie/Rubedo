@@ -46,6 +46,12 @@ class Context:
         """Running total of an animated parameter (use for speeds, so motion never jumps)."""
         param = self._effect.param(param_id)
         track = self._layer.track(param)
+        heard = heard_name(self._layer, self._effect, self.when)
+        if heard and self.listen and self._layer.react_to == param_id:
+            low, high = sound_range(self._layer, param)
+            sound = self.listen()
+            done = sound.total(heard, self.when) - sound.total(heard, self.when - self.time)
+            return low * self.time + (high - low) * done
         if not track.animated:
             return param.clamp(track.value) * self.time
         total, x = 0.0, 0.0
@@ -54,6 +60,23 @@ class Context:
             total += param.clamp(track.eval(track.local(self._start + x + dx / 2))) * dx
             x += dx
         return total
+
+
+SOUNDS = ("level", "bass", "mid", "treble", "beat")
+
+
+def heard_name(layer, effect, t):
+    """What of the sound the layer follows at time t, or None."""
+    param = effect.param("react")
+    choice = layer.value(param, t) if param else 0
+    return SOUNDS[choice - 1] if choice else None
+
+
+def sound_range(layer, param):
+    """(value in silence, value at the loudest) of the property that follows the sound."""
+    if layer.react_range:
+        return layer.react_range
+    return (0.1, 1.0) if param.id == "strength" else (param.min, param.max)
 
 
 def field_texture(gpu, nodes, size):
@@ -279,9 +302,15 @@ class Renderer:
             values["play"] = 0        # or a stroke made at a flat moment of the loop would not show
         strength = values.pop("strength")
         react = values.pop("react", 0)
-        if react and listen and strength > 0:
-            name = ("level", "bass", "mid", "treble", "beat")[react - 1]
-            strength *= 0.1 + 0.9 * listen().at(t)[name]
+        if react and listen:
+            level = listen().at(t)[SOUNDS[react - 1]]
+            param = effect.param(layer.react_to) if layer.react_to else None
+            if param and param.id in values and param.type in ("float", "int"):
+                low, high = sound_range(layer, param)
+                values[param.id] = param.clamp(low + (high - low) * level)
+            else:
+                low, high = sound_range(layer, effect.param("strength"))
+                strength *= max(0.0, min(1.0, low + (high - low) * level))
         return values, strength
 
     def apply_layer(self, gpu, layer, effect, image, t, scale, size, live, listen=None,

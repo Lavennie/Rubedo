@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QVBoxLayout
 
-from .. import DEVELOPER, HOMEPAGE, VERSION
+from .. import CONTACT, DEVELOPER, HOMEPAGE, ISSUES, VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -42,6 +42,17 @@ class AboutDialog(QDialog):
         for label in (self.made_by, QLabel(f"Version {VERSION}")):
             label.setAlignment(Qt.AlignCenter)
             box.addWidget(label)
+        link = '<a href="{}" style="color:#ff6675">{}</a>'
+        self.feedback = QLabel("Found a problem or have an idea for a feature?<br>"
+                               f"Open an issue on {link.format(ISSUES, 'GitHub')} or write to<br>"
+                               f"{link.format('mailto:' + CONTACT, CONTACT)}")
+        self.feedback.setAlignment(Qt.AlignCenter)
+        self.feedback.setOpenExternalLinks(True)
+        self.feedback.setTextInteractionFlags(Qt.TextBrowserInteraction)   # the address can be copied
+        self.feedback.linkHovered.connect(
+            lambda url: self.feedback.setToolTip(url.removeprefix("mailto:")))
+        box.addSpacing(6)
+        box.addWidget(self.feedback)
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         buttons.rejected.connect(self.reject)
         box.addWidget(buttons)

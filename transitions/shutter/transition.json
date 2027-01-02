@@ -1,0 +1,20 @@
+{
+ "name": "Camera shutter",
+ "order": 62,
+ "params": [
+  {
+   "id": "blades",
+   "label": "Blades",
+   "type": "int",
+   "min": 5,
+   "max": 12,
+   "default": 7
+  },
+  {
+   "id": "metal",
+   "label": "Blade color",
+   "type": "color",
+   "default": "#17141a"
+  }
+ ]
+}

@@ -40,7 +40,7 @@
    "step": 0.01
   },
   {
-   "id": "width",
+   "id": "width", "limit": [0.125, 10],
    "label": "Width (px)",
    "min": 0.5,
    "max": 10,

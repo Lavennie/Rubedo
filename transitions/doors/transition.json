@@ -1,0 +1,16 @@
+{
+ "name": "Doors",
+ "order": 21,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Doors",
+   "type": "choice",
+   "options": [
+    "Open",
+    "Close"
+   ],
+   "default": 0
+  }
+ ]
+}

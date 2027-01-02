@@ -8,3 +8,5 @@ APP_ID = "Rubedo.App"                       # keeps Windows from filing the wind
 REPO = "Lavennie/Rubedo"                     # where releases are published
 DEVELOPER = "Lavennie"
 HOMEPAGE = "https://lavennie.github.io/"
+CONTACT = "lavennie.lil@gmail.com"
+ISSUES = f"https://github.com/{REPO}/issues"    # problems and ideas

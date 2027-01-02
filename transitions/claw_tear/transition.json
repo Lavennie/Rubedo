@@ -1,0 +1,35 @@
+{
+ "name": "Claw tears",
+ "order": 14,
+ "params": [
+  {
+   "id": "swipes",
+   "label": "Swipes",
+   "type": "int",
+   "min": 1,
+   "max": 6,
+   "default": 3
+  },
+  {
+   "id": "claws",
+   "label": "Claws",
+   "type": "int",
+   "min": 2,
+   "max": 6,
+   "default": 4
+  },
+  {
+   "id": "ragged",
+   "label": "Ragged edges",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5
+  },
+  {
+   "id": "paper",
+   "label": "Torn edge color",
+   "type": "color",
+   "default": "#f2ece4"
+  }
+ ]
+}

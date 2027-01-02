@@ -1,0 +1,13 @@
+{
+ "name": "Old TV switch",
+ "order": 91,
+ "params": [
+  {
+   "id": "glow",
+   "label": "Glow",
+   "min": 0.0,
+   "max": 2.0,
+   "default": 1.0
+  }
+ ]
+}

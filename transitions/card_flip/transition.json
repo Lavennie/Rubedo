@@ -1,0 +1,16 @@
+{
+ "name": "Card flip",
+ "order": 18,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Flips",
+   "type": "choice",
+   "options": [
+    "Sideways",
+    "Head over heels"
+   ],
+   "default": 0
+  }
+ ]
+}

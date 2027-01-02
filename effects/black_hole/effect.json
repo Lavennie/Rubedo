@@ -33,7 +33,7 @@
    "step": 0.01
   },
   {
-   "id": "radius",
+   "id": "radius", "limit": [0.005, 0.6],
    "label": "Radius",
    "min": 0.02,
    "max": 0.6,

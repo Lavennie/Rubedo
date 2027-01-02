@@ -2,15 +2,15 @@
 import math
 
 import numpy as np
-from PySide6.QtCore import Qt, Signal, QPointF, QRectF, QEventLoop, QTimer, QSignalBlocker, QSize
+from PySide6.QtCore import Qt, Signal, QPointF, QRectF, QEventLoop, QTimer, QSignalBlocker, QSize, QEvent
 from PySide6.QtGui import (QImage, QPainter, QPen, QColor, QPixmap, QIcon, QGuiApplication,
-                           QCursor)
+                           QCursor, QPolygonF, QPainterPath)
 from PySide6.QtWidgets import (QWidget, QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QTabWidget,
                                QLabel, QSlider, QDoubleSpinBox, QLineEdit, QPushButton, QDialogButtonBox,
                                QListWidget, QListWidgetItem, QInputDialog, QMenu,
                                QToolButton)
 
-from .. import colorspace as cs
+from .. import colorspace as cs, themes
 from .widgets import Combo
 
 _settings = None
@@ -51,6 +51,40 @@ def swatch(value, w=32, h=16):
     p = QPainter(pm)
     p.setPen(QColor(0, 0, 0, 120))
     p.drawRect(0, 0, w - 1, h - 1)
+    p.end()
+    return QIcon(pm)
+
+
+def tool_icon(kind, size=64):
+    """The eyedropper and the saved-colours star, drawn in the theme's accent."""
+    pm = QPixmap(size, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.scale(size / 64, size / 64)
+    p.setPen(Qt.NoPen)
+    p.setBrush(themes.c("accent"))
+    if kind == "star":
+        points = []
+        for i in range(10):
+            r, a = (29 if i % 2 == 0 else 13), math.radians(-90 + i * 36)
+            points.append(QPointF(32 + r * math.cos(a), 34 + r * math.sin(a)))
+        p.drawPolygon(QPolygonF(points))
+    else:                                              # an eyedropper, tip to the lower left
+        p.translate(32, 32)
+        p.rotate(45)
+        p.drawRoundedRect(QRectF(-10, -36, 20, 24), 10, 10)          # rubber bulb
+        p.drawRoundedRect(QRectF(-15, -15, 30, 8), 3, 3)             # collar
+        glass = QPainterPath(QPointF(-8, -6))
+        for x, y in ((8, -6), (8, 20), (2.5, 35), (-2.5, 35), (-8, 20)):
+            glass.lineTo(x, y)
+        glass.closeSubpath()
+        p.setPen(QPen(themes.c("accent"), 4.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(Qt.NoBrush)
+        p.drawPath(glass)
+        p.setPen(Qt.NoPen)
+        p.setBrush(themes.c("accent"))
+        p.drawRect(QRectF(-6, 9, 12, 14))                            # colour taken up
     p.end()
     return QIcon(pm)
 
@@ -307,6 +341,7 @@ class ColorPicker(QDialog):
         hex_row.addWidget(self.hex)
         right.addLayout(hex_row)
         self.pick_button = QPushButton("Eyedropper (anywhere on screen)")
+        self.pick_button.setIcon(tool_icon("eyedropper"))
         self.pick_button.setAutoDefault(False)
         right.addWidget(self.pick_button)
         right.addWidget(QLabel("Saved colours"))
@@ -606,16 +641,24 @@ def pick_from_screen():
     return session.result
 
 
-def pick_hex(parent, text):
-    """For colours stored as "#rrggbb" or "#aarrggbb". Returns the new text, or None."""
+def _hex(value, alpha):
+    return f"#{value:06x}" if alpha >= 255 else f"#{alpha:02x}{value:06x}"
+
+
+def pick_hex(parent, text, live=None):
+    """For colours stored as "#rrggbb" or "#aarrggbb". Returns the new text, or None.
+    live(text) previews while choosing."""
     color = QColor(text)
     dialog = ColorPicker(parent, color.rgb() & 0xFFFFFF, color.alpha())
+    if live:
+        def show(_=None):
+            live(_hex(dialog.value, dialog.alpha.value()))
+        dialog.changed.connect(show)
+        dialog.alpha.valueChanged.connect(show)
     ok = dialog.exec() == QDialog.Accepted
     value, alpha = dialog.value, dialog.alpha.value()
     dialog.deleteLater()
-    if not ok:
-        return None
-    return f"#{value:06x}" if alpha >= 255 else f"#{alpha:02x}{value:06x}"
+    return _hex(value, alpha) if ok else None
 
 
 def pick_color(parent, value, live=None):
@@ -648,7 +691,7 @@ class ColorButton(QWidget):
         self.button.clicked.connect(lambda _=False: self.choose())
         row.addWidget(self.button, 1)
         self.saved = QToolButton()
-        self.saved.setText("★")
+        self.saved.setIconSize(QSize(16, 16))
         self.saved.setToolTip("Saved colours")
         self.saved.setPopupMode(QToolButton.InstantPopup)
         menu = QMenu(self.saved)
@@ -656,11 +699,21 @@ class ColorButton(QWidget):
         self.saved.setMenu(menu)
         row.addWidget(self.saved)
         self.drop = QToolButton()
-        self.drop.setText("💧")
+        self.drop.setIconSize(QSize(16, 16))
         self.drop.setToolTip("Eyedropper: take a colour from anywhere on any screen")
         self.drop.clicked.connect(lambda _=False: self.eyedrop())
         row.addWidget(self.drop)
+        self.paint_icons()
         self.set_value(0)
+
+    def paint_icons(self):
+        self.saved.setIcon(tool_icon("star"))
+        self.drop.setIcon(tool_icon("eyedropper"))
+
+    def changeEvent(self, e):
+        if e.type() in (QEvent.StyleChange, QEvent.PaletteChange) and hasattr(self, "drop"):
+            self.paint_icons()                           # the theme may have another accent
+        super().changeEvent(e)
 
     def set_value(self, value, mixed=False):
         self.value, self.mixed = int(value), mixed
@@ -701,8 +754,9 @@ class ColorButton(QWidget):
 class HexColorButton(ColorButton):
     """The same controls for a colour kept as text."""
 
-    def __init__(self, get, set_):
-        self.get, self.set_ = get, set_
+    def __init__(self, get, set_, hold=None):
+        """hold() is called before previewing and returns what puts everything back as it was."""
+        self.get, self.set_, self.hold = get, set_, hold
         super().__init__()
         self.picked.connect(self._picked)
         self.refresh()
@@ -712,7 +766,13 @@ class HexColorButton(ColorButton):
         super().set_value(color.rgb() & 0xFFFFFF)
 
     def choose(self):
-        result = pick_hex(self.window(), self.get())
+        restore = self.hold() if self.hold else None
+        try:
+            result = pick_hex(self.window(), self.get(), self.set_ if restore else None)
+        finally:
+            if restore:
+                restore()
+                self.refresh()
         if result is not None:
             self.set_(result)
             self.refresh()

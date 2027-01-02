@@ -1,0 +1,16 @@
+{
+ "name": "Squeeze",
+ "order": 44,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Sideways",
+    "Up and down"
+   ],
+   "default": 0
+  }
+ ]
+}

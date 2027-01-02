@@ -15,7 +15,7 @@
    "integrate": true
   },
   {
-   "id": "zoom",
+   "id": "zoom", "limit": [0.075, 3],
    "label": "Zoom",
    "min": 0.3,
    "max": 3,

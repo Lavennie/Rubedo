@@ -1,0 +1,21 @@
+{
+ "name": "Fan wipe",
+ "order": 131,
+ "params": [
+  {
+   "id": "fans",
+   "label": "Fan blades",
+   "type": "int",
+   "min": 1,
+   "max": 16,
+   "default": 3
+  },
+  {
+   "id": "swirl",
+   "label": "Curve",
+   "min": -3.0,
+   "max": 3.0,
+   "default": 1.0
+  }
+ ]
+}

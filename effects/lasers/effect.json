@@ -56,7 +56,7 @@
    "integrate": true
   },
   {
-   "id": "width",
+   "id": "width", "limit": [0.125, 30],
    "label": "Width (px)",
    "min": 0.5,
    "max": 30,

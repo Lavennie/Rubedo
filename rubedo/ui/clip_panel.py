@@ -1,10 +1,13 @@
 """Right-hand panel of the video editor: what the selected clips are."""
+import copy
+
 from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import (QScrollArea, QVBoxLayout, QGridLayout, QFormLayout, QLabel, QPushButton,
                                QCheckBox, QPlainTextEdit)
 
-from ..edit.model import (FITS, SINGER_COLORS, SINGER_HEIGHTS, TEXT_STYLE, solid_color, solid_image)
+from ..edit.model import (FITS, SINGER_COLORS, SINGER_HEIGHTS, TEXT_STYLE, solid_color, solid_image,
+                          covering, covered, shared_transition)
 from .color_picker import HexColorButton
 from .panels import Group, Body, ParamRow, WheelGuard, with_reset
 from .widgets import spin, scrub_for, WheelCombo
@@ -13,8 +16,8 @@ FIT_NAMES = {"fit": "Fit inside the picture", "fill": "Fill the picture (crops)"
              "stretch": "Stretch", "original": "Original size"}
 
 
-def color_button(get, set_):
-    return HexColorButton(get, set_)
+def color_button(get, set_, hold=None):
+    return HexColorButton(get, set_, hold)
 
 
 class ClipPanel(QScrollArea):
@@ -72,6 +75,27 @@ class ClipPanel(QScrollArea):
         for clip in self.clips():
             fn(clip)
         self.page.done(merge)
+
+    def hold_colors(self):
+        """Before a color is previewed: remembers everything a color can change, without undo
+        steps, and returns the function that puts it back."""
+        timeline, doc = self.doc.project.timeline, self.doc
+        names = ("image", "style", "transition", "transition_params", "transition_out",
+                 "transition_out_params")
+        clips = [(c, {n: copy.copy(getattr(c, n)) for n in names}) for c in timeline.clips()]
+        tracks = [(t, dict(t.style), [dict(s) for s in t.singers]) for t in timeline.tracks]
+        doc.interacting = True
+
+        def restore():
+            for clip, values in clips:
+                for name, value in values.items():
+                    setattr(clip, name, value)
+            for track, style, singers in tracks:
+                track.style = style
+                track.singers[:] = singers
+            doc.interacting = False
+            doc.changed.emit()
+        return restore
 
     # -- fields -------------------------------------------------------------------
     def resettable(self, widget, changed, reset):
@@ -159,7 +183,7 @@ class ClipPanel(QScrollArea):
         if all(solid_color(c) for c in clips):
             button = color_button(lambda: solid_color(self.clips()[-1]) if self.clips() else "#000000",
                                   lambda v: self.change(lambda c: setattr(c, "image", solid_image(v)),
-                                                        ("color",)))
+                                                        ("color",)), self.hold_colors)
             self.refreshers.append(lambda: self.clips() and solid_color(self.clips()[-1]) and button.refresh())
             form.addRow("Color", button)
         elif all(c.kind in ("video", "image") for c in clips):
@@ -191,28 +215,69 @@ class ClipPanel(QScrollArea):
                                  "Leaves with", "Used where nothing covers the end of this clip.")
         box.addWidget(group)
 
+    def overlap(self, clip, side):
+        """(first, second) when this side of the clip is covered by, or covers, another clip."""
+        clips = self.doc.project.timeline.find(clip.uid)[0].clips
+        if side == "transition":
+            other = covered(clips, clip)
+            return (other, clip) if other else None
+        other = covering(clips, clip)
+        return (clip, other) if other else None
+
     def transition_rows(self, form, clips, attr, length, params, title, tip):
-        options = [("", "None")] + [(t.id, t.name) for t in self.page.transitions.values()]
+        # Where two clips overlap, "leaves with" of one and "comes in with" of the other are the
+        # same transition, so both are read and written together.
+        def name_of(c):
+            pair = self.overlap(c, attr)
+            return shared_transition(*pair)[0] if pair else getattr(c, attr)
+
+        def values_of(c):
+            pair = self.overlap(c, attr)
+            return shared_transition(*pair)[1] if pair else getattr(c, params)
+
+        def put(c, name, values):
+            pair = self.overlap(c, attr)
+            if pair:
+                first, second = pair
+                first.transition_out, first.transition_out_params = name, dict(values)
+                second.transition, second.transition_params = name, dict(values)
+            else:
+                setattr(c, attr, name)
+                setattr(c, params, dict(values))
 
         def pick(c, v):
-            if getattr(c, attr) != v:
-                setattr(c, attr, v)
-                setattr(c, params, {})
-        combo = self.choice(form, title, options, lambda c: getattr(c, attr), pick, attr)
-        combo.setToolTip(tip)
+            if name_of(c) != v:
+                put(c, v, {})
+        pairs = [self.overlap(c, attr) for c in clips]
+        options = [(t.id, t.name) for t in self.page.transitions.values()]
+        if not all(pairs):
+            options.insert(0, ("", "None"))
+        combo = self.choice(form, title, options, name_of, pick, attr)
+        combo.setToolTip("The two clips overlap: this is the one transition between them."
+                         if all(pairs) else tip)
         combo.currentIndexChanged.connect(lambda _: self.rebuild_later())
-        ids = {getattr(c, attr) for c in clips}
+
+        def watch(before=[p is not None for p in pairs]):
+            now = [self.overlap(c, attr) is not None for c in self.clips()]
+            if len(now) == len(before) and now != before and not self.doc.interacting:
+                before[:] = now
+                self.rebuild_later()
+        self.refreshers.append(watch)
+        ids = {name_of(c) for c in clips}
         effect = self.page.transitions.get(ids.pop()) if len(ids) == 1 else None
         if not effect:
             return
-        self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: getattr(c, length),
-                    lambda c, v: setattr(c, length, v), length, 0.8)
+        if all(pairs):
+            form.addRow("Lasts", QLabel("as long as the overlap"))
+        else:
+            self.number(form, "Lasts", 0.05, 30, 0.1, 2, " s", lambda c: getattr(c, length),
+                        lambda c, v: setattr(c, length, v), length, 0.8)
         for param in effect.params:
             def get(c, p=param):
-                return p.clamp(getattr(c, params).get(p.id, p.default))
+                return p.clamp(values_of(c).get(p.id, p.default))
 
             def set_(c, v, p=param):
-                setattr(c, params, {**getattr(c, params), p.id: p.clamp(v)})
+                put(c, name_of(c), {**values_of(c), p.id: p.clamp(v)})
             merge = attr + param.id
             if param.type == "choice":
                 self.choice(form, param.label, list(enumerate(param.options)), get, set_, merge, param.default)
@@ -221,7 +286,8 @@ class ClipPanel(QScrollArea):
             elif param.type == "color":
                 button = color_button(lambda g=get: f"#{g(self.clips()[-1]):06x}",
                                       lambda v, s=set_, m=merge: self.change(
-                                          lambda c: s(c, int(v.lstrip("#")[-6:], 16)), (m,)))
+                                          lambda c: s(c, int(v.lstrip("#")[-6:], 16)), (m,)),
+                                      self.hold_colors)
                 self.refreshers.append(lambda b=button: self.clips() and b.refresh())
                 form.addRow(param.label, self.defaulted(button, get, set_, param.default, merge))
             else:
@@ -349,7 +415,7 @@ class ClipPanel(QScrollArea):
                         c.style = {k: v for k, v in c.style.items() if k != "color"}
                     self.page.done(("singer-color",))
                 button = color_button(lambda: track.singers[min(first.lane, len(track.singers) - 1)]["color"],
-                                      set_color)
+                                      set_color, self.hold_colors)
                 label = "Singer's color"
                 lane = min(first.lane, len(track.singers) - 1)
                 original = SINGER_COLORS[lane % len(SINGER_COLORS)]
@@ -358,7 +424,7 @@ class ClipPanel(QScrollArea):
                     lambda set_color=set_color, original=original: set_color(original))
             else:
                 button = color_button(lambda key=key: style_of(first)[key],
-                                      lambda v, key=key: set_style(key, v))
+                                      lambda v, key=key: set_style(key, v), self.hold_colors)
                 holder = with_style_reset(button, key)
             self.refreshers.append(lambda b=button: self.clips() and b.refresh())
             form.addRow(label, holder)

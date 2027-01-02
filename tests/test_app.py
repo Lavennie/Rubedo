@@ -536,7 +536,7 @@ class Interface(unittest.TestCase):
         y = s.ruler - 4
         self.drag(s, QPointF(s.x_of(1), y), QPointF(s.x_of(2), y))
         self.assertAlmostEqual(doc.mark[0], 1.0, delta=0.04)
-        self.assertEqual(len(shown), 1)
+        self.assertEqual(len(shown), 0)            # no menu in the way; right-click opens it
         doc.mark = (1.0, 2.0)
         self.w.actions_by_id["loop_mark"].trigger()
         loop = doc.layer.tracks["amplitude"].loops[0]

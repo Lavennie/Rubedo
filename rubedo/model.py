@@ -44,6 +44,8 @@ class Layer:
         self.uid = uuid.uuid4().hex[:12]
         self.targets = []                      # uids of effects it is applied to; empty: the picture
         self.how = 0                           # with targets: see APPLY_HOW
+        self.react_to = ""                     # "Follows sound" drives this property ("": strength)
+        self.react_range = None                # [quiet, loud] of what it drives; None: the usual
 
     def track(self, param):
         if param.id not in self.tracks:
@@ -192,7 +194,9 @@ class Layer:
                 "static_mask": self.mask is not None,
                 "mask_keys": [{"t": k.t, "transition": k.transition, "easing": k.easing,
                                "path": k.path} for k in self.mask_keys],
-                "mask_loops": [asdict(r) for r in self.mask_loops]}
+                "mask_loops": [asdict(r) for r in self.mask_loops],
+                **({"react_to": self.react_to} if self.react_to else {}),
+                **({"react_range": list(self.react_range)} if self.react_range else {})}
 
     def masks(self):
         """Every image stored beside the settings: masks, then the base fields of liquify."""
@@ -208,6 +212,8 @@ class Layer:
         layer.uid = d["uid"]
         layer.targets = list(d["targets"])
         layer.how = d["how"]
+        layer.react_to = d.get("react_to", "")
+        layer.react_range = list(d["react_range"]) if d.get("react_range") else None
         layer.ranges = [Range(**r) for r in d["ranges"]]
         layer.tracks = {k: Track.from_dict(v) for k, v in d["tracks"].items()}
         masks = list(masks)

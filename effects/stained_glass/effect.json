@@ -14,7 +14,7 @@
    "step": 1
   },
   {
-   "id": "lead",
+   "id": "lead", "limit": [0, 20],
    "label": "Lead width (px)",
    "min": 0,
    "max": 20,

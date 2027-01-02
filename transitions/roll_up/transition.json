@@ -1,0 +1,23 @@
+{
+ "name": "Roll up",
+ "order": 24,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Rolls",
+   "type": "choice",
+   "options": [
+    "Upwards",
+    "Downwards"
+   ],
+   "default": 0
+  },
+  {
+   "id": "size",
+   "label": "Roll size",
+   "min": 0.03,
+   "max": 0.2,
+   "default": 0.08
+  }
+ ]
+}

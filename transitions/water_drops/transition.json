@@ -1,0 +1,21 @@
+{
+ "name": "Water droplets",
+ "order": 12,
+ "params": [
+  {
+   "id": "drops",
+   "label": "Droplets across",
+   "type": "int",
+   "min": 3,
+   "max": 20,
+   "default": 7
+  },
+  {
+   "id": "lens",
+   "label": "Lens strength",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.5
+  }
+ ]
+}

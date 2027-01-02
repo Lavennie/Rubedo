@@ -72,7 +72,7 @@
    "step": 1
   },
   {
-   "id": "glow",
+   "id": "glow", "limit": [0.0, 3],
    "label": "Glow",
    "min": 0,
    "max": 3,

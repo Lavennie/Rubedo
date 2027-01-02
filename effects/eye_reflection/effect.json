@@ -6,7 +6,7 @@
  "toolbar": false,
  "params": [
   {
-   "id": "radius",
+   "id": "radius", "limit": [0.025, 1],
    "label": "Iris size",
    "min": 0.1,
    "max": 1,

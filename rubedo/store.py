@@ -9,6 +9,7 @@ from . import VERSION, formats
 
 DEFAULTS = {
     "text_size": 11,
+    "last_export": "video",        # what the export button in the toolbar does
     "theme": "Rubedo",            # the same name as themes.DEFAULT
     "extra_effects": "",           # more effects, from a folder outside the app
     "extra_themes": "",            # the same for colour themes; new themes are saved there

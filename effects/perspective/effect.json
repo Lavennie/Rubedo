@@ -22,7 +22,7 @@
    "step": 0.5
   },
   {
-   "id": "zoom",
+   "id": "zoom", "limit": [0.05, 3],
    "label": "Zoom",
    "min": 0.2,
    "max": 3,

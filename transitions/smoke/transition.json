@@ -1,0 +1,19 @@
+{
+ "name": "Smoke",
+ "order": 103,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Puff size",
+   "min": 0.5,
+   "max": 4.0,
+   "default": 1.5
+  },
+  {
+   "id": "smoke",
+   "label": "Smoke color",
+   "type": "color",
+   "default": "#d8d2dc"
+  }
+ ]
+}

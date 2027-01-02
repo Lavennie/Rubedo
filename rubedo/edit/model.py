@@ -23,18 +23,18 @@ TEMPLATES = (
 )
 
 
-def _p(pid, label, default, lo, hi, step=1.0):
-    return Param(pid, label, "float", default, lo, hi, step)
+def _p(pid, label, default, lo, hi, step=1.0, limit=None):
+    return Param(pid, label, "float", default, lo, hi, step, limit=list(limit or (lo, hi)))
 
 
 PROPS = {p.id: p for p in (
-    _p("x", "Position X (%)", 0, -150, 150, 0.5),
-    _p("y", "Position Y (%)", 0, -150, 150, 0.5),
-    _p("scale", "Size (%)", 100, 0, 500),
-    _p("rotation", "Rotation (°)", 0, -360, 360),
-    _p("opacity", "Opacity (%)", 100, 0, 100),
-    _p("volume", "Volume (%)", 100, 0, 200),
-    _p("speed", "Speed (%)", 100, 10, 400),
+    _p("x", "Position X (%)", 0, -150, 150, 0.5, limit=(-1000, 1000)),
+    _p("y", "Position Y (%)", 0, -150, 150, 0.5, limit=(-1000, 1000)),
+    _p("scale", "Size (%)", 100, 0, 500, limit=(0, 3000)),
+    _p("rotation", "Rotation (°)", 0, -360, 360, limit=(-3600, 3600)),
+    _p("opacity", "Opacity (%)", 100, 0, 100, limit=(0, 100)),
+    _p("volume", "Volume (%)", 100, 0, 200, limit=(0, 800)),
+    _p("speed", "Speed (%)", 100, 10, 400, limit=(5, 1000)),
 )}
 KIND_PROPS = {
     "video": ("x", "y", "scale", "rotation", "opacity", "volume", "speed"),
@@ -197,6 +197,28 @@ def fits(start, duration, others):
             return False
     return (start >= -eps and len(before) <= 1 and len(after) <= 1
             and not (before and after and before[0].end > after[0].start + eps))
+
+
+def covering(clips, clip):
+    """The clip of the same lane that covers the end of this one, or None."""
+    return next((o for o in clips if o is not clip and o.lane == clip.lane
+                 and clip.start + 1e-6 < o.start < clip.end - 1e-6), None)
+
+
+def covered(clips, clip):
+    """The clip of the same lane whose end this one covers, or None."""
+    return next((o for o in clips if o is not clip and o.lane == clip.lane
+                 and o.start < clip.start - 1e-6 < o.end - 2e-6), None)
+
+
+def shared_transition(first, second):
+    """Where two clips overlap there is one transition: how the first leaves and the second comes in.
+    (name, settings)"""
+    if second.transition:
+        return second.transition, second.transition_params
+    if first.transition_out:
+        return first.transition_out, first.transition_out_params
+    return "cross_dissolve", {}
 
 
 @dataclass(eq=False)

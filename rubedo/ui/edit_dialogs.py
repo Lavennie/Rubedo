@@ -24,7 +24,8 @@ class ProjectDialog(QDialog):
     """For a new project (pick a template) and for the settings of the current one.
     solid: a new video that starts as one flat color, so it also asks how long it is."""
 
-    def __init__(self, parent, settings, current=None, solid=False):
+    def __init__(self, parent, settings, current=None, solid=False, preview=None):
+        """preview(color) shows the background in the player while it is being chosen."""
         super().__init__(parent)
         self.settings = settings
         self.solid = solid
@@ -42,7 +43,15 @@ class ProjectDialog(QDialog):
         self.height.setRange(16, 7680)
         self.fps.setRange(1, 120)
         self.background = "#20121a" if solid else "#000000"
-        self.color = color_button(lambda: self.background, lambda v: setattr(self, "background", v))
+        def set_background(value):
+            self.background = value
+            if preview:
+                preview(value)
+
+        def hold():
+            before = self.background
+            return lambda: set_background(before)
+        self.color = color_button(lambda: self.background, set_background, hold if preview else None)
         form.addRow("Width", self.width)
         form.addRow("Height", self.height)
         form.addRow("Frames per second", self.fps)

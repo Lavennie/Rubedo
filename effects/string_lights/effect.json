@@ -65,7 +65,7 @@
    "step": 1
   },
   {
-   "id": "size",
+   "id": "size", "limit": [0.075, 3],
    "label": "Bulb size",
    "min": 0.3,
    "max": 3,

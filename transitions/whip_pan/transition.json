@@ -1,0 +1,25 @@
+{
+ "name": "Whip pan",
+ "order": 42,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Left",
+    "Right",
+    "Up",
+    "Down"
+   ],
+   "default": 0
+  },
+  {
+   "id": "blur",
+   "label": "Motion blur",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.7
+  }
+ ]
+}

@@ -52,8 +52,10 @@ speech recognition for lyrics downloads its model the first time you use it.)
   it apart again). Ctrl+click or a drag across empty space selects several. Delete removes, Shift+Delete also closes the gap,
   Ctrl+D duplicates. Q / W cut off the start / end at the playhead, Alt+Left/Right nudges by a frame.
 - **Slower or faster:** hold Ctrl, Alt or Shift while dragging a clip's end. The clip shows its speed.
+  With several clips selected they all stretch together and stay joined up.
 - **Overlap** two clips on one track (drag one partly over the other) to get a transition lasting as
-  long as they cover each other. Pick which one in "Comes in with" of the later clip.
+  long as they cover each other. Pick which one on either clip: "Leaves with" of the first and "Comes in
+  with" of the second are the same transition there.
 - **On the preview:** drag the selected clip to move it, a corner to resize, the round knob to turn
   it (Shift: 15 degree steps, Alt: no snapping). H hides the handles.
 - **Clip panel:** position, size, rotation, opacity, volume and speed. Each can be keyframed, with the
@@ -61,7 +63,9 @@ speech recognition for lyrics downloads its model the first time you use it.)
   shorter or longer. Sound speeds up with it and changes pitch.
 - **Fades and transitions** are set on the clip. "Comes in with" and "Leaves with" also work at the
   start or end of a clip that covers no other. Right-click a video to move its sound to an audio track.
-- **Zoom:** Ctrl+wheel. Shift+wheel or middle-drag pans. Shift+drag on the ruler marks a section.
+- **Zoom:** Ctrl+wheel. Shift+wheel or middle-drag pans.
+- **Loop a part while you work:** drag along the lower edge of the time ruler (or Shift+drag the ruler),
+  on either tab. Playback goes around that part; exports are not affected. Right-click the ruler to stop.
 
 ### Lyrics
 Use **Import lyrics** (.txt or .lrc), one sung line per line:
@@ -95,9 +99,11 @@ Effects apply to the whole edited video.
 3. Change properties on the right: slider, number box, or **drag the name** left/right
    (Shift: fine, Ctrl: fast). Press the diamond to add a keyframe.
    The mouse wheel scrolls the panel; it changes a value only over a number box, never over a slider.
-   The ↺ button beside a property puts its default value back.
+   The ↺ button beside a property puts its default value back. Typing or scrolling over the number box
+   can go past the ends of the slider, as far as the effect still works.
 4. **Export** a video (MP4, WebM, MOV, AVI, GIF), an image sequence or a single image (PNG, JPEG,
-   WebP, BMP, TIFF). Drag the two ends of the bar to export only a part. (Ctrl+E)
+   WebP, BMP, TIFF). Drag the two ends of the bar to export only a part, and press **Play** to check it.
+   The toolbar button repeats your last kind of export; its arrow has the others. (Ctrl+E for video)
 
 ### Effects on effects
 Normally an effect works on the whole picture. It can instead work on what other effects drew:
@@ -120,7 +126,8 @@ Effects that move have **Animation**: Animated, Still picture, and for those tha
 ### Sound reactive effects
 **Sound Reactive** effects move with the music of your project (add it in the Video editing tab; without
 sound they follow a demo beat). Every other effect has **Follows sound**, which ties its strength to the
-loudness, the bass, middle or high tones, or the beat.
+loudness, the bass, middle or high tones, or the beat. **Drives** can point it at another property
+instead, with the values to use when it is quiet and when it is loud.
 
 ### Handles, energy fields and liquify
 Many effects put handles on the picture: centers, radius circles, direction and twist arrows, the

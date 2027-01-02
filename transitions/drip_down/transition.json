@@ -1,0 +1,21 @@
+{
+ "name": "Drip down",
+ "order": 101,
+ "params": [
+  {
+   "id": "drips",
+   "label": "Drips",
+   "type": "int",
+   "min": 5,
+   "max": 120,
+   "default": 35
+  },
+  {
+   "id": "unevenness",
+   "label": "Unevenness",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.7
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "name": "Frost over",
+ "order": 104,
+ "params": [
+  {
+   "id": "crystals",
+   "label": "Crystal size",
+   "min": 0.3,
+   "max": 3.0,
+   "default": 1.0
+  },
+  {
+   "id": "ice",
+   "label": "Ice color",
+   "type": "color",
+   "default": "#dcefff"
+  }
+ ]
+}

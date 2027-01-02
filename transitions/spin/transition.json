@@ -1,0 +1,23 @@
+{
+ "name": "Spin away",
+ "order": 52,
+ "params": [
+  {
+   "id": "turns",
+   "label": "Turns",
+   "min": 0.25,
+   "max": 5.0,
+   "default": 1.5
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Clockwise",
+    "Counterclockwise"
+   ],
+   "default": 0
+  }
+ ]
+}

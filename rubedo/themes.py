@@ -29,7 +29,7 @@ IMAGE_ROLES = {
     "window": "Window background", "toolbar": "Toolbar", "effect_list": "Effect list",
     "properties": "Properties panel", "timeline": "Timeline", "curves": "Curve editor",
     "preview": "Preview", "property_icon": "Icon beside property names",
-    "effect_icon": "Icon beside effect names",
+    "effect_icon": "Icon for effects that have none",
 }
 LINE_STYLES = {"Solid for the first, then dashed": [1, 2, 3, 4], "All solid": [1],
                "Dashed": [2], "Dotted": [3]}

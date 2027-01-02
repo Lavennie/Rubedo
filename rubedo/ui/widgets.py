@@ -1,7 +1,28 @@
 """Small reusable controls."""
+from pathlib import Path
+
 from PySide6.QtCore import Qt, Signal, QTimer, QSize, QPoint, QPointF, QRectF
-from PySide6.QtGui import QValidator, QPainter, QPalette, QPen, QColor
+from PySide6.QtGui import QValidator, QPainter, QPalette, QPen, QColor, QFont, QIcon, QPixmap
 from PySide6.QtWidgets import (QLabel, QDoubleSpinBox, QComboBox, QStyledItemDelegate, QStyle)
+
+from .. import themes
+
+
+def effect_icon(icon):
+    """A menu icon from an image file or an emoji, always the same size."""
+    if icon and Path(icon).is_file():
+        return QIcon(icon)
+    pm = QPixmap(64, 64)
+    pm.fill(Qt.transparent)
+    if icon:
+        painter = QPainter(pm)
+        font = QFont()
+        font.setPixelSize(48)
+        painter.setFont(font)
+        painter.setPen(themes.c("text"))
+        painter.drawText(pm.rect(), Qt.AlignCenter, icon)
+        painter.end()
+    return QIcon(pm)
 
 
 class ScrubLabel(QLabel):

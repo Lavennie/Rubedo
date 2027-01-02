@@ -37,7 +37,7 @@
    "step": 0.01
   },
   {
-   "id": "levels",
+   "id": "levels", "limit": [2, 24],
    "label": "Levels per color",
    "type": "int",
    "min": 2,

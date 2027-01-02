@@ -1,0 +1,14 @@
+{
+ "name": "Checkerboard",
+ "order": 141,
+ "params": [
+  {
+   "id": "squares",
+   "label": "Squares across",
+   "type": "int",
+   "min": 2,
+   "max": 24,
+   "default": 8
+  }
+ ]
+}

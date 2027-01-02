@@ -1,0 +1,14 @@
+{
+ "name": "Bubbles",
+ "order": 121,
+ "params": [
+  {
+   "id": "count",
+   "label": "Bubbles across",
+   "type": "int",
+   "min": 3,
+   "max": 16,
+   "default": 7
+  }
+ ]
+}

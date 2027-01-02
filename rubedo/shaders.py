@@ -589,6 +589,11 @@ def transition_source(params, body):
 // premultiplied RGBA of the old and the new picture
 vec4 from(vec2 uv) { return texture(u_from, uv); }
 vec4 to(vec2 uv) { return texture(u_to, uv); }
+// the same, but nothing outside the picture; and one layer laid over another
+float in_picture(vec2 p) { return step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0); }
+vec4 from_in(vec2 p) { return texture(u_from, p) * in_picture(p); }
+vec4 to_in(vec2 p) { return texture(u_to, p) * in_picture(p); }
+vec4 layer_over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 """ + "\n#line 1\n" + body + """
 void main() { f_color = clamp(transition(v_uv, u_progress), 0.0, 1.0); }
 """

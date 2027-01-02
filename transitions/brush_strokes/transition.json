@@ -1,0 +1,28 @@
+{
+ "name": "Brush strokes",
+ "order": 13,
+ "params": [
+  {
+   "id": "strokes",
+   "label": "Strokes",
+   "type": "int",
+   "min": 2,
+   "max": 12,
+   "default": 5
+  },
+  {
+   "id": "bristles",
+   "label": "Dry bristles",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.6
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "min": -40,
+   "max": 40,
+   "default": -8
+  }
+ ]
+}

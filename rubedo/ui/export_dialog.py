@@ -1,5 +1,5 @@
 """What to export (video, image sequence or single image), in which format, and which part."""
-from PySide6.QtCore import Qt, Signal, QRectF, QSignalBlocker
+from PySide6.QtCore import Qt, Signal, QRectF, QPointF, QSignalBlocker, QTimer, QElapsedTimer
 from PySide6.QtGui import QPainter, QImage, QPixmap, QPen
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel,
                                QCheckBox, QDoubleSpinBox, QPushButton, QWidget)
@@ -22,6 +22,7 @@ class RangeBar(QWidget):
         self.duration, self.frame = duration, frame       # frame: length of one frame in seconds
         self.start, self.end, self.at = 0.0, duration, 0.0
         self.single = False
+        self.head = None                 # where the preview is playing
         self._drag = None
         self.setMinimumHeight(30)
         self.setCursor(Qt.PointingHandCursor)
@@ -103,12 +104,21 @@ class RangeBar(QWidget):
         p.setBrush(accent.lighter(150))
         for t in handles:
             p.drawRoundedRect(QRectF(self.x_of(t) - 4, 2, 8, self.height() - 4), 3, 3)
+        if self.head is not None:
+            p.setPen(QPen(themes.c("playhead"), 2))
+            p.drawLine(QPointF(self.x_of(self.head), 2), QPointF(self.x_of(self.head), self.height() - 2))
 
 
 class ExportDialog(QDialog):
-    def __init__(self, parent, project, renderer, kind="video", mark=None, time=0.0, sound=False):
+    def __init__(self, parent, project, renderer, kind="video", mark=None, time=0.0, sound=False,
+                 sound_path=None, audio=None):
         super().__init__(parent)
         self.project, self.renderer = project, renderer
+        self.sound_path, self.audio = sound_path, audio      # for hearing the preview
+        self.timer = QTimer(self, interval=15)
+        self.timer.timeout.connect(self.tick)
+        self.clock = QElapsedTimer()
+        self.play_from = 0.0
         self.setWindowTitle("Export")
         self.setMinimumWidth(PREVIEW[0] + 40)
         box = QVBoxLayout(self)
@@ -138,6 +148,11 @@ class ExportDialog(QDialog):
         self.bar = RangeBar(duration, frame)
         box.addWidget(self.bar)
         row = QHBoxLayout()
+        self.setMinimumWidth(600)
+        self.play_button = QPushButton("Play")
+        self.play_button.setAutoDefault(False)
+        self.play_button.clicked.connect(lambda _=False: self.toggle_play())
+        row.addWidget(self.play_button)
         self.first, self.last = QDoubleSpinBox(), QDoubleSpinBox()
         for spin in (self.first, self.last):
             spin.setRange(0, duration)
@@ -152,22 +167,30 @@ class ExportDialog(QDialog):
         row.addWidget(self.last)
         self.whole = QPushButton("Whole timeline")
         self.whole.clicked.connect(lambda: self.choose(0.0, duration))
+        self.whole.setAutoDefault(False)
+        self.looped = QPushButton("Looped part")
+        self.looped.setToolTip("Take the part you marked for looping in the preview")
+        self.looped.setAutoDefault(False)
+        self.looped.clicked.connect(lambda: self.choose(*mark))
         row.addStretch()
+        if mark:
+            row.addWidget(self.looped)
         row.addWidget(self.whole)
         box.addLayout(row)
         self.info = QLabel()
         box.addWidget(self.info)
+        self.finished.connect(lambda _: self.stop())
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText("Export…")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         box.addWidget(buttons)
 
-        self.bar.set_span(*(mark or (0.0, duration)))
+        self.bar.set_span(0.0, duration)          # looping is for the preview only
         self.bar.set_at(min(time, duration - frame))
         self.kind.currentIndexChanged.connect(self.kind_changed)
         self.format.currentIndexChanged.connect(self.update_state)
-        self.bar.changed.connect(self.moved)
+        self.bar.changed.connect(self.dragged)
         self.first.valueChanged.connect(self.typed)
         self.last.valueChanged.connect(self.typed)
         self.kind.setCurrentIndex(self.kind.findData(kind))
@@ -186,11 +209,14 @@ class ExportDialog(QDialog):
         return exporter.IMAGE_FORMATS[self.format.currentData()]
 
     def choose(self, start, end):
+        self.stop()
+        self.bar.head = None
         self.bar.set_span(start, end)
         self.moved(self.bar.start)
 
     # -- keeping the window in step ------------------------------------------------
     def kind_changed(self, *_):
+        self.stop()
         kind = self.kind.currentData()
         with QSignalBlocker(self.format):
             self.format.clear()
@@ -204,7 +230,7 @@ class ExportDialog(QDialog):
         single = kind == "image"
         self.bar.single = single
         self.first_label.setText("Moment" if single else "From")
-        for widget in (self.last_label, self.last, self.whole):
+        for widget in (self.last_label, self.last, self.whole, self.looped):
             widget.setVisible(not single)
         self.bar.update()
         self.update_state()
@@ -225,6 +251,7 @@ class ExportDialog(QDialog):
                            "image": "One picture of the moment shown above"}[self.kind.currentData()])
 
     def typed(self, *_):
+        self.stop()
         if self.bar.single:
             self.bar.set_at(self.first.value())
             self.moved(self.bar.at)
@@ -232,6 +259,51 @@ class ExportDialog(QDialog):
             moved_end = self.sender() is self.last
             self.bar.set_span(self.first.value(), self.last.value())
             self.moved(self.bar.end if moved_end else self.bar.start)
+
+    # -- playing the preview -------------------------------------------------------
+    def play_span(self):
+        """What plays: the part to export, or everything while choosing a single picture."""
+        return (0.0, self.bar.duration) if self.bar.single else self.span()
+
+    def toggle_play(self):
+        if self.timer.isActive():
+            return self.stop()
+        start, end = self.play_span()
+        t = self.bar.at if self.bar.single else self.bar.head
+        if t is None or not start <= t < end - self.bar.frame:
+            t = start
+        path = self.sound_path() if self.sound_path else None
+        self.play_from = self.bar.head = t
+        self.play_button.setText("Pause")
+        self.clock.start()
+        self.timer.start()
+        if self.audio and path:
+            self.audio.play(path, t)
+
+    def tick(self):
+        start, end = self.play_span()
+        t = start + (self.play_from - start + self.clock.elapsed() / 1000) % max(end - start, self.bar.frame)
+        if self.bar.single:                  # pausing leaves this moment chosen
+            self.bar.set_at(min(t, self.bar.duration - self.bar.frame))
+            with QSignalBlocker(self.first):
+                self.first.setValue(self.bar.at)
+        self.bar.head = t
+        self.bar.update()
+        self.show_frame(t)
+        if self.audio:
+            self.audio.sync(t)
+
+    def stop(self):
+        if self.timer.isActive():
+            self.timer.stop()
+            self.play_button.setText("Play")
+            if self.audio:
+                self.audio.stop()
+
+    def dragged(self, t):
+        self.stop()
+        self.bar.head = None
+        self.moved(t)
 
     def moved(self, t):
         values = (self.bar.at, 0) if self.bar.single else self.span()

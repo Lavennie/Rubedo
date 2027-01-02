@@ -1,0 +1,30 @@
+{
+ "name": "Page flip",
+ "order": 11,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Turns",
+   "type": "choice",
+   "options": [
+    "To the left",
+    "To the right"
+   ],
+   "default": 0
+  },
+  {
+   "id": "curl",
+   "label": "Curl size",
+   "min": 0.03,
+   "max": 0.25,
+   "default": 0.11
+  },
+  {
+   "id": "tilt",
+   "label": "Slant",
+   "min": 0.0,
+   "max": 0.5,
+   "default": 0.15
+  }
+ ]
+}

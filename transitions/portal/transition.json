@@ -1,0 +1,19 @@
+{
+ "name": "Portal",
+ "order": 112,
+ "params": [
+  {
+   "id": "glow",
+   "label": "Glow color",
+   "type": "color",
+   "default": "#ff3355"
+  },
+  {
+   "id": "twist",
+   "label": "Twist",
+   "min": 0.0,
+   "max": 6.0,
+   "default": 2.5
+  }
+ ]
+}

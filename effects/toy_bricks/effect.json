@@ -32,7 +32,7 @@
    "step": 0.01
   },
   {
-   "id": "colors",
+   "id": "colors", "limit": [2, 48],
    "label": "Color steps",
    "type": "int",
    "min": 2,

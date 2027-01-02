@@ -22,7 +22,7 @@
    "step": 0.01
   },
   {
-   "id": "exposure",
+   "id": "exposure", "limit": [-2, 2],
    "label": "Exposure",
    "min": -2,
    "max": 2,

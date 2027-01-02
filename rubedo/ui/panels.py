@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, Q
 from .. import themes
 from ..curves import add_range, set_range
 from ..model import APPLY_HOW, reaches
+from ..render import sound_range
 from . import keyops
 from .color_picker import ColorButton
 from .document import MASK
@@ -108,6 +109,72 @@ def with_reset(widget, action):
 TOOL_DEFAULTS = {"node_radius": 0.12, "node_strength": 1.0, "warp_radius": 0.12, "warp_strength": 1.0}
 
 
+class SoundTarget:
+    """Under "Follows sound": which property it drives, and between which values."""
+
+    def __init__(self, doc, grid, row):
+        self.doc = doc
+        self.box = QWidget()
+        form = QFormLayout(self.box)
+        form.setContentsMargins(0, 0, 0, 0)
+        self.drives = WheelCombo()
+        self.drives.addItem("Strength", "")
+        for param in doc.common_params():
+            if param.type in ("float", "int") and param.id not in ("strength", "shape_only"):
+                self.drives.addItem(param.label, param.id)
+        self.drives.setPlaceholderText("multiple values")
+        self.drives.setMaxVisibleItems(20)
+        self.low, self.high = spin(0, 1, 0, 0.05), spin(0, 1, 1, 0.05)
+        form.addRow("Drives", self.drives)
+        form.addRow("When quiet", self.low)
+        form.addRow("When loud", self.high)
+        grid.addWidget(self.box, row, 0, 1, 3)
+        self.drives.currentIndexChanged.connect(self.choose)
+        self.low.valueChanged.connect(lambda v: self.set_end(0, v))
+        self.high.valueChanged.connect(lambda v: self.set_end(1, v))
+
+    def param(self, layer):
+        effect = self.doc.effects[layer.effect_id]
+        return effect.param(layer.react_to or "strength") or effect.param("strength")
+
+    def choose(self, index):
+        if index < 0:
+            return
+        for layer in self.doc.layers:
+            layer.react_to, layer.react_range = self.drives.itemData(index), None
+        self.done(None)
+
+    def set_end(self, end, value):
+        for layer in self.doc.layers:
+            param = self.param(layer)
+            ends = list(sound_range(layer, param))
+            ends[end] = param.clamp(value)
+            layer.react_range = ends
+        self.done(("sound-range", end))
+
+    def done(self, merge):
+        self.doc.changed.emit()
+        self.doc.commit(merge)
+
+    def refresh(self):
+        layer = self.doc.layer
+        following = any(l.value(self.doc.effects[l.effect_id].param("react"), self.doc.time)
+                        for l in self.doc.layers)
+        self.box.setVisible(following)
+        if not following:
+            return
+        targets = {l.react_to for l in self.doc.layers}
+        with QSignalBlocker(self.drives):
+            self.drives.setCurrentIndex(self.drives.findData(layer.react_to) if len(targets) == 1 else -1)
+        param = self.param(layer)
+        for end, widget in enumerate((self.low, self.high)):
+            with QSignalBlocker(widget):
+                widget.setDecimals(0 if param.type == "int" else 2)
+                widget.setRange(*param.bounds)
+                widget.setSingleStep(param.step or 0.05)
+                widget.setValue(sound_range(layer, param)[end])
+
+
 class ParamRow:
     """Draggable name, slider, number box, reset and keyframe buttons for one property."""
     TICKS = 1000
@@ -158,7 +225,7 @@ class ParamRow:
             self.editor.setPlaceholderText("multiple values")
             self.editor.currentIndexChanged.connect(lambda row: row >= 0 and self.edit(self.editor.itemData(row)))
         else:
-            self.editor = spin(param.min, param.max, param.default, param.step,
+            self.editor = spin(*param.bounds, param.default, param.step,
                                0 if param.type == "int" else 2)
             self.editor.valueChanged.connect(self.edit)
             self.slider = QSlider(Qt.Horizontal)
@@ -730,6 +797,8 @@ class PropertyPanel(QScrollArea):
         grid = QGridLayout(group)
         for i, param in enumerate(doc.common_params()):
             self.rows.append(ParamRow(doc, param, grid, i * 2, self.canvas))
+        if any(p.id == "react" for p in doc.common_params()):
+            self.rows.append(SoundTarget(doc, grid, 2 * len(doc.common_params())))
         box.addWidget(group)
 
     def _loop_groups(self, box):

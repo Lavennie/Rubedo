@@ -1,0 +1,23 @@
+{
+ "name": "Blown away",
+ "order": 102,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Wind from the",
+   "type": "choice",
+   "options": [
+    "Left",
+    "Right"
+   ],
+   "default": 0
+  },
+  {
+   "id": "streak",
+   "label": "Streak size",
+   "min": 0.05,
+   "max": 0.6,
+   "default": 0.25
+  }
+ ]
+}

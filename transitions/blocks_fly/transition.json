@@ -1,0 +1,14 @@
+{
+ "name": "Flying tiles",
+ "order": 161,
+ "params": [
+  {
+   "id": "tiles",
+   "label": "Tiles across",
+   "type": "int",
+   "min": 3,
+   "max": 30,
+   "default": 10
+  }
+ ]
+}

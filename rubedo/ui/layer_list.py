@@ -1,11 +1,14 @@
 """The list of effects: select several, drag to reorder, rename."""
-from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QItemSelectionModel, QPoint, QPointF, QRectF
+from pathlib import Path
+
+from PySide6.QtCore import Qt, QSignalBlocker, QTimer, QItemSelectionModel, QPoint, QPointF, QRectF, QSize
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                                QListWidget, QListWidgetItem, QAbstractItemView, QMenu,
                                QStyledItemDelegate, QStyle, QStyleOptionViewItem)
-from PySide6.QtGui import QPixmap, QIcon, QPainter, QDrag
+from PySide6.QtGui import QPixmap, QIcon, QPainter, QDrag, QColor, QPen
 
 from .. import themes
+from .widgets import effect_icon
 from ..model import reaches, with_nested
 
 INDENT = 18
@@ -53,6 +56,7 @@ class EffectList(QListWidget):
         super().__init__()
         self.panel = panel
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.setIconSize(QSize(18, 18))
         self.setDragDropMode(QAbstractItemView.InternalMove)
         self.setDefaultDropAction(Qt.MoveAction)
         self.setEditTriggers(QAbstractItemView.DoubleClicked)
@@ -199,14 +203,8 @@ class LayerPanel(QWidget):
                 item = self.list.item(i)
                 item.setText(layer.name)
                 item.setCheckState(Qt.Checked if layer.enabled else Qt.Unchecked)
-                icon = themes.icon_pixmap("effect_icon", 14)
-                swatch = None if icon.isNull() else QIcon(icon)
-                if len(doc.selected) > 1 and i in doc.selected:     # same colour as its curves
-                    pixmap = QPixmap(12, 12)
-                    pixmap.fill(themes.curve_color(doc.selected.index(i)))
-                    swatch = QIcon(pixmap)
-                    swatch.addPixmap(pixmap, QIcon.Selected)     # not tinted by the highlight
-                item.setData(Qt.DecorationRole, swatch)
+                curve = doc.selected.index(i) if len(doc.selected) > 1 and i in doc.selected else None
+                item.setData(Qt.DecorationRole, self.icon(doc.effects.get(layer.effect_id), curve))
                 depth, on = self.describe(layer)
                 track = layer.tracks.get("shape_only")
                 if track and (track.value or track.keys):
@@ -221,6 +219,29 @@ class LayerPanel(QWidget):
                 self.list.item(i).setSelected(i in doc.selected)
         for b in self.buttons:
             b.setEnabled(doc.layer is not None)
+
+    def icon(self, effect, curve):
+        """The effect's picture; with several selected, a dot in the colour of its curves."""
+        spare = themes.icon_pixmap("effect_icon", 40)         # the theme's, for effects without one
+        if effect and effect.icon and (Path(effect.icon).is_file() or spare.isNull()):
+            pixmap = effect_icon(effect.icon).pixmap(40, 40)
+        else:
+            pixmap = QPixmap(40, 40)
+            pixmap.fill(Qt.transparent)
+            painter = QPainter(pixmap)
+            painter.drawPixmap(0, 0, spare)
+            painter.end()
+        if curve is not None:
+            painter = QPainter(pixmap)
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setPen(QPen(QColor(0, 0, 0, 170), 2))
+            painter.setBrush(themes.curve_color(curve))
+            side = pixmap.width() * 0.46
+            painter.drawEllipse(QRectF(pixmap.width() - side - 1, pixmap.height() - side - 1, side, side))
+            painter.end()
+        icon = QIcon(pixmap)
+        icon.addPixmap(pixmap, QIcon.Selected)                # not tinted by the highlight
+        return icon
 
     def describe(self, layer):
         """(how far it is indented, what to write beside it)."""

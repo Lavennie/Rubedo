@@ -92,6 +92,9 @@ class TimeView(QWidget):
         if self.doc.mark:
             x0, x1 = (self.x_of(t) for t in self.doc.mark)
             p.fillRect(QRectF(x0, 0, x1 - x0, self.height()), themes.c("mark"))
+            solid = QColor(themes.c("mark"))
+            solid.setAlpha(230)
+            p.fillRect(QRectF(x0, self.ruler - MARK_STRIP, x1 - x0, MARK_STRIP - 1), solid)
 
     def draw_playhead(self, p):
         if self.visible(self.doc.time, 0):
@@ -178,6 +181,9 @@ class TimeView(QWidget):
             t = self.t_of(pos.x())
             self.drag = ("mark", t)
             self.doc.mark = None
+            main = getattr(self.doc, "main", None)      # only one part is looped at a time
+            if main is not None and main.mark:
+                main.mark = None
             self.doc.changed.emit()
             return True
         return False
@@ -200,9 +206,7 @@ class TimeView(QWidget):
             self._pan = None
             return True
         if self.drag and self.drag[0] == "mark":
-            self.drag = None
-            if self.doc.mark:
-                self.mark_menu(e.globalPosition().toPoint())
+            self.drag = None          # the part now loops in the preview; right-click for more
             return True
         return False
 

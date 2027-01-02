@@ -21,7 +21,7 @@
    "default": 0
   },
   {
-   "id": "gap",
+   "id": "gap", "limit": [0.0, 0.2],
    "label": "Gap",
    "min": 0,
    "max": 0.2,

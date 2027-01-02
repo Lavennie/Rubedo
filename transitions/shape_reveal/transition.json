@@ -1,0 +1,46 @@
+{
+ "name": "Shape opening",
+ "order": 61,
+ "params": [
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "options": [
+    "Heart",
+    "Star",
+    "Diamond",
+    "Square",
+    "Triangle"
+   ],
+   "default": 0
+  },
+  {
+   "id": "spin",
+   "label": "Spin",
+   "min": -2.0,
+   "max": 2.0,
+   "default": 0.0
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "min": 0.0,
+   "max": 0.3,
+   "default": 0.02
+  },
+  {
+   "id": "rim",
+   "label": "Rim color",
+   "type": "color",
+   "default": "#c8102e"
+  },
+  {
+   "id": "rim_width",
+   "label": "Rim width",
+   "min": 0.0,
+   "max": 0.08,
+   "default": 0.012
+  }
+ ]
+}

@@ -6,7 +6,7 @@
  "toolbar": true,
  "params": [
   {
-   "id": "count",
+   "id": "count", "limit": [0, 2000],
    "label": "Flakes",
    "type": "int",
    "min": 0,

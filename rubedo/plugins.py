@@ -23,6 +23,12 @@ class Param:
     sorted: bool = False     # choice: listed by name (the stored number stays the position in options)
     needs: dict = field(default_factory=dict)  # color: what to set so that a picked color shows:
                              # {choice id: [options it shows with]} or {id: {"instead_of": x, "set": y}}
+    limit: list = field(default_factory=list)  # numbers: [lowest, highest] that may be typed;
+                                               # min and max are only what the slider covers
+
+    @property
+    def bounds(self):
+        return safe_bounds(self)
 
     @property
     def painted(self):
@@ -37,8 +43,43 @@ class Param:
     def clamp(self, v):
         if self.painted:
             return v
-        v = max(self.min, min(self.max, v))
+        low, high = self.bounds
+        v = max(low, min(high, v))
         return v if self.type == "float" else int(round(v))
+
+
+# 0..1 properties that are an amount (more is still meaningful), not a share of something
+AMOUNTS = ("glow", "amount", "intensity", "sparks", "light", "shine", "outline", "size", "width",
+           "height", "length", "thickness", "spread", "wobble", "sway", "jitter", "speed",
+           "glow_amount", "brightness", "push", "jag", "wave", "sparkle", "bloom")
+PLACES = ("center_x", "center_y", "x", "y", "x1", "y1", "x2", "y2", "pos_x", "pos_y", "from_x",
+          "from_y", "to_x", "to_y")
+MOMENTS = ("start", "every", "begin", "first", "build", "hit", "end", "lead", "at", "delay")
+
+
+def safe_bounds(p):
+    """How far a number may go beyond its slider without breaking the effect."""
+    if p.type not in ("float", "int"):
+        return p.min, p.max
+    if p.limit:
+        return p.limit[0], p.limit[1]
+    low, high = p.min, p.max
+    if p.id in ("strength", "shape_only"):
+        return low, high
+    if p.id in PLACES and low == 0 and high == 1:
+        return -1.0, 2.0
+    if "angle" in p.id and high - low >= 180:
+        return -3600, 3600
+    if low == 0 and high == 1:
+        return 0, 2 if p.id in AMOUNTS else 1
+    if p.id in MOMENTS and low >= 0:
+        return low, 3600
+    if p.type == "int":
+        top = high * (3 if high <= 30 else 2)
+        return (low * 2 if low < 0 else max(1, low // 4) if low >= 1 else low), top
+    if low < 0:
+        return low * 4, high * 4 if high > 0 else high
+    return low / 4, high + (high - low) * 3
 
 
 STRENGTH = Param("strength", "Strength", default=1.0)

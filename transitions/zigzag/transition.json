@@ -1,0 +1,46 @@
+{
+ "name": "Zigzag wipe",
+ "order": 31,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "options": [
+    "Left to right",
+    "Right to left",
+    "Top to bottom",
+    "Bottom to top"
+   ],
+   "default": 0
+  },
+  {
+   "id": "teeth",
+   "label": "Teeth",
+   "type": "int",
+   "min": 2,
+   "max": 40,
+   "default": 10
+  },
+  {
+   "id": "depth",
+   "label": "Tooth depth",
+   "min": 0.01,
+   "max": 0.3,
+   "default": 0.08
+  },
+  {
+   "id": "edge",
+   "label": "Edge color",
+   "type": "color",
+   "default": "#c8102e"
+  },
+  {
+   "id": "width",
+   "label": "Edge width",
+   "min": 0.0,
+   "max": 0.08,
+   "default": 0.015
+  }
+ ]
+}

@@ -63,7 +63,7 @@
    "step": 1
   },
   {
-   "id": "width",
+   "id": "width", "limit": [0.25, 40],
    "label": "Tube width (px)",
    "min": 1,
    "max": 40,

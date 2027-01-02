@@ -7,7 +7,7 @@
  "description": "Manga backgrounds for shock, gloom, rage, eureka, dizziness or dread.",
  "params": [
   {
-   "id": "center_x",
+   "id": "center_x", "limit": [0, 1],
    "label": "Center X",
    "min": 0,
    "max": 1,
@@ -15,7 +15,7 @@
    "step": 0.01
   },
   {
-   "id": "center_y",
+   "id": "center_y", "limit": [0, 1],
    "label": "Center Y",
    "min": 0,
    "max": 1,

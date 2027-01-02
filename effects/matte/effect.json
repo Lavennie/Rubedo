@@ -6,7 +6,7 @@
  "toolbar": false,
  "params": [
   {
-   "id": "lift",
+   "id": "lift", "limit": [0.0, 0.4],
    "label": "Lifted blacks",
    "min": 0,
    "max": 0.4,

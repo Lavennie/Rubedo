@@ -4,10 +4,12 @@ import math
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QPainter, QPen, QColor, QPolygonF
-from PySide6.QtWidgets import QWidget, QScrollBar, QGridLayout
+from PySide6.QtWidgets import QWidget, QScrollBar, QGridLayout, QMenu
 
 from .. import themes
+from .timeline import MARK_STRIP
 from ..edit import sound
+from ..edit.model import covering, covered, shared_transition
 
 HEADER = 190
 EDGE = 7
@@ -39,6 +41,19 @@ class TimelineView(QWidget):
     @property
     def ruler(self):
         return self.fontMetrics().height() + 12
+
+    def on_mark_strip(self, pos):
+        return pos.x() >= HEADER and self.ruler - MARK_STRIP <= pos.y() < self.ruler
+
+    def start_mark(self, x):
+        """Drag along the ruler to loop a part in the preview."""
+        self.drag = ("mark", self.t_of(x))
+        clips = self.page.clip_doc           # only one part is looped at a time
+        if clips.mark:
+            clips.mark = None
+            clips.changed.emit()
+        self.doc.mark = None
+        self.doc.changed.emit()
 
     def rows(self):
         """[(track, lane, top, height)] in screen coordinates."""
@@ -195,13 +210,13 @@ class TimelineView(QWidget):
         if clip.fade_out > 0:
             p.drawLine(QPointF(rect.right() - clip.fade_out * self.scale, rect.top()),
                        QPointF(rect.right(), rect.bottom()))
-        if clip.transition:
+        if clip.transition and not covered(track.clips, clip):
             w = min(clip.transition_len, clip.duration) * self.scale
             p.setBrush(QColor(255, 255, 255, 70))
             p.setPen(Qt.NoPen)
             p.drawPolygon(QPolygonF([QPointF(rect.left(), rect.top()), QPointF(rect.left() + w, rect.top()),
                                      QPointF(rect.left(), rect.bottom())]))
-        if clip.transition_out:
+        if clip.transition_out and not covering(track.clips, clip):
             w = min(clip.transition_out_len, clip.duration) * self.scale
             p.setBrush(QColor(255, 255, 255, 70))
             p.setPen(Qt.NoPen)
@@ -239,7 +254,7 @@ class TimelineView(QWidget):
         p.drawLine(area.topLeft(), area.bottomRight())
         p.drawLine(area.bottomLeft(), area.topRight())
         if area.width() > 50 and second.kind != "audio":
-            effect = self.page.transitions.get(second.transition or "cross_dissolve")
+            effect = self.page.transitions.get(shared_transition(first, second)[0])
             if effect:
                 label = p.fontMetrics().elidedText(effect.name, Qt.ElideRight, int(area.width()) - 6)
                 box = QRectF(0, 0, p.fontMetrics().horizontalAdvance(label) + 8, p.fontMetrics().height())
@@ -319,9 +334,14 @@ class TimelineView(QWidget):
         p.setPen(themes.c("text"))
         p.drawText(8, self.ruler - 8, f"{self.doc.time:.2f} / {self.doc.project.duration:.2f} s")
         p.setClipRect(QRectF(HEADER, 0, self.width() - HEADER, self.height()))
+        strip = QColor(themes.c("mark"))
+        strip.setAlpha(35)
+        p.fillRect(QRectF(HEADER, self.ruler - MARK_STRIP, self.width() - HEADER, MARK_STRIP - 1), strip)
         if self.doc.mark:
             x0, x1 = (self.x_of(t) for t in self.doc.mark)
             p.fillRect(QRectF(x0, 0, x1 - x0, self.height()), themes.c("mark"))
+            strip.setAlpha(230)
+            p.fillRect(QRectF(x0, self.ruler - MARK_STRIP, x1 - x0, MARK_STRIP - 1), strip)
         x = self.x_of(self.doc.project.duration)
         p.setPen(QPen(themes.c("muted"), 1, Qt.DashLine))
         p.drawLine(QPointF(x, 0), QPointF(x, self.height()))
@@ -365,10 +385,8 @@ class TimelineView(QWidget):
             return
         if pos.y() < self.ruler:
             if e.button() == Qt.LeftButton and pos.x() >= HEADER:
-                if e.modifiers() & Qt.ShiftModifier:
-                    self.drag = ("mark", self.t_of(pos.x()))
-                    self.doc.mark = None
-                    self.doc.changed.emit()
+                if e.modifiers() & Qt.ShiftModifier or self.on_mark_strip(pos):
+                    self.start_mark(pos.x())
                 else:
                     self.drag = ("scrub",)
                     self.doc.scrubbing = True
@@ -436,7 +454,7 @@ class TimelineView(QWidget):
             return
         if not self.drag:
             clip, _, part = self.clip_at(pos)
-            self.setCursor(Qt.ArrowCursor if not clip else
+            self.setCursor(Qt.IBeamCursor if self.on_mark_strip(pos) else Qt.ArrowCursor if not clip else
                            Qt.OpenHandCursor if part == "body" else
                            Qt.SplitHCursor if e.modifiers() & STRETCH_KEYS else Qt.SizeHorCursor)
             new = (clip, part) if clip else None
@@ -465,7 +483,7 @@ class TimelineView(QWidget):
                 return
             self.drag = ("stretch", clip, edge, state, True, x0)
             t = self.t_of(pos.x())
-            snapped = self.snapped(t, self.snap_points([clip]))
+            snapped = self.snapped(t, self.snap_points(list(state)))
             self.page.stretch(clip, edge, t if snapped is None else snapped, state)
         else:
             _, clip, edge, state = self.drag
@@ -540,6 +558,12 @@ class TimelineView(QWidget):
         if not self.timeline or self.drag:
             return
         pos = QPointF(e.pos())
+        if pos.y() < self.ruler:
+            if self.doc.mark:
+                menu = QMenu(self)
+                menu.addAction("Stop looping the marked part", self.page.window.clear_mark)
+                menu.exec(e.globalPos())
+            return
         clip, track, _ = self.clip_at(pos)
         if clip:
             self.page.clip_menu(e.globalPos(), clip)

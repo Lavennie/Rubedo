@@ -1,0 +1,21 @@
+{
+ "name": "Kaleidoscope",
+ "order": 111,
+ "params": [
+  {
+   "id": "sides",
+   "label": "Mirrors",
+   "type": "int",
+   "min": 3,
+   "max": 16,
+   "default": 6
+  },
+  {
+   "id": "spin",
+   "label": "Spin",
+   "min": -2.0,
+   "max": 2.0,
+   "default": 0.6
+  }
+ ]
+}

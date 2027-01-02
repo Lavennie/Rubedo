@@ -1,0 +1,24 @@
+{
+ "name": "Sliding strips",
+ "order": 41,
+ "params": [
+  {
+   "id": "strips",
+   "label": "Strips",
+   "type": "int",
+   "min": 2,
+   "max": 30,
+   "default": 8
+  },
+  {
+   "id": "direction",
+   "label": "Strips go",
+   "type": "choice",
+   "options": [
+    "Across",
+    "Up and down"
+   ],
+   "default": 0
+  }
+ ]
+}

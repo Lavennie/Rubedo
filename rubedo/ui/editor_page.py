@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QSplitter, QScrollArea, QMe
 from .. import PROJECT_EXTS
 from ..curves import MIN_LEN, Track
 from ..edit import lyrics, sound
-from ..edit.model import Clip, AUDIO_EXT, KIND_PROPS, PROPS
+from ..edit.model import Clip, AUDIO_EXT, KIND_PROPS, PROPS, fits
 from ..media import IMAGE_EXT, VIDEO_EXT
 from ..model import Project, make_clip, clip_fps
 from .canvas import Canvas
@@ -370,29 +370,74 @@ class EditorPage(QWidget):
         self.doc.changed.emit()
 
     def stretch_state(self, clip):
-        """The clip as it was when a time stretch began."""
-        return (clip.start, clip.duration, self.limits(clip), clip.fade_in, clip.fade_out, clip.stretch,
-                {k: v.to_dict() for k, v in clip.tracks.items()})
+        """How things were when a time stretch began. Dragging the end of one of several selected
+        clips stretches all of them; otherwise only that clip."""
+        chosen = self.selected()
+        group = chosen if len(chosen) > 1 and clip in chosen else [clip]
+        return {c: (c.start, c.duration, c.fade_in, c.fade_out, c.stretch,
+                    {k: v.to_dict() for k, v in c.tracks.items()}) for c in group}
 
     def stretch(self, clip, edge, t, state):
-        """Drags one end of a clip, playing the same content slower or faster."""
-        start, duration, (lo, hi, latest_start, earliest_end), fade_in, fade_out, scaled, saved = state
-        end = start + duration
-        shortest = max(MIN_LEN, 1 / self.project.fps)
+        """Drags one end of a clip, playing the same content slower or faster. Several selected clips
+        stretch as one block: gaps and overlaps between them scale too, so what touched still touches."""
+        start, duration = state[clip][:2]
         if edge == "start":
-            new = end - max(lo, min(t, end - shortest, latest_start))
+            anchor = max(s + d for s, d, *_ in state.values())
+            factor = (anchor - t) / (anchor - start)
         else:
-            new = max(shortest, min(max(t, earliest_end), hi) - start)
-        factor = new / duration
+            anchor = min(s for s, *_ in state.values())
+            factor = (t - anchor) / (start + duration - anchor)
+        low, high = self.stretch_range(state)
+        factor = max(low, min(high, factor))
+        if not self.stretch_fits(state, anchor, factor):     # as far as the other clips let it
+            good, bad = 1.0, factor
+            for _ in range(40):
+                middle = (good + bad) / 2
+                if self.stretch_fits(state, anchor, middle):
+                    good = middle
+                else:
+                    bad = middle
+            factor = good
+        for c, saved in state.items():
+            self.stretch_clip(c, saved, anchor, factor)
+        self.doc.project.sync_duration()
+        self.doc.changed.emit()
+
+    def stretch_range(self, state):
+        """The smallest and largest stretch that every clip can take."""
+        shortest = max(MIN_LEN, 1 / self.project.fps)
+        low, high = 0.0, float("inf")
+        for c, (_, duration, _, _, scaled, saved) in state.items():
+            if "speed" in KIND_PROPS[c.kind]:          # the speed stays within what it can be
+                speed = saved.get("speed")
+                track = Track.from_dict(speed) if speed else Track(PROPS["speed"].default)
+                values = [k.v for k in track.keys] or [track.value]
+                least, most = PROPS["speed"].bounds
+                low, high = max(low, max(values) / most), min(high, min(values) / least)
+            else:
+                low, high = max(low, 0.1 / scaled), min(high, 10.0 / scaled)
+            low = max(low, shortest / duration)
+        return min(low, 1.0), max(high, 1.0)
+
+    def stretch_fits(self, state, anchor, factor):
+        for c, (start, duration, *_) in state.items():
+            track = self.doc.project.timeline.find(c.uid)[0]
+            begin, length = anchor + (start - anchor) * factor, duration * factor
+            others = [o for o in track.clips if o not in state and o.lane == c.lane]
+            if begin < -1e-6:
+                return False
+            if track.kind == "lyrics":                 # lines never cover each other
+                if any(o.start < begin + length - 1e-6 and o.end > begin + 1e-6 for o in others):
+                    return False
+            elif not fits(begin, length, others):
+                return False
+        return True
+
+    def stretch_clip(self, clip, saved, anchor, factor):
+        start, duration, fade_in, fade_out, scaled, tracks = saved
+        clip.tracks = {k: Track.from_dict(v) for k, v in tracks.items()}
         timed = "speed" in KIND_PROPS[clip.kind]
-        clip.tracks = {k: Track.from_dict(v) for k, v in saved.items()}
-        if timed:                   # the speed stays within what it can be
-            speed = clip.track(PROPS["speed"])
-            values = [k.v for k in speed.keys] or [speed.value]
-            least, most = PROPS["speed"].min, PROPS["speed"].max
-            factor = max(max(values) / most, min(min(values) / least, factor))
-        else:
-            factor = max(0.1 / scaled, min(10.0 / scaled, factor))
+        speed = clip.track(PROPS["speed"]) if timed else None
         for pid, track in clip.tracks.items():
             for key in track.keys:
                 key.t *= factor
@@ -409,9 +454,7 @@ class EditorPage(QWidget):
             clip.stretch = scaled * factor
         clip.fade_in, clip.fade_out = fade_in * factor, fade_out * factor
         clip.duration = duration * factor
-        clip.start = end - clip.duration if edge == "start" else start
-        self.doc.project.sync_duration()
-        self.doc.changed.emit()
+        clip.start = max(0.0, anchor + (start - anchor) * factor)
 
     def set_length(self, clip, value):
         self.trim(clip, "end", clip.start + value, self.trim_state(clip))
@@ -538,9 +581,16 @@ class EditorPage(QWidget):
         tl = self.project.timeline
         current = {"width": tl.width, "height": tl.height, "fps": self.project.fps,
                    "background": tl.background}
-        dialog = ProjectDialog(self, self.window.settings, current)
-        if dialog.exec():
+        def preview(color):
+            tl.background = color
+            self.doc.changed.emit()
+        dialog = ProjectDialog(self, self.window.settings, current, preview=preview)
+        accepted = dialog.exec()
+        tl.background = current["background"]       # previewed only, until applied
+        if accepted:
             self.apply_project_settings(dialog.values())
+        else:
+            self.doc.changed.emit()
 
     def apply_project_settings(self, v):
         project, tl = self.project, self.project.timeline

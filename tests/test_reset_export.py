@@ -84,6 +84,8 @@ class Window(unittest.TestCase):
         videos = [dialog.format.itemData(i) for i in range(dialog.format.count())]
         self.assertIn("Animated GIF", videos)
         self.assertNotIn("PNG sequence", videos)
+        self.assertEqual(dialog.span(), (0.0, project.duration))
+        dialog.looped.click()
         self.assertEqual(dialog.span(), (1.0, 2.0))
         dialog.first.setValue(0.5)
         self.assertEqual(dialog.span(), (0.5, 2.0))
@@ -101,8 +103,11 @@ class Window(unittest.TestCase):
             self.assertEqual(len(list(folder.glob(f"*{ext}"))), round(0.2 * project.fps))
 
     def test_export_entries(self):
-        for action in ("export", "export_sequence", "export_image"):
-            self.assertIn(self.w.actions_by_id[action], self.w.toolbar.actions())
+        entries = [self.w.actions_by_id[a] for a in ("export", "export_sequence", "export_image")]
+        self.assertEqual(self.w.export_button.menu().actions(), entries)     # one button, all three
+        for action in entries:
+            self.assertNotIn(action, self.w.toolbar.actions())
+        self.assertEqual(self.w.export_button.text(), "Export video…")
         self.assertEqual(self.w.actions_by_id["open"].text(), "Open…")
 
 

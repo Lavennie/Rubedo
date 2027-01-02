@@ -1,0 +1,23 @@
+{
+ "name": "Film roll",
+ "order": 43,
+ "params": [
+  {
+   "id": "frames",
+   "label": "Frames passing",
+   "min": 1,
+   "max": 6,
+   "default": 2
+  },
+  {
+   "id": "direction",
+   "label": "Rolls",
+   "type": "choice",
+   "options": [
+    "Up",
+    "Down"
+   ],
+   "default": 0
+  }
+ ]
+}

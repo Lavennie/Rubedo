@@ -1,0 +1,24 @@
+{
+ "name": "Hexagons",
+ "order": 142,
+ "params": [
+  {
+   "id": "count",
+   "label": "Hexagons across",
+   "min": 4,
+   "max": 40,
+   "default": 12
+  },
+  {
+   "id": "order",
+   "label": "Order",
+   "type": "choice",
+   "options": [
+    "From the middle",
+    "Left to right",
+    "At random"
+   ],
+   "default": 0
+  }
+ ]
+}

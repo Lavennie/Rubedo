@@ -191,6 +191,10 @@ def mark(window, edge):
         a, b = t, b if b > t else total
     else:
         a, b = a if a < t else 0.0, t
+    other = window.doc if doc is not window.doc else window.editor.clip_doc
+    if other.mark:                    # only one part is looped at a time
+        other.mark = None
+        other.changed.emit()
     doc.mark = (a, b) if b - a > 1e-6 else None
     doc.changed.emit()
 

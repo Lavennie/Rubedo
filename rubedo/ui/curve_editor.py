@@ -13,17 +13,17 @@ HANDLE = 40
 LINE = 18
 
 
-def ticks(param):
-    """[(value, label)] for the vertical axis."""
+def ticks(param, low, high):
+    """[(value, label)] for the vertical axis, which covers low..high."""
     if param.type == "color":
         return []
     if param.type == "bool":
         return [(0, "Off"), (1, "On")]
     if param.type == "choice":
         return list(enumerate(param.options))
-    if param.type == "int" and param.max - param.min <= 12:
-        return [(v, str(v)) for v in range(int(param.min), int(param.max) + 1)]
-    values = [param.min, (param.min + param.max) / 2, param.max]
+    if param.type == "int" and high - low <= 12:
+        return [(v, str(v)) for v in range(int(low), int(high) + 1)]
+    values = [low, (low + high) / 2, high]
     if param.type == "int":
         values = sorted({int(round(v)) for v in values})
     return [(v, f"{v:g}") for v in values]
@@ -37,6 +37,7 @@ class CurveEditor(TimeView):
 
     def __init__(self, doc):
         self._legend = None
+        self._views = {}
         super().__init__(doc)
         self.setMinimumHeight(130)
         self.extra_right = self.style().pixelMetric(QStyle.PM_ScrollBarExtent)
@@ -95,17 +96,34 @@ class CurveEditor(TimeView):
     def plot_height(self):
         return max(1, self.height() - 12 - self.top())
 
+    def view_range(self, param):
+        """The values the height of the editor stands for: the slider's range, made wider when
+        a value was typed outside it. It holds still while something is dragged."""
+        drag = getattr(self, "drag", None)
+        if drag and param.id in self._views:
+            return self._views[param.id]
+        low, high = param.min, param.max
+        if param.type in ("float", "int"):
+            for layer in self.doc.layers:
+                track = layer.tracks.get(param.id)
+                if track:
+                    values = [k.v for k in track.keys] if track.keys else [track.value]
+                    low, high = min(low, *values), max(high, *values)
+        self._views[param.id] = low, high
+        return low, high
+
     def y_of(self, v, param):
         if param.type == "color":            # colours have no height: a row in the middle
             return self.height() - 12 - self.plot_height() / 2
-        span = (param.max - param.min) or 1
-        return self.height() - 12 - (v - param.min) / span * self.plot_height()
+        low, high = self.view_range(param)
+        return self.height() - 12 - (v - low) / ((high - low) or 1) * self.plot_height()
 
     def fraction(self, y):
         return (self.height() - 12 - y) / self.plot_height()
 
     def v_of(self, y, param):
-        return param.clamp(param.min + self.fraction(y) * (param.max - param.min))
+        low, high = self.view_range(param)
+        return param.clamp(max(low, min(high, low + self.fraction(y) * (high - low))))
 
     def point(self, param, key):
         return QPointF(self.x_of(key.t), self.y_of(key.v, param))
@@ -159,8 +177,9 @@ class CurveEditor(TimeView):
         param, single = doc.param, len(doc.params()) == 1
         bottom = self.height() - 12
         if single:
-            marks = [(bottom - (v - param.min) / ((param.max - param.min) or 1) * self.plot_height(), t)
-                     for v, t in ticks(param)]
+            low, high = self.view_range(param)
+            marks = [(bottom - (v - low) / ((high - low) or 1) * self.plot_height(), t)
+                     for v, t in ticks(param, low, high)]
         else:
             marks = [(bottom - f * self.plot_height(), f"{f:.0%}") for f in (0, 0.5, 1)]
         last = float("inf")
@@ -310,7 +329,10 @@ class CurveEditor(TimeView):
 
             def value(layer, pid, v0):
                 q = doc.effects[layer.effect_id].param(pid)
-                return v0 if q.type == "color" else q.clamp(v0 + change * (q.max - q.min))
+                if q.type == "color":
+                    return v0
+                low, high = self.view_range(q)
+                return q.clamp(max(low, min(high, v0 + change * (high - low))))
 
             self.drag[1].to(self.t_of(pos.x()) - self.drag[2], value)
         else:
@@ -318,7 +340,7 @@ class CurveEditor(TimeView):
             d = -1 if side == "left" else 1
             dt = max(4, (pos.x() - self.x_of(key.t)) * d) / (self.x_of(1) - self.x_of(0))
             dv = -(pos.y() - self.y_of(key.v, param)) * d / self.plot_height() \
-                * (param.max - param.min)
+                * (self.view_range(param)[1] - self.view_range(param)[0])
             setattr(key, side + "_slope", dv / dt)
             if both:                       # Alt: keep the two handles in line
                 other = "right" if side == "left" else "left"
@@ -354,6 +376,8 @@ class CurveEditor(TimeView):
             self._contextMenuEvent(e)
 
     def _contextMenuEvent(self, e):
+        if e.pos().y() < self.ruler and self.doc.mark:
+            return self.mark_menu(e.globalPos())
         item, _ = self.key_near(QPointF(e.pos()))
         if item and not self.drag:
             keyops.click(self.doc, item, False)

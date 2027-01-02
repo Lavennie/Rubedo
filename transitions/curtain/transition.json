@@ -1,0 +1,20 @@
+{
+ "name": "Theatre curtain",
+ "order": 22,
+ "params": [
+  {
+   "id": "cloth",
+   "label": "Curtain color",
+   "type": "color",
+   "default": "#8e0f24"
+  },
+  {
+   "id": "folds",
+   "label": "Folds",
+   "type": "int",
+   "min": 4,
+   "max": 30,
+   "default": 12
+  }
+ ]
+}

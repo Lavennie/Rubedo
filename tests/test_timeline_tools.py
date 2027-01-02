@@ -82,7 +82,7 @@ class Tools(unittest.TestCase):
         start = self.point(clip, "start")
         self.drag(start, QPoint(int(self.tl.x_of(8.99)), start.y()), Qt.ControlModifier)
         clip = self.timeline.clips()[0]
-        self.assertLessEqual(clip.tracks["speed"].value, 400)
+        self.assertLessEqual(clip.tracks["speed"].value, 1000)        # the typed limit, past the slider
         self.assertAlmostEqual(clip.source_time(clip.duration), 5.0, delta=0.01)
         self.tl.repaint()
 

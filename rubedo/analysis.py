@@ -96,6 +96,24 @@ class Features:
             "since": float(min(since, 10.0)),
         }
 
+    def total(self, name, t):
+        """The running total of at(t)[name] from 0 to t, in seconds (for speeds that follow sound)."""
+        sums = self.__dict__.setdefault("_sums", {})
+        if name not in sums:
+            if name == "beat":
+                times = np.arange(len(self.level)) / FPS
+                count = np.searchsorted(self.beat_times, times + 1e-4, side="right")
+                since = times - np.where(count, np.take(self.beat_times, np.maximum(count - 1, 0))
+                                         if len(self.beat_times) else 0.0, 0.0)
+                values = np.where(count, np.exp(-since * 6.0), 0.0)
+            else:
+                values = getattr(self, name)
+            sums[name] = np.concatenate(([0.0], np.cumsum(values, dtype=np.float64) / FPS))
+        table = sums[name]
+        loops, t_in = (divmod(max(0.0, t), self.duration) if self.demo and self.duration > 0
+                       else (0, max(0.0, t)))
+        return float(loops * table[-1] + np.interp(t_in * FPS, np.arange(len(table)), table))
+
     def picture(self, t):
         """A small float image for the shaders: row 0 spectrum, row 1 waveform (-1..1),
         then the spectrum now and at earlier moments."""

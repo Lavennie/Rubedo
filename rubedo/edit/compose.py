@@ -10,7 +10,7 @@ from PySide6.QtGui import (QImage, QImageReader, QPainter, QPainterPath, QPen, Q
 from .. import gpu as gpus
 from ..media import VideoSource
 from . import transitions as transition_plugins
-from .model import TEXT_STYLE
+from .model import TEXT_STYLE, covering, covered, shared_transition
 
 MAX_DECODERS = 8
 
@@ -229,11 +229,12 @@ class Composer:
         try:
             if len(active) >= 2:            # covering each other: blend across the covered time
                 a, b = active[-2], active[-1]
-                covered = max(1e-6, min(a.end, b.end) - b.start)
+                shared = max(1e-6, min(a.end, b.end) - b.start)
                 old = self.layer(gpu, track, a, t - a.start, size)
                 new = self.layer(gpu, track, b, t - b.start, size)
-                out = self.blend(gpu, b.transition or "cross_dissolve", b.transition_params, old, new,
-                                 (t - b.start) / covered, size, b.name or b.kind)
+                name, values = shared_transition(a, b)
+                out = self.blend(gpu, name, values, old, new, (t - b.start) / shared, size,
+                                 b.name or b.kind)
             else:
                 clip = active[0]
                 local = max(0.0, t - clip.start)
@@ -241,13 +242,14 @@ class Composer:
                 length = min(clip.transition_len, clip.duration)
                 left = clip.duration - local
                 leaving = min(clip.transition_out_len, clip.duration)
-                if clip.transition and length > 0 and local < length:
+                # a side that another clip covers has its transition there, not here as well
+                if clip.transition and length > 0 and local < length and not covered(clips, clip):
                     before = next((c for c in clips if c is not clip
                                    and abs(c.end - clip.start) <= 1.5 / fps), None)
                     old = self.layer(gpu, track, before, before.duration + local, size) if before else None
                     out = self.blend(gpu, clip.transition, clip.transition_params, old, out,
                                      local / length, size, clip.name or clip.kind)
-                elif clip.transition_out and leaving > 0 and left < leaving:
+                elif clip.transition_out and leaving > 0 and left < leaving and not covering(clips, clip):
                     out = self.blend(gpu, clip.transition_out, clip.transition_out_params, out, None,
                                      1 - left / leaving, size, clip.name or clip.kind)
         except Exception as e:

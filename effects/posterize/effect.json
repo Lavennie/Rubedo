@@ -6,7 +6,7 @@
  "toolbar": true,
  "params": [
   {
-   "id": "levels",
+   "id": "levels", "limit": [2, 48],
    "label": "Levels",
    "type": "int",
    "min": 2,

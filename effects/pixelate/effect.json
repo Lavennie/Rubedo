@@ -6,7 +6,7 @@
  "toolbar": true,
  "params": [
   {
-   "id": "size",
+   "id": "size", "limit": [1, 200],
    "label": "Block size (px)",
    "type": "int",
    "min": 1,

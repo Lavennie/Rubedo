@@ -1,0 +1,20 @@
+{
+ "name": "Zoom through",
+ "order": 51,
+ "params": [
+  {
+   "id": "amount",
+   "label": "How far",
+   "min": 1.0,
+   "max": 8.0,
+   "default": 3.0
+  },
+  {
+   "id": "spin",
+   "label": "Spin",
+   "min": -1.0,
+   "max": 1.0,
+   "default": 0.0
+  }
+ ]
+}

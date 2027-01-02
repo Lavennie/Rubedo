@@ -5,8 +5,7 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QElapsedTimer, QThread, Signal, QUrl, QEvent
-from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter,
-                           QPixmap, QFont)
+from PySide6.QtGui import (QAction, QKeySequence, QIcon, QImageReader, QDesktopServices, QPainter)
 from PySide6.QtWidgets import (QLabel, QApplication, QMainWindow, QSplitter, QFileDialog, QMessageBox,
                                QScrollArea, QDialog, QProgressDialog,
                                QWidget, QMenu, QToolButton, QScrollBar, QVBoxLayout,
@@ -33,6 +32,7 @@ from .curve_editor import CurveEditor
 from .document import Document
 from .edit_dialogs import ProjectDialog, run_busy
 from .export_dialog import ExportDialog
+from .widgets import effect_icon
 from .effect_search import EffectSearch
 from .handles import EffectHandles
 from .editor_page import EditorPage
@@ -46,23 +46,6 @@ from .about import AboutDialog
 ROOT = Path(__file__).resolve().parents[2]
 EFFECTS_DIR = ROOT / "effects"
 DATA_DIR = ROOT / "userdata"
-
-
-def effect_icon(icon):
-    """A menu icon from an image file or an emoji, always the same size."""
-    if icon and Path(icon).is_file():
-        return QIcon(icon)
-    pm = QPixmap(64, 64)
-    pm.fill(Qt.transparent)
-    if icon:
-        painter = QPainter(pm)
-        font = QFont()
-        font.setPixelSize(48)
-        painter.setFont(font)
-        painter.setPen(themes.c("text"))
-        painter.drawText(pm.rect(), Qt.AlignCenter, icon)
-        painter.end()
-    return QIcon(pm)
 
 
 def category_menus(menu, categories):
@@ -111,6 +94,7 @@ class ExportThread(QThread):
             gpus.release()          # this thread's share of the graphics card
 
 
+EXPORTS = {"video": "export", "sequence": "export_sequence", "image": "export_image"}
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
@@ -272,7 +256,6 @@ class MainWindow(QMainWindow):
         self.area = "other"
         self.mode_buttons[mode].setChecked(True)
         self.pages.setCurrentWidget(self.editor if mode == "edit" else self.effects_page)
-        self.doc.mark = None
         self.doc.changed.emit()
         self.update_state()
         if mode == "edit":
@@ -497,6 +480,29 @@ class MainWindow(QMainWindow):
             self.layers.duplicate()
 
     # -- menus and shortcuts ---------------------------------------------------
+    def _build_export_button(self):
+        """One button in the ribbon: it repeats the last kind of export; the arrow offers the others."""
+        button = self.export_button = QToolButton()
+        button.setPopupMode(QToolButton.MenuButtonPopup)
+        button.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        menu = QMenu(button)
+        menu.addActions([self.actions_by_id[i] for i in EXPORTS.values()])
+        button.setMenu(menu)
+        button.clicked.connect(lambda _=False: self.export_dialog(self.last_export()))
+        self.toolbar.addWidget(button)
+        self.show_last_export()
+
+    def last_export(self):
+        kind = self.settings["last_export"]
+        return kind if kind in EXPORTS else "video"
+
+    def show_last_export(self):
+        action = self.actions_by_id[EXPORTS[self.last_export()]]
+        self.export_button.setText(action.text())
+        keys = action.shortcut().toString(QKeySequence.NativeText)
+        self.export_button.setToolTip(action.text().rstrip("…") + (f" ({keys})" if keys else "")
+                                      + "\nThe arrow has the other kinds of export.")
+
     def action(self, menu, action_id, text, fn, toolbar=False):
         a = QAction(text, self)
         a.setShortcuts([QKeySequence(k) for k in self.keys.get(action_id, [])])
@@ -530,9 +536,10 @@ class MainWindow(QMainWindow):
         act(f, "save_as", "Save project as…", lambda: self.save(True))
         self.toolbar.addSeparator()                 # the export group
         f.addSeparator()
-        act(f, "export", "Export video…", self.export_dialog, True)
-        act(f, "export_sequence", "Export image sequence…", lambda: self.export_dialog("sequence"), True)
-        act(f, "export_image", "Export image…", lambda: self.export_dialog("image"), True)
+        act(f, "export", "Export video…", self.export_dialog)
+        act(f, "export_sequence", "Export image sequence…", lambda: self.export_dialog("sequence"))
+        act(f, "export_image", "Export image…", lambda: self.export_dialog("image"))
+        self._build_export_button()
         f.addSeparator()
         self.toolbar.addSeparator()
         act(f, "settings", "Settings…", self.open_settings, True)
@@ -728,8 +735,9 @@ class MainWindow(QMainWindow):
     def update_state(self):
         has = self.doc.project.source is not None
         editing = self.mode == "edit"
-        for i in ("save", "save_as", "export", "play"):
+        for i in ("save", "save_as", "play", *EXPORTS.values()):
             self.actions_by_id[i].setEnabled(has)
+        self.export_button.setEnabled(has)
         if not hasattr(self, "a_paint"):
             return
         for a in [*self.effect_actions, self.find_action]:
@@ -802,12 +810,28 @@ class MainWindow(QMainWindow):
         self.canvas.brush_changed.emit()
         self.canvas.update()
 
+    def preview_loop(self):
+        """The marked part that playback goes around in, or None. Only the preview uses it."""
+        span, clips = self.doc.mark, self.editor.clip_doc
+        if not span and self.mode == "edit" and clips.mark and clips.clip:
+            span = tuple(clips.clip.start + t for t in clips.mark)
+        if not span:
+            return None
+        a, b = max(0.0, span[0]), min(self.doc.project.duration, span[1])
+        return (a, b) if b - a >= 1 / self.doc.project.fps - 1e-6 else None
+
     def toggle_play(self):
         if self.timer.isActive():
             self.stop()
         elif self.doc.project.source is not None:
-            if self.doc.time >= self.doc.project.duration - 1 / self.doc.project.fps:
+            frame, loop = 1 / self.doc.project.fps, self.preview_loop()
+            if loop and not loop[0] <= self.doc.time < loop[1] - frame:
+                self.doc.set_time(loop[0])
+            elif not loop and self.doc.time >= self.doc.project.duration - frame:
                 self.doc.set_time(0)
+            if loop:
+                self.statusBar().showMessage(
+                    "Playing the marked part. Right-click the time ruler to stop looping it.", 5000)
             path = self.audio_source()       # may take a moment the first time
             self.play_from = self.doc.time
             self.clock.start()
@@ -825,10 +849,21 @@ class MainWindow(QMainWindow):
             self.audio.stop()
             self.on_time_changed()
             return
-        duration = self.doc.project.duration
+        duration, loop = self.doc.project.duration, self.preview_loop()
+        t = self.play_from + self.clock.elapsed() / 1000
+        wrapped = False
+        if loop and self.play_from < loop[1] <= t:       # a jump past the part plays on from there
+            t, wrapped = loop[0] + (t - loop[1]) % (loop[1] - loop[0]), True
+        elif t >= duration:
+            t, wrapped = t % duration, True
+        if wrapped:
+            self.play_from = t
+            self.clock.restart()
         self._ticking = True
-        self.doc.set_time((self.play_from + self.clock.elapsed() / 1000) % duration)
+        self.doc.set_time(t)
         self._ticking = False
+        if wrapped:
+            self.audio.play(self.audio.path, self.doc.time)
         self.audio.sync(self.doc.time)
 
     def on_time_changed(self):
@@ -961,8 +996,10 @@ class MainWindow(QMainWindow):
             return
         self.stop()
         timeline = self.doc.project.timeline
-        dialog = ExportDialog(self, self.doc.project, self.canvas.renderer, kind, self.doc.mark,
-                              self.doc.time, bool(timeline and sound.audible(timeline)))
+        has_sound = bool(timeline and sound.audible(timeline))
+        dialog = ExportDialog(self, self.doc.project, self.canvas.renderer, kind, self.preview_loop(),
+                              self.doc.time, has_sound, self.audio_source if has_sound else None,
+                              self.audio)
         if dialog.exec() != QDialog.Accepted:
             return
         kind, fmt, ext = dialog.kind.currentData(), dialog.format.currentData(), dialog.extension()
@@ -977,7 +1014,9 @@ class MainWindow(QMainWindow):
         if kind == "sequence" and folder.is_dir() and any(folder.iterdir()):
             QMessageBox.warning(self, "Folder not empty", f"Choose another name:\n{folder}")
             return
-        self.settings.used("export", path)
+        self.settings["last_export"] = kind
+        self.settings.used("export", path)          # saves the settings
+        self.show_last_export()
         self.start_export(path, fmt, dialog.quality.currentText(), dialog.size.currentData(),
                           dialog.sound.isChecked(), dialog.span() if kind != "image" else None,
                           dialog.at() if kind == "image" else None)
